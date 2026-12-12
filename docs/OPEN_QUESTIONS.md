@@ -17,3 +17,11 @@
 - The first component pass uses a local fake sync provider; connect it to the outbox and Sync Centre when those modules are built.
 - The data table virtualizes after 500 rows. Photo compression targets 1 MB and 1600 px; validate those defaults against photos from lower-cost Android phones.
 - High-contrast and large-text toggles currently demonstrate local CSS modes only. Confirm whether staff preferences should persist per device or account.
+
+## Tenancy and settings baseline (Prompt 1.04)
+
+- The single school is resolved from `KSS_SCHOOL_ID` when configured, or from the first seeded school otherwise. Set the ID explicitly before adding a second school.
+- `G3` principal and subsidiary percentage bands are editable starter values because the grading reference specifies point mappings but leaves percentage boundaries for confirmation with the Director of Studies and current UNEB guidance.
+- The academic year seeder uses the current calendar year and creates three terms without dates. Confirm the school’s academic calendar dates and naming convention before production use.
+- The initial permission seed assigns settings and audit abilities to the System Administrator and read-only settings/audit access to the Headteacher. Confirm the final role matrix with school leadership.
+- There is no Settings editor screen in this foundation prompt. The protected API and typed registry are ready for the later portal module.

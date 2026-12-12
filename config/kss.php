@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'school_id' => env('KSS_SCHOOL_ID'),
     'currency' => env('SCHOOL_CURRENCY', 'UGX'),
     'timezone' => env('APP_TIMEZONE', 'Africa/Kampala'),
     'brand' => [

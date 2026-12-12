@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Settings\Models\Setting;
+use Database\Seeders\SchoolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -17,6 +18,7 @@ it('returns brand variables with defaults when no theme settings exist', functio
 });
 
 it('uses a valid saved brand color and ignores invalid CSS values', function (): void {
+    $this->seed(SchoolSeeder::class);
     Setting::query()->create([
         'group' => 'brand',
         'key' => 'colors.crimson',

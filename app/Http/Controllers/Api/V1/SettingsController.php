@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Settings\Models\Setting;
+use App\Http\Controllers\Controller;
+use App\Support\Settings\SettingRegistry;
+use App\Support\Settings\SettingStore;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class SettingsController extends Controller
+{
+    public function public(SettingRegistry $registry, SettingStore $settings): JsonResponse
+    {
+        $data = [];
+        foreach (array_unique(array_map(fn ($definition) => $definition->group, $registry->all())) as $group) {
+            $groupData = $settings->group($group, true);
+            if ($groupData !== []) {
+                $data[$group] = $groupData;
+            }
+        }
+
+        return response()->json(['data' => $data, 'meta' => []]);
+    }
+
+    public function show(string $group, SettingRegistry $registry, SettingStore $settings, Request $request): JsonResponse
+    {
+        abort_if($registry->group($group) === [], 404);
+        $this->authorize('viewAny', Setting::class);
+
+        return response()->json(['data' => $settings->group($group), 'meta' => []]);
+    }
+
+    public function update(string $group, Request $request, SettingRegistry $registry, SettingStore $settings): JsonResponse
+    {
+        abort_if($registry->group($group) === [], 404);
+        $this->authorize('update', Setting::class);
+        $values = $request->input('data');
+        abort_unless(is_array($values), 422, 'Send the settings as a data object.');
+
+        return response()->json(['data' => $settings->update($group, $values), 'meta' => []]);
+    }
+}

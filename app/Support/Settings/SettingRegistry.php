@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Settings;
+
+final class SettingRegistry
+{
+    /** @var array<string, SettingDefinition> */
+    private array $definitions = [];
+
+    public function __construct()
+    {
+        $entries = [
+            ['brand.logo.crest', 'brand', 'string', '/brand/koreng-crest.svg', 'School crest', 'Crest used on reports and the portal.', 'nullable|string|max:2048', true],
+            ['brand.logo.horizontal', 'brand', 'string', '/brand/koreng-logo-horizontal.svg', 'Horizontal logo', 'Wide school logo.', 'nullable|string|max:2048', true],
+            ['brand.logo.mark', 'brand', 'string', '/brand/koreng-mark.svg', 'Logo mark', 'Compact school mark.', 'nullable|string|max:2048', true],
+            ['brand.tagline', 'brand', 'string', 'Unity Fosters Change', 'Tagline', 'Short public school message.', 'nullable|string|max:160', true],
+            ['brand.strapline', 'brand', 'string', '', 'Strapline', 'Optional supporting message.', 'nullable|string|max:160', true],
+            ['brand.colours', 'brand', 'array', config('kss.brand.colors', []), 'Brand colours', 'School colours from the approved palette.', 'array', true],
+            ['brand.primary_colour', 'brand', 'string', '#C8203F', 'Primary colour', 'Approved brand colour.', 'regex:/^#[0-9A-Fa-f]{6}$/', true],
+            ['brand.font', 'brand', 'string', 'source-sans-3', 'Font', 'Font from the approved school list.', 'in:poppins,source-sans-3,source-serif-4,system', true],
+            ['brand.letterhead_lines', 'brand', 'array', [], 'Letterhead lines', 'Lines printed above school documents.', 'array|max:6', true],
+            ['brand.signature_image', 'brand', 'string', '', 'Signature image', 'School head signature used on approved reports.', 'nullable|string|max:2048', false],
+            ['brand.stamp_image', 'brand', 'string', '', 'Stamp image', 'School stamp used on approved documents.', 'nullable|string|max:2048', false],
+            ['school.name', 'school', 'string', 'Koreng Secondary School', 'School name', 'Official school name.', 'required|string|max:255', true],
+            ['school.motto', 'school', 'string', 'Unity Fosters Change', 'School motto', 'Official school motto.', 'nullable|string|max:160', true],
+            ['school.established_year', 'school', 'integer', 2017, 'Established year', 'Year the school opened.', 'nullable|integer|between:1900,2100', true],
+            ['school.village', 'school', 'string', 'Koreng Village', 'Village', 'Village where the school is located.', 'nullable|string|max:120', true],
+            ['school.parish', 'school', 'string', 'Koreng Parish', 'Parish', 'Parish where the school is located.', 'nullable|string|max:120', true],
+            ['school.sub_county', 'school', 'string', 'Kangole Sub-county', 'Sub-county', 'Sub-county where the school is located.', 'nullable|string|max:120', true],
+            ['school.district', 'school', 'string', 'Bukedea District', 'District', 'District where the school is located.', 'nullable|string|max:120', true],
+            ['school.country', 'school', 'string', 'Uganda', 'Country', 'Country where the school is located.', 'nullable|string|max:120', true],
+            ['school.address', 'school', 'string', 'Koreng Village, Koreng Parish, Kangole Sub-county, Bukedea District, Uganda', 'School address', 'School postal and physical address.', 'nullable|string|max:500', true],
+            ['school.phone', 'school', 'string', '', 'School phone', 'Main school phone.', 'nullable|string|max:40', true],
+            ['school.alternate_phone', 'school', 'string', '', 'Alternate school phone', 'Second school phone number.', 'nullable|string|max:40', true],
+            ['school.email', 'school', 'string', '', 'School email', 'Main school email.', 'nullable|email|max:255', true],
+            ['school.map_pin', 'school', 'string', '', 'Map pin', 'Latitude,longitude for the school.', 'nullable|string|max:100', true],
+            ['school.centre_number', 'school', 'string', '', 'Centre number', 'UNEB centre number.', 'nullable|string|max:40', false],
+            ['school.emis_number', 'school', 'string', '', 'EMIS number', 'Ministry EMIS number.', 'nullable|string|max:40', false],
+            ['school.hours', 'school', 'array', [], 'School hours', 'Usual school opening hours.', 'array', false],
+            ['school.vision', 'school', 'string', '', 'Vision', 'School vision statement.', 'nullable|string|max:2000', true],
+            ['school.mission', 'school', 'string', '', 'Mission', 'School mission statement.', 'nullable|string|max:2000', true],
+            ['school.values', 'school', 'array', [], 'School values', 'Values shown on school materials.', 'array', true],
+            ['school.website_domain', 'school', 'string', '', 'Website domain', 'School domain when registered.', 'nullable|string|max:255', true],
+            ['calendar.academic_year_start_month', 'calendar', 'integer', 2, 'Academic year start month', 'Month that starts the school year.', 'integer|between:1,12', false],
+            ['academics.stages', 'academics', 'array', ['O', 'A'], 'School stages', 'Stages offered by the school.', 'array', false],
+            ['academics.active_levels', 'academics', 'array', ['S1', 'S2', 'S3', 'S4'], 'Active levels', 'Levels currently taking learners.', 'array', false],
+            ['features.boarding.enabled', 'features', 'boolean', true, 'Boarding', 'Show boarding tools and fee items.', 'boolean', false],
+            ['features.sms.enabled', 'features', 'boolean', false, 'SMS', 'Enable the SMS workspace.', 'boolean', false],
+            ['features.sms.live_enabled', 'features', 'boolean', false, 'Live SMS', 'Allow messages to be sent to the provider.', 'boolean', false],
+            ['features.alevel.enabled', 'features', 'boolean', false, 'A-Level', 'Enable S5 and S6 workflows.', 'boolean', false],
+            ['features.library.enabled', 'features', 'boolean', false, 'Library', 'Enable library tools.', 'boolean', false],
+            ['features.health.enabled', 'features', 'boolean', false, 'Health', 'Enable health tools.', 'boolean', false],
+            ['features.inventory.enabled', 'features', 'boolean', false, 'Inventory', 'Enable inventory tools.', 'boolean', false],
+            ['features.transport.enabled', 'features', 'boolean', false, 'Transport', 'Enable transport tools.', 'boolean', false],
+            ['features.alumni.enabled', 'features', 'boolean', false, 'Alumni', 'Enable alumni tools.', 'boolean', false],
+            ['features.donations.enabled', 'features', 'boolean', false, 'Donations', 'Enable donation tools.', 'boolean', false],
+            ['boarding.enabled', 'boarding', 'boolean', true, 'Boarding', 'Show boarding tools and fee items.', 'boolean', false],
+            ['sms.enabled', 'sms', 'boolean', false, 'SMS', 'Enable the SMS workspace.', 'boolean', false],
+            ['sms.live_enabled', 'sms', 'boolean', false, 'Live SMS', 'Allow messages to be sent to the provider.', 'boolean', false],
+            ['alevel.enabled', 'academics', 'boolean', false, 'A-Level', 'Enable S5 and S6 workflows.', 'boolean', false],
+            ['sms.provider', 'sms', 'string', 'africas_talking', 'SMS provider', 'Provider adapter used when live SMS is enabled.', 'in:africas_talking', false],
+            ['sms.sender_id', 'sms', 'string', 'KORENGSS', 'Sender ID', 'Sender name shown to families.', 'string|max:11', false],
+            ['sms.environment', 'sms', 'string', 'sandbox', 'SMS environment', 'Use the provider sandbox or production account.', 'in:sandbox,production', false],
+            ['sms.username', 'sms', 'string', '', 'Africa\'s Talking username', 'Provider username.', 'nullable|string|max:255', false, true],
+            ['sms.api_key', 'sms', 'string', '', 'Africa\'s Talking API key', 'Provider API key.', 'nullable|string|max:4096', false, true],
+            ['sms.delivery_report_secret', 'sms', 'string', '', 'Delivery report secret', 'Secret used to verify delivery callbacks.', 'nullable|string|max:4096', false, true],
+            ['sms.price_per_sms_ugx', 'sms', 'integer', 0, 'Price per SMS', 'Estimated provider price for one message in UGX.', 'integer|min:0', false],
+            ['sms.quiet_hours', 'sms', 'array', ['start' => '20:00', 'end' => '07:00'], 'Quiet hours', 'Times when messages should wait.', 'array', false],
+            ['fees.currency', 'localisation', 'string', 'UGX', 'Currency', 'School currency.', 'in:UGX', false],
+            ['fees.allow_partial_payments', 'fees', 'boolean', true, 'Allow part payments', 'Let families pay an invoice in parts.', 'boolean', false],
+            ['fees.receipt_prefix', 'fees', 'string', 'KSS', 'Receipt prefix', 'Prefix for receipt numbers.', 'string|max:12', false],
+            ['reports.grading_scheme', 'reports', 'string', 'G2', 'Default grading scheme', 'Default scheme for new levels.', 'in:G1,G2,G3', false],
+            ['reports.report_format', 'reports', 'string', 'R1', 'Default report format', 'Default report layout.', 'in:R1,R2,R3,R4', false],
+            ['reports.level_schemes', 'reports', 'array', [], 'Grading scheme by level', 'Selected scheme for each level and year.', 'array', false],
+            ['reports.level_formats', 'reports', 'array', [], 'Report format by level', 'Selected report format for each level and year.', 'array', false],
+            ['security.password_min_length', 'security', 'integer', 12, 'Minimum password length', 'Minimum number of characters.', 'integer|between:8,128', false],
+            ['security.session_minutes', 'security', 'integer', 120, 'Session length', 'Minutes before a session expires.', 'integer|between:5,43200', false],
+            ['security.pin_length', 'security', 'integer', 4, 'Offline PIN length', 'PIN length must be 4 to 6 digits.', 'integer|between:4,6', false],
+            ['security.idle_lock_minutes', 'security', 'integer', 5, 'Idle lock', 'Minutes before the portal locks.', 'integer|between:1,120', false],
+            ['security.two_step_options', 'security', 'array', ['email', 'authenticator'], 'Two-step options', 'Ways staff can confirm sign-in.', 'array', false],
+            ['sync.metered_mode', 'sync', 'boolean', true, 'Save mobile data', 'Pause large uploads on metered connections.', 'boolean', false],
+            ['sync.max_upload_mb', 'sync', 'integer', 5, 'Maximum upload size', 'Maximum size for a single upload.', 'integer|between:1,100', false],
+            ['privacy.student_retention_years', 'privacy', 'integer', 7, 'Student record retention', 'Years to keep former student records.', 'integer|between:1,100', false],
+            ['privacy.public_photo_default', 'privacy', 'boolean', false, 'Public photo default', 'Whether new learner photos can appear publicly.', 'boolean', false],
+            ['localisation.date_format', 'localisation', 'string', 'd/m/Y', 'Date format', 'Format used for dates.', 'in:d/m/Y,Y-m-d', true],
+            ['localisation.number_format', 'localisation', 'string', 'en-UG', 'Number format', 'Number formatting locale.', 'in:en-UG,en-US', true],
+            ['localisation.timezone', 'localisation', 'string', 'Africa/Kampala', 'Time zone', 'School time zone.', 'timezone', true],
+        ];
+
+        foreach ($entries as $entry) {
+            [$key, $group, $type, $default, $label, $help, $rule, $public, $sensitive] = array_pad($entry, 9, false);
+            $this->definitions[$key] = new SettingDefinition($key, $group, $type, $default, $label, $help, ['value' => $rule], 'settings.manage', $public, $sensitive);
+        }
+    }
+
+    public function get(string $key): ?SettingDefinition
+    {
+        return $this->definitions[$key] ?? null;
+    }
+
+    public function canonicalKey(string $key): string
+    {
+        return [
+            'boarding.enabled' => 'features.boarding.enabled',
+            'sms.enabled' => 'features.sms.enabled',
+            'sms.live_enabled' => 'features.sms.live_enabled',
+            'alevel.enabled' => 'features.alevel.enabled',
+        ][$key] ?? $key;
+    }
+
+    /** @return array<string, SettingDefinition> */
+    public function group(string $group): array
+    {
+        return array_filter($this->definitions, fn (SettingDefinition $definition): bool => $definition->group === $group);
+    }
+
+    /** @return array<string, SettingDefinition> */
+    public function all(): array
+    {
+        return $this->definitions;
+    }
+}

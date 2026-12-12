@@ -11,11 +11,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('settings', function (Blueprint $table): void {
-            $table->id();
+            $table->ulid('id')->primary();
             $table->string('group')->default('school');
             $table->string('key');
             $table->json('value')->nullable();
-            $table->string('school_id', 26)->nullable();
+            $table->foreignUlid('school_id')->constrained()->cascadeOnDelete();
+            $table->unsignedInteger('version')->default(1);
             $table->timestamps();
             $table->unique(['group', 'key', 'school_id']);
         });
