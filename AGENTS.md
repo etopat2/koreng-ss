@@ -45,5 +45,14 @@ Laravel 13 (PHP 8.3+), MySQL 8 (tests may use SQLite in memory), Pest, Larastan,
 4. Finish with a report: what changed, how to try it (URLs, logins, seeded data), tests added, known gaps, and questions for the owner. Do not push or deploy.
 5. If a requirement is ambiguous or a Uganda-specific rule is uncertain, make the value **configurable**, seed a sensible default, note it in `docs/OPEN_QUESTIONS.md`, and continue.
 
+## Dev environment
+Windows 11 + XAMPP (PHP 8.5.x, MySQL via XAMPP), project at `C:\xampp\htdocs\koreng-ss`, VS Code. Rules:
+- All composer/npm scripts must work on Windows (no pcntl/pail, no bash-only syntax; use cross-env or small node scripts).
+- If a package does not yet support PHP 8.5, do NOT downgrade PHP or fork silently. Stop, report the conflict and the version constraint, and propose the smallest option (newer release, maintained alternative, documented workaround).
+- Playwright and Vitest must run on Windows; use forward slashes in config paths.
+
+## External integrations (SchoolPay, SMS): build fully, keep dormant behind live switches
+Each integration has (a) a complete, tested adapter, (b) a **simulation/manual mode that is the default**, (c) settings in the UI for every key/password/URL, stored encrypted and write-only, and (d) a **live switch** (`schoolpay.live_enabled`, `sms.live_enabled`, default OFF) guarded by a readiness check, a successful test call and admin password re-entry. Day-to-day workflows (manual fee recording by the bursar, SMS shown as "not sent - live SMS is off") must work completely with the switches OFF and must not depend on live code. Never log or return secrets.
+
 ## Tone of UI copy
 Warm, plain English, short sentences, school-friendly ("Marks saved on this phone. They will upload when you are online."). Motto: "Unity Fosters Change".

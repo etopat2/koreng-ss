@@ -2,6 +2,8 @@
 
 | File | Title |
 |---|---|
+| `later/L1-schoolpay-go-live.md` | L1 - SchoolPay go-live (run only when you have the official docs and credentials) |
+| `later/L2-sms-go-live.md` | L2 - SMS go-live (run only when you have Africa's Talking credentials) |
 | `phase-0/0.00-manual-setup-checklist.md` | 0.00 - Manual setup checklist (you do this, not Codex) |
 | `phase-0/0.01-orientation-and-build-plan.md` | 0.01 - Orientation and build plan (read-only) |
 | `phase-1/1.01-tooling-and-quality-gates.md` | 1.01 - Tooling, quality gates and project baseline |
@@ -21,8 +23,8 @@
 | `phase-2/2.02-admissions.md` | 2.02 - Admissions: intakes, online application, review, letters |
 | `phase-2/2.03-fees-structure-invoices-ledger.md` | 2.03 - Fee structures, invoices, ledger, bursaries and sponsors |
 | `phase-2/2.04-payments-receipts-cashup.md` | 2.04 - Payments, offline receipts, cash-up, arrears and reminders |
-| `phase-2/2.05-schoolpay-integration.md` | 2.05 - SchoolPay integration (adapter, sync, reconciliation) |
-| `phase-2/2.06-sms-module.md` | 2.06 - SMS module (provider adapter, templates, queue, guards) |
+| `phase-2/2.05-schoolpay-integration.md` | 2.05 - SchoolPay: full structure, manual-first, dormant live switch |
+| `phase-2/2.06-sms-module.md` | 2.06 - SMS module: Africa's Talking adapter, full UI settings, simulation by default |
 | `phase-2/2.07-boarding-hostel.md` | 2.07 - Boarding (hostel) module |
 | `phase-2/2.08-phase-2-qa-and-pilot.md` | 2.08 - Phase 2 QA, reconciliation proof and pilot readiness |
 | `phase-3/3.01-allocation-class-registers.md` | 3.01 - Teaching allocation, class registers and student attendance |

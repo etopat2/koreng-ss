@@ -1,14 +1,17 @@
 # SchoolPay integration notes
 
-Status: **owner must paste the official SchoolPay API documentation and credentials details below before prompt 2.05.** Until then, build against the adapter interface and fixtures.
+**Status: deferred go-live.** Phase 2 builds the whole structure and UI settings, but the integration stays OFF (`schoolpay.live_enabled=false`). Until the owner switches it on, the bursar records SchoolPay payments manually after confirming them (payment method "SchoolPay (manually confirmed)" with the SchoolPay receipt/transaction number, channel and date/time).
 
-## What is publicly documented (verify against the school's official docs)
-- SchoolPay offers a **Sync API (pull)**: `GET https://schoolpay.co.ug/paymentapi/AndroidRS/SyncSchoolTransactions/{schoolCode}/{transactionDate}/{requestHash}` where `requestHash = UPPERCASE(MD5(schoolCode + identifyingDate + password))`, and a date-range variant (max 31 days). Responses include `returnCode`, `returnMessage`, regular transactions and `supplementaryFeePayments` with fields such as `amount`, `paymentDateAndTime`, `schoolpayReceiptNumber`, `settlementBankCode`, `transactionCompletionStatus`.
+## What is publicly documented (verify against the school's official docs before going live)
+- SchoolPay offers a **Sync API (pull)**: `GET https://schoolpay.co.ug/paymentapi/AndroidRS/SyncSchoolTransactions/{schoolCode}/{transactionDate}/{requestHash}` where `requestHash = UPPERCASE(MD5(schoolCode + identifyingDate + password))`, plus a date-range variant (max 31 days). Responses include `returnCode`, `returnMessage`, transactions and `supplementaryFeePayments` with fields such as `amount`, `paymentDateAndTime`, `schoolpayReceiptNumber`, `settlementBankCode`, `transactionCompletionStatus`.
 - Each learner has a SchoolPay **student payment code**; parents pay via mobile money, banks, agents, app and web using that code.
-- The password is secret: keep it server-side (encrypted setting), never in the browser, never in git.
+- The API password is secret: encrypted setting, write-only in the UI, never in the browser, logs or git.
 
-## Design (see prompt 2.05)
-Adapter `SchoolPayGateway` (pull sync on a schedule + "Sync now" button), a normaliser that maps provider rows to internal `PaymentIntent`s, idempotency on `schoolpayReceiptNumber`, unmatched payments to an **Exceptions queue**, manual CSV import fallback, and an optional inbound webhook endpoint only if SchoolPay documents one for this school.
+## Design (prompt 2.05)
+`PaymentGateway` interface, `SchoolPayGateway` (live, dormant), `SchoolPaySimulator` (non-production demo/testing), manual workflow (always available). Reconciliation matches provider transactions to manual entries by receipt/transaction number (then by student + amount + date window) so nothing is counted twice. Unmatched items go to an Exceptions queue.
 
-## Paste official docs here
-(Endpoints, field list, status codes, any webhook/callback spec, test credentials process)
+## Settings (all in the UI, Settings > Integrations > SchoolPay)
+Live switch, school code, API password, base URL (default from the docs, editable), sync interval, look-back days, Test connection, readiness checklist.
+
+## To paste before the go-live prompt (`prompts/later/L1-schoolpay-go-live.md`)
+Official endpoint list, field definitions, status codes, any webhook/callback spec, sandbox/test process.

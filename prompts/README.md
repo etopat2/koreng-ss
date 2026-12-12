@@ -7,7 +7,7 @@ Run prompts **in order**. Each file is self-contained: copy its whole content in
 |---|---|---|
 | 0 Setup | `phase-0/0.00` (you), `0.01` | App boots; Codex quotes AGENTS.md rules |
 | 1 Foundations and public face | `1.01` to `1.12`, then `1.13` QA | `phase-1/QA-human-acceptance-checklist.md` fully ticked |
-| 2 Admissions and money | `2.01` to `2.07`, then `2.08` QA | Phase 2 checklist ticked; SchoolPay docs pasted before 2.05 |
+| 2 Admissions and money | `2.01` to `2.07`, then `2.08` QA | Phase 2 checklist ticked (SchoolPay and SMS run in manual/simulation mode; go-live later with `prompts/later/`) |
 | 3 Academics | `3.01` to `3.06`, then `3.07` QA | Phase 3 checklist ticked |
 | 4 People and resources | `4.01` to `4.06`, then `4.07` QA | Phase 4 checklist ticked |
 | 5 Insight, extras, go-live | `5.01` to `5.06` | Phase 5 checklist ticked, then go live |
@@ -20,6 +20,9 @@ Why this order: the design system, settings, identity and the **sync engine** co
 3. Let it build; run `composer check && npm run test && npm run build`.
 4. Try it by hand on a phone and in Chrome DevTools (Application tab, Offline checkbox).
 5. Review `git diff`, ask for fixes, merge, tag at phase ends.
+
+## Later: switching integrations on
+`prompts/later/L1-schoolpay-go-live.md` and `L2-sms-go-live.md` are run only when you have real credentials (and, for SchoolPay, the official docs). Nothing else depends on them.
 
 ## Fix-up template (paste after a prompt when something is off)
 ```
