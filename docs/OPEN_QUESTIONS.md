@@ -1,8 +1,13 @@
-# Open questions and assumptions log
-Codex: append here whenever you make a configurable assumption. Format: `- [prompt id] question / assumption / default chosen`.
+# Open questions
 
-## Owner questions (from BUILD_PLAN) - answered 12 Dec 2026
-1. T-shirt colours: currently denote **classes** (each class a different colour). Build colour groups for class, house, club, sport (and other) for future expansion. Class colour names to be entered by the owner in Settings. Needed before 2.01.
-2. SchoolPay: **deferred**. Bursar records payments manually after confirmation. Full integration structure and UI settings are built behind `schoolpay.live_enabled` (default OFF). Official docs/credentials needed only for `prompts/later/L1-schoolpay-go-live.md`.
-3. SMS: provider **Africa's Talking** chosen; module fully built behind `sms.live_enabled` (default OFF, simulation mode). Sender ID `KORENGSS` to be registered later (about 3 weeks). Credentials needed only for `prompts/later/L2-sms-go-live.md`.
-4. Grading defaults reviewer: Director of Studies (Headteacher approves). Needed before 3.03; use last term's real report cards as test data.
+## Tooling baseline (Prompt 1.01)
+
+- The initial package versions are pinned in `composer.lock` and `package-lock.json`. Several Laravel 13 integrations have moved to newer major versions than older project examples; Excel uses maatwebsite/excel 4.0.7, which is the compatible release selected for the current Laravel/PHP toolchain. Confirm package upgrades through the lockfiles rather than floating version ranges.
+- SchoolPay, SMS, and backup provider credentials and endpoints are intentionally empty in `.env.example`. Confirm the school’s provider accounts and production values before enabling live integrations.
+- Larastan excludes the intentionally unused `BelongsToSchool` trait stub until the first syncable model adopts it; keep its analysis enabled once that model exists.
+- `npm audit` reported moderate advisories in the current dependency tree during installation. Recheck them when selecting a production deployment date and update within compatible ranges.
+
+## Brand baseline (Prompt 1.02)
+
+- The dynamic brand settings currently use global `settings` rows with no `school_id`; confirm whether branding should be per school once multi-school tenancy is introduced.
+- Brand colors are validated as six-digit hex before being emitted from `/theme.css`. The owner should confirm whether future admin color changes should be restricted to the supplied palette or allow any accessible color pair.

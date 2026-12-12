@@ -1,58 +1,53 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Koreng Secondary School Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 13 school management platform and public website for Koreng Secondary School, Bukedea, Uganda. The staff portal will be a Vue PWA designed to keep working offline; the public website uses Blade.
 
-## About Laravel
+## Developer setup (six steps)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. Install PHP 8.3+, Composer, Node 22+, npm and MySQL 8 (or use the SQLite defaults for local development).
+2. Install dependencies: `composer install` and `npm ci`.
+3. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell).
+4. Create an application key: `php artisan key:generate`.
+5. Prepare the database and build assets: `php artisan migrate` and `npm run build`.
+6. Run `composer dev` to serve Laravel and `npm run dev` in a second terminal for Vite.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+For SQLite, make sure `database/database.sqlite` exists before migrating. Change `DB_CONNECTION`, `DB_*`, queue, cache and session settings in `.env` for a local MySQL setup. Keep SchoolPay, SMS and backup credentials empty until those integrations are configured.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Before running browser tests for the first time, install Chromium with `npx playwright install chromium`.
 
-## Learning Laravel
+## Quality commands
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- `composer test` — Pest feature and unit tests
+- `composer lint` — Pint check
+- `composer analyse` — Larastan at level 6
+- `composer check` — lint, static analysis and tests
+- `npm run lint` — ESLint, with warnings treated as errors
+- `npm run typecheck` — strict TypeScript and Vue type check
+- `npm run test` — Vitest
+- `npm run e2e` — Playwright Chromium smoke test
+- `npm run build` — Vite production build
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Project map
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- `app/Domain/<Module>/` — modular business domains
+- `app/Support/` — shared tenancy, settings, sync, SMS, PDF and money helpers
+- `app/Http/Controllers/Api/V1/` — versioned JSON API
+- `app/Http/Controllers/Web/` — public website controllers
+- `resources/js/portal/` — Vue portal core, UI, layouts, modules and router
+- `resources/js/public/` — public-site TypeScript islands
+- `resources/views/public/` and `resources/views/portal.blade.php` — Blade surfaces
+- `tests/Feature`, `tests/Unit`, `tests/e2e` — PHP and browser tests
 
-## Agentic Development
+## Working through the prompt pack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Read `AGENTS.md` and the documents named by each prompt. Use the order in [`prompts/README.md`](prompts/README.md) and the index in [`prompts/INDEX.md`](prompts/INDEX.md). Create the branch named by the prompt, state the plan before editing, implement one logical change, run its definition-of-done checks, review `git diff`, and do not push or deploy.
 
-```bash
-composer require laravel/boost --dev
+## Project references
 
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [Build plan](docs/BUILD_PLAN.md)
+- [Architecture](docs/architecture/ARCHITECTURE.md)
+- [Sync protocol](docs/architecture/SYNC_PROTOCOL.md)
+- [Design system](docs/design/DESIGN_SYSTEM.md)
+- [Brand](docs/design/BRAND.md)
+- [Uganda grading and reports](docs/uganda/GRADING_AND_REPORTS.md)
+- [SRS addendum](docs/srs/SRS-ADDENDUM-v0.2.md)

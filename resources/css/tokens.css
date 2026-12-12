@@ -1,0 +1,61 @@
+:root {
+    color-scheme: light;
+
+    --kss-crimson: #c8203f;
+    --kss-crimson-700: #a91834;
+    --kss-ribbon: #eb2351;
+    --kss-navy: #23405f;
+    --kss-navy-900: #15293f;
+    --kss-navy-100: #e3eaf2;
+    --kss-green: #1e7a3c;
+    --kss-green-bright: #00a04a;
+    --kss-green-tint: #e3f4e9;
+    --kss-sky: #3f99cb;
+    --kss-sky-text: #1f6f9f;
+    --kss-sky-tint: #e6f2f9;
+    --kss-gold: #f4b01e;
+    --kss-gold-tint: #fef3d6;
+    --kss-gold-text: #7a5300;
+    --kss-coral: #eb4342;
+    --kss-ink: #14202b;
+    --kss-slate: #5b6b7a;
+    --kss-line: #dce4ec;
+    --kss-mist: #f4f7fa;
+    --kss-white: #ffffff;
+
+    --kss-radius-control: 10px;
+    --kss-radius-card: 14px;
+    --kss-radius-feature: 24px;
+    --kss-radius-pill: 9999px;
+    --kss-radius-arch: 999px 999px 16px 16px;
+    --kss-shadow-card: 0 1px 2px rgb(35 64 95 / 6%), 0 4px 16px rgb(35 64 95 / 8%);
+
+    --kss-space-1: 4px;
+    --kss-space-2: 8px;
+    --kss-space-3: 12px;
+    --kss-space-4: 16px;
+    --kss-space-6: 24px;
+    --kss-space-8: 32px;
+    --kss-space-12: 48px;
+    --kss-space-16: 64px;
+    --kss-content-public: 1200px;
+    --kss-content-portal: 1280px;
+    --kss-gutter-mobile: 16px;
+    --kss-gutter-desktop: 24px;
+
+    --kss-font-heading: 'Poppins', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    --kss-font-body: 'Source Sans 3', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    --kss-font-serif: 'Source Serif 4', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    --kss-font-fallback: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    --kss-text-12: 12px;
+    --kss-text-14: 14px;
+    --kss-text-16: 16px;
+    --kss-text-18: 18px;
+    --kss-text-20: 20px;
+    --kss-text-24: 24px;
+    --kss-text-30: 30px;
+    --kss-text-36: 36px;
+    --kss-text-48: 48px;
+    --kss-leading-body: 1.5;
+    --kss-leading-heading: 1.2;
+}

@@ -1,9 +1,125 @@
 @import 'tailwindcss';
+@import './tokens.css';
+@import './brand.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.vue';
+
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Poppins;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Poppins;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Poppins;
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('/fonts/poppins-latin-800-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Source Serif 4';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/source-serif-4-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Source Serif 4';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/source-serif-4-latin-600-normal.woff2') format('woff2');
+}
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-*: initial;
+    --color-crimson: var(--kss-crimson);
+    --color-crimson-700: var(--kss-crimson-700);
+    --color-ribbon: var(--kss-ribbon);
+    --color-navy: var(--kss-navy);
+    --color-navy-900: var(--kss-navy-900);
+    --color-navy-100: var(--kss-navy-100);
+    --color-green: var(--kss-green);
+    --color-green-bright: var(--kss-green-bright);
+    --color-green-tint: var(--kss-green-tint);
+    --color-sky: var(--kss-sky);
+    --color-sky-text: var(--kss-sky-text);
+    --color-sky-tint: var(--kss-sky-tint);
+    --color-gold: var(--kss-gold);
+    --color-gold-tint: var(--kss-gold-tint);
+    --color-gold-text: var(--kss-gold-text);
+    --color-coral: var(--kss-coral);
+    --color-ink: var(--kss-ink);
+    --color-slate: var(--kss-slate);
+    --color-line: var(--kss-line);
+    --color-mist: var(--kss-mist);
+    --color-white: var(--kss-white);
+    --radius-*: initial;
+    --radius-control: var(--kss-radius-control);
+    --radius-card: var(--kss-radius-card);
+    --radius-feature: var(--kss-radius-feature);
+    --radius-pill: var(--kss-radius-pill);
+    --radius-arch: var(--kss-radius-arch);
+    --shadow-*: initial;
+    --shadow-card: var(--kss-shadow-card);
+    --font-sans: var(--kss-font-body);
+    --font-heading: var(--kss-font-heading);
+    --font-serif: var(--kss-font-serif);
+}
+
+@utility tnum {
+    font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: var(--kss-white);
+        color: var(--kss-ink);
+        font-family: var(--kss-font-body);
+        line-height: var(--kss-leading-body);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--kss-sky);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
