@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,5 +47,13 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
         Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('api.v1.users.reset-password');
         Route::get('/devices', [DeviceController::class, 'index'])->name('api.v1.devices.index');
         Route::post('/devices/{device}/revoke', [DeviceController::class, 'revoke'])->name('api.v1.devices.revoke');
+        Route::middleware('throttle:sync')->prefix('sync')->group(function (): void {
+            Route::post('/push', [SyncController::class, 'push'])->name('api.v1.sync.push');
+            Route::get('/pull', [SyncController::class, 'pull'])->name('api.v1.sync.pull');
+            Route::get('/snapshot', [SyncController::class, 'snapshot'])->name('api.v1.sync.snapshot');
+            Route::get('/conflicts', [SyncController::class, 'conflicts'])->name('api.v1.sync.conflicts');
+            Route::post('/conflicts/{id}/resolve', [SyncController::class, 'resolve'])->name('api.v1.sync.conflicts.resolve');
+            Route::get('/health', [SyncController::class, 'health'])->name('api.v1.sync.health');
+        });
     });
 });

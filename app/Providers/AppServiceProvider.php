@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Cms\Models\NewsPost;
+use App\Domain\Cms\Models\Notice;
 use App\Domain\Settings\Models\Setting;
 use App\Models\User;
 use App\Policies\AuditEntryPolicy;
+use App\Policies\NewsPostPolicy;
+use App\Policies\NoticePolicy;
 use App\Policies\SettingPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -34,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Setting::class, SettingPolicy::class);
         Gate::policy(Activity::class, AuditEntryPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(NewsPost::class, NewsPostPolicy::class);
+        Gate::policy(Notice::class, NoticePolicy::class);
         Gate::before(fn (User $user): ?bool => $user->hasRole('Platform Owner') ? true : null);
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('login', fn (Request $request) => [

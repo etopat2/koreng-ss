@@ -40,3 +40,11 @@
 - The portal shell currently exposes only destinations with a built screen; unbuilt modules remain hidden until their screens are available. Confirm the initial home tiles and navigation order with school staff as portal modules arrive.
 - The PIN protects a device-local encrypted Sanctum token and session snapshot using PBKDF2 and AES-GCM. Confirm the school’s preferred idle-lock default and whether a remote device revocation should erase cached school records after any pending outbox work is uploaded; the outbox is not connected yet.
 - Login PIN setup is required after online sign-in. Offline work and lock/unlock are enabled, but data-entry workflows remain dependent on later module and sync work.
+
+## Sync server baseline (Prompt 1.07)
+
+- Sync change cursors use a single database auto-increment sequence. Confirm whether production should keep one global sequence or move to a per-school sequence before multi-school scale-up.
+- The first server collections are `news_posts` and `notices`; their access currently uses the CMS permission and school scope. Define audience-specific notice visibility when student and guardian links are available.
+- The clock warning threshold is 24 hours as specified; field clocks are adjusted by the device's latest reported skew. Confirm whether field clocks should be capped or rejected after prolonged device offline periods.
+- `sync:prune` retains old changes until every known school device cursor has passed them. Confirm a retention policy for inactive devices that never report another cursor.
+- Conflict review is implemented for collections configured with `manual_review`; the current CMS collections use field-level last-writer-wins.

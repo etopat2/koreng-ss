@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             AcademicStructureSeeder::class,
             GradingAndReportsSeeder::class,
+            SyncExampleSeeder::class,
             PermissionSeeder::class,
         ]);
     }
