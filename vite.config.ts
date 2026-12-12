@@ -9,7 +9,7 @@ export default defineConfig({
   build: { copyPublicDir: false },
   plugins: [
     laravel({
-      input: ['resources/css/app.css', 'resources/js/app.ts'],
+      input: ['resources/css/app.css', 'resources/js/app.ts', 'resources/js/styleguide.ts'],
       refresh: true,
     }),
     tailwindcss(),

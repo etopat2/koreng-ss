@@ -9,6 +9,7 @@
         "test": "vitest run",
         "e2e": "playwright test",
         "build": "vite build",
+        "qa:styleguide": "node scripts/capture-styleguide.mjs",
         "dev": "vite"
     },
     "devDependencies": {

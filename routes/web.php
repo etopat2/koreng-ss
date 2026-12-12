@@ -28,3 +28,5 @@ Route::get('/_brand', function () {
 
     return view('public.brand', ['swatches' => $swatches]);
 })->name('brand.preview');
+
+require __DIR__.'/styleguide.php';
