@@ -9,6 +9,19 @@ Route::get('/', function () {
     return response()->view('public.home')->header('X-Koreng-Home', 'ready');
 });
 
+Route::view('/portal/{path?}', 'portal')->where('path', '.*')->name('portal');
+Route::get('/sw.js', function () {
+    abort_unless(is_file(public_path('portal-sw.js')), 404);
+    $contents = file_get_contents(public_path('portal-sw.js'));
+    abort_if($contents === false, 404);
+
+    return response($contents, 200, [
+        'Content-Type' => 'application/javascript; charset=utf-8',
+        'Service-Worker-Allowed' => '/',
+        'Cache-Control' => 'no-cache',
+    ]);
+});
+
 Route::get('/password/reset/{token}', fn (string $token) => view('identity.password-reset', [
     'token' => $token,
     'email' => request()->query('email', ''),

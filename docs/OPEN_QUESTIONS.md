@@ -34,3 +34,9 @@
 - The academic year seeder uses the current calendar year and creates three terms without dates. Confirm the school’s academic calendar dates and naming convention before production use.
 - The initial permission seed assigns settings and audit abilities to the System Administrator and read-only settings/audit access to the Headteacher. Confirm the final role matrix with school leadership.
 - There is no Settings editor screen in this foundation prompt. The protected API and typed registry are ready for the later portal module.
+
+## Portal shell and offline login baseline (Prompt 1.06)
+
+- The portal shell currently exposes only destinations with a built screen; unbuilt modules remain hidden until their screens are available. Confirm the initial home tiles and navigation order with school staff as portal modules arrive.
+- The PIN protects a device-local encrypted Sanctum token and session snapshot using PBKDF2 and AES-GCM. Confirm the school’s preferred idle-lock default and whether a remote device revocation should erase cached school records after any pending outbox work is uploaded; the outbox is not connected yet.
+- Login PIN setup is required after online sign-in. Offline work and lock/unlock are enabled, but data-entry workflows remain dependent on later module and sync work.

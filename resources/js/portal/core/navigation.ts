@@ -1,0 +1,15 @@
+export type PortalNavigationItem = { label: string; href: string; permission?: string; feature?: string; implemented: boolean }
+
+export const portalNavigation: PortalNavigationItem[] = [
+  { label: 'Home', href: '/', implemented: true },
+  { label: 'Students', href: '/students', permission: 'students.view', implemented: false },
+  { label: 'Fees', href: '/fees', permission: 'fees.view', implemented: false },
+  { label: 'Settings', href: '/settings', permission: 'settings.view', implemented: false },
+  { label: 'Boarding', href: '/boarding', permission: 'boarding.manage', feature: 'boarding.enabled', implemented: false },
+]
+
+export function visibleNavigation(items: PortalNavigationItem[], permissions: string[], features: Record<string, unknown>): PortalNavigationItem[] {
+  return items.filter(item => item.implemented
+    && (!item.permission || permissions.includes(item.permission))
+    && (!item.feature || features[item.feature] === true))
+}

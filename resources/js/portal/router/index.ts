@@ -1,0 +1,30 @@
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '../core/auth'
+import PortalPage from '../views/PortalPage.vue'
+
+const routes: RouteRecordRaw[] = [
+  { path: '/', component: PortalPage, meta: { requiresAuth: true } },
+  { path: '/login', component: PortalPage, meta: { authPage: 'login' } },
+  { path: '/setup-pin', component: PortalPage, meta: { authPage: 'setup-pin' } },
+  { path: '/unlock', component: PortalPage, meta: { authPage: 'unlock' } },
+  { path: '/403', component: PortalPage, meta: { authPage: '403' } },
+  { path: '/error', component: PortalPage, meta: { authPage: 'error' } },
+  { path: '/:pathMatch(.*)*', component: PortalPage, meta: { authPage: '404' } },
+]
+
+export const router = createRouter({ history: createWebHistory('/portal/'), routes })
+router.beforeEach(async to => {
+  const auth = useAuthStore()
+  if (!auth.hasVault && !auth.session && !auth.pendingPinSession) await auth.boot()
+  if (to.meta.requiresAuth && !auth.isAuthenticated) return auth.hasVault && !auth.requiresOnlineLogin ? '/unlock' : '/login'
+  if (typeof to.meta.permission === 'string' && !auth.can(to.meta.permission)) return '/403'
+  if (typeof to.meta.feature === 'string') {
+    const [group, ...parts] = to.meta.feature.split('.')
+    const value = parts.reduce<unknown>((current, part) => (current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined), auth.session?.settings?.[group])
+    if (value !== true) return '/404'
+  }
+  if (to.path === '/login' && auth.hasVault && !auth.requiresOnlineLogin) return '/unlock'
+  if (to.path === '/setup-pin' && !auth.pendingPinSession) return auth.hasVault ? '/unlock' : '/login'
+  if (to.path === '/unlock' && !auth.hasVault) return '/login'
+  if (auth.isAuthenticated && ['/login', '/unlock', '/setup-pin'].includes(to.path)) return '/'
+})

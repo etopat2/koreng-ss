@@ -21,11 +21,11 @@
         <title>{{ config('app.name') }}</title>
         <script>
             window.kssBrand = {
-                logos: @json([
-                    'crest' => app(\App\Support\Settings\SettingStore::class)->get('brand.logo.crest', asset('brand/koreng-crest.svg')),
-                    'horizontal' => app(\App\Support\Settings\SettingStore::class)->get('brand.logo.horizontal', asset('brand/koreng-logo-horizontal.svg')),
-                    'mark' => app(\App\Support\Settings\SettingStore::class)->get('brand.logo.mark', asset('brand/koreng-mark.svg')),
-                ]),
+            logos: {
+                crest: @json(asset('brand/koreng-crest.svg')),
+                horizontal: @json(asset('brand/koreng-logo-horizontal.svg')),
+                mark: @json(asset('brand/koreng-mark.svg')),
+            },
             };
         </script>
         @vite(['resources/css/app.css', 'resources/js/app.ts'])

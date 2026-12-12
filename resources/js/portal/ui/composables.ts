@@ -1,6 +1,7 @@
 ﻿import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { z, type ZodType } from 'zod'
 import { onBeforeRouteLeave } from 'vue-router'
+import { useAuthStore } from '../core/auth'
 
 export type ToastMessage = { id: number; message: string; undo?: () => void }
 const toastQueue = ref<ToastMessage[]>([])
@@ -24,7 +25,7 @@ export function useBreakpoint() {
   return { width, isMobile: computed(() => width.value < 768), isTablet: computed(() => width.value >= 768 && width.value < 1024), isDesktop: computed(() => width.value >= 1024) }
 }
 
-export function can(permission: string): boolean { void permission; return false }
+export function can(permission: string): boolean { return useAuthStore().can(permission) }
 
 export function useForm<T extends Record<string, unknown>>(initial: T, schema: ZodType<T>, options: { draftKey?: string; autosaveMs?: number } = {}) {
   const values = ref({ ...initial }) as Ref<T>
