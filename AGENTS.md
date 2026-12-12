@@ -1,47 +1,49 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# AGENTS.md - Koreng Secondary School Platform (KSS-MIS + public website)
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Read this file fully before any task. Keep it short in your head, and open the linked docs when a task needs detail.
 
-## Prerequisites
+## What we are building
+A Laravel web app for Koreng Secondary School (Bukedea, Uganda): a public marketing website plus a school management portal (admissions, fees/SchoolPay, assessment, report cards, results, staff, recruitment, learning materials, SMS). It is a **PWA and offline-first** because rural internet is intermittent. Users are mostly non-technical teachers and clerks on cheap Android phones and 10 school PCs.
 
-Verify that PHP and Composer are available:
+## Source-of-truth order (when documents disagree, the higher one wins)
+1. `docs/srs/SRS-ADDENDUM-v0.2.md` (owner decisions after SRS v0.1)
+2. `docs/architecture/ARCHITECTURE.md` and `docs/architecture/SYNC_PROTOCOL.md`
+3. `docs/design/DESIGN_SYSTEM.md` and `docs/design/BRAND.md`
+4. `docs/uganda/GRADING_AND_REPORTS.md`
+5. `docs/srs/SRS-v0.1-owner-edited.md` (requirements by ID, e.g. `grep -n "FR-FIN" docs/srs/*.md`). Its section 11 (React/Supabase) is superseded by ARCHITECTURE.md.
 
-```sh
-php -v
-composer -V
-```
+## Stack (do not swap without asking)
+Laravel 13 (PHP 8.3+), MySQL 8 (tests may use SQLite in memory), Pest, Larastan, Pint. Portal SPA: Vue 3 + TypeScript + Vite + Pinia + vue-router + Tailwind CSS + Dexie (IndexedDB) + vite-plugin-pwa (Workbox). Public site: Blade + Tailwind + small TypeScript islands. Auth: Laravel Sanctum device tokens. Roles: spatie/laravel-permission. Audit: spatie/laravel-activitylog. Media: spatie/laravel-medialibrary. Spreadsheets: maatwebsite/excel. PDF (server batch): barryvdh/laravel-dompdf. E2E: Playwright. Unit (TS): Vitest + fake-indexeddb.
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+## Non-negotiable rules
+1. **Offline-first**: every staff workflow marked offline-capable in the SRS must read and write the local IndexedDB first and sync later via the outbox. Never block a teacher/clerk workflow on the network. Always show honest sync state.
+2. **Configurable, not hard-coded**: anything a school official could ask "can we change that?" lives in Settings (DB), is editable in the UI, and has sensible Uganda defaults seeded. Hard-code only legal/security constants. Feature switches: boarding, SMS, A-level, library, health, inventory, transport, alumni, donations.
+3. **Plain language UX** for non-technical users: no jargon, no raw errors, 5-tap rule, guided wizards, confirmation text that says exactly what will happen, undo where possible. Follow `docs/design/DESIGN_SYSTEM.md` exactly (tokens, components, spacing, tone). Do not invent new colours or fonts.
+4. **Money and marks are sacred**: financial ledger is append-only (corrections are reversing entries); approved/locked marks cannot be edited without an audited unlock; receipt numbers are collision-free offline (device code + sequence).
+5. **Security and privacy**: server-side authorisation for every endpoint (Policies), row scoping by role, validation via Form Requests, no secrets in the browser, minors' data protected (Uganda Data Protection and Privacy Act, 2019), audit every sensitive action.
+6. **IDs and tenancy**: all syncable tables use ULID primary keys generated client- or server-side, a `school_id` column via the `BelongsToSchool` trait, `version`, soft deletes, and timestamps.
+7. **Tests with every change.** No feature is done without tests (Pest feature/unit tests, Vitest for client logic, Playwright for offline flows when the prompt says so).
+8. **Small, reviewable commits.** One logical change per commit, conventional commit messages (`feat(fees): ...`).
 
-macOS:
+## Folder map (modular monolith, one module per SRS code)
+- `app/Domain/<Module>/` Models, Actions, Policies, Data (DTOs), Sync handlers. Modules: Settings, Identity, Cms, Recruitment, Admissions, Students, Staff, Academics, Assessment, Reporting, Fees, Learning, Communication, Boarding.
+- `app/Support/` Tenancy, Settings, Sync, Sms, Pdf helpers.
+- `app/Http/Controllers/Api/V1/` JSON API for the SPA and sync. `app/Http/Controllers/Web/` public site controllers.
+- `resources/views/public/` Blade public site. `resources/views/portal.blade.php` SPA shell.
+- `resources/js/portal/` SPA: `core/` (api, auth, db, sync, pwa), `ui/` (design-system components), `layouts/`, `modules/<module>/` (pages, stores, collections), `router/`.
+- `resources/js/public/` small public-site islands. `resources/css/` tokens and Tailwind layers.
+- `tests/Feature`, `tests/Unit`, `tests/e2e` (Playwright), `resources/js/portal/**/*.test.ts` (Vitest).
+- `database/seeders/` Uganda defaults: levels S1-S6, subjects, 3 grading schemes, 4 report formats, roles, houses placeholders, calendar.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+## Commands (created in prompt 1.01; keep them working)
+`composer test` (Pest) · `composer lint` (Pint check) · `composer analyse` (Larastan) · `npm run lint` · `npm run typecheck` (vue-tsc) · `npm run test` (Vitest) · `npm run e2e` (Playwright) · `npm run build` · `composer check` (runs all the quick checks).
 
-Windows PowerShell:
+## How to work on a prompt
+1. Read the prompt, the docs it names, and `git status`. State a short plan (files, tables, endpoints, screens) before editing.
+2. Implement in small steps; keep the app running (`composer dev`).
+3. Run the checks listed in the prompt's "Definition of done". Fix failures yourself; do not skip or weaken tests.
+4. Finish with a report: what changed, how to try it (URLs, logins, seeded data), tests added, known gaps, and questions for the owner. Do not push or deploy.
+5. If a requirement is ambiguous or a Uganda-specific rule is uncertain, make the value **configurable**, seed a sensible default, note it in `docs/OPEN_QUESTIONS.md`, and continue.
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## Tone of UI copy
+Warm, plain English, short sentences, school-friendly ("Marks saved on this phone. They will upload when you are online."). Motto: "Unity Fosters Change".
