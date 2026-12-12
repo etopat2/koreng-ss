@@ -3,7 +3,11 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AuditController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
@@ -16,9 +20,31 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
     ]))->name('api.v1.health');
 
     Route::get('/settings/public', [SettingsController::class, 'public'])->name('api.v1.settings.public');
-    Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('api.v1.auth.login');
+    Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:login')->name('api.v1.auth.password.forgot');
+    Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:login')->name('api.v1.auth.password.reset');
+    Route::middleware(['auth:sanctum', 'device.active'])->group(function (): void {
+        Route::post('/auth/logout', [AuthController::class, 'logout'])->name('api.v1.auth.logout');
+        Route::post('/auth/change-password', [AuthController::class, 'changePassword'])->name('api.v1.auth.change-password');
+        Route::get('/me', [AuthController::class, 'me'])->name('api.v1.me');
         Route::get('/settings/{group}', [SettingsController::class, 'show'])->name('api.v1.settings.show');
         Route::put('/settings/{group}', [SettingsController::class, 'update'])->name('api.v1.settings.update');
         Route::get('/audit', [AuditController::class, 'index'])->name('api.v1.audit.index');
+        Route::get('/roles', [RoleController::class, 'index'])->name('api.v1.roles.index');
+        Route::post('/roles', [RoleController::class, 'store'])->name('api.v1.roles.store');
+        Route::put('/roles/{role}', [RoleController::class, 'update'])->name('api.v1.roles.update');
+        Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('api.v1.roles.destroy');
+        Route::get('/users/template', [UserController::class, 'template'])->name('api.v1.users.template');
+        Route::post('/users/import/preview', [UserController::class, 'previewImport'])->name('api.v1.users.import.preview');
+        Route::post('/users/import', [UserController::class, 'import'])->name('api.v1.users.import');
+        Route::post('/users/credential-slips', [UserController::class, 'slips'])->name('api.v1.users.slips');
+        Route::get('/users', [UserController::class, 'index'])->name('api.v1.users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('api.v1.users.store');
+        Route::get('/users/{user}', [UserController::class, 'show'])->name('api.v1.users.show');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('api.v1.users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('api.v1.users.destroy');
+        Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('api.v1.users.reset-password');
+        Route::get('/devices', [DeviceController::class, 'index'])->name('api.v1.devices.index');
+        Route::post('/devices/{device}/revoke', [DeviceController::class, 'revoke'])->name('api.v1.devices.revoke');
     });
 });

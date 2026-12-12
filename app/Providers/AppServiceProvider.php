@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Settings\Models\Setting;
+use App\Models\User;
 use App\Policies\AuditEntryPolicy;
 use App\Policies\SettingPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,8 +33,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Setting::class, SettingPolicy::class);
         Gate::policy(Activity::class, AuditEntryPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::before(fn (User $user): ?bool => $user->hasRole('Platform Owner') ? true : null);
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->ip().'|'.hash('sha256', strtolower((string) $request->input('login', $request->input('email', ''))))),
+            Limit::perMinute(30)->by('login-ip:'.$request->ip()),
+        ]);
         RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
     }
 }

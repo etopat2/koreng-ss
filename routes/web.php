@@ -9,6 +9,11 @@ Route::get('/', function () {
     return response()->view('public.home')->header('X-Koreng-Home', 'ready');
 });
 
+Route::get('/password/reset/{token}', fn (string $token) => view('identity.password-reset', [
+    'token' => $token,
+    'email' => request()->query('email', ''),
+]))->name('password.reset');
+
 require __DIR__.'/theme.php';
 
 Route::get('/_brand', function () {

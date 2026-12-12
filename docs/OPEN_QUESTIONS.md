@@ -1,5 +1,14 @@
 # Open questions
 
+## Identity baseline (Prompt 1.05)
+
+- User account linkage columns are nullable until staff, student, and guardian modules define their primary records. Add foreign keys and lifecycle rules with those modules.
+- Password reset by email uses Laravel's configured mail transport; set up and verify school mail delivery before enabling it for users. SMS reset remains a later integration.
+- Demo-role accounts are created only in local/staging and have random passwords plus forced password change. Provide credentials through a secure local fixture workflow if staff need to sign into demos.
+- Teacher class/subject and parent linked-child scopes await the academic and guardian relationship tables; `DataScope` currently enforces school scope only.
+- Credential slips identify the account and require the administrator to hand over the temporary password separately; confirm whether the school wants printable temporary passwords or SMS delivery when communication is available.
+- Existing development databases created before the ULID user migration need a one-time reset/rebuild. Do not run `migrate:fresh` against any database containing data.
+
 ## Tooling baseline (Prompt 1.01)
 
 - The initial package versions are pinned in `composer.lock` and `package-lock.json`. Several Laravel 13 integrations have moved to newer major versions than older project examples; Excel uses maatwebsite/excel 4.0.7, which is the compatible release selected for the current Laravel/PHP toolchain. Confirm package upgrades through the lockfiles rather than floating version ranges.
