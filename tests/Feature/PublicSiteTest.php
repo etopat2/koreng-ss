@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+use Database\Seeders\PublicSiteSeeder;
+use Database\Seeders\SchoolSeeder;
+use Database\Seeders\SettingsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config(['kss.school_id' => null, 'app.url' => 'https://koreng.example.test']);
+    $this->seed([SchoolSeeder::class, SettingsSeeder::class, PublicSiteSeeder::class]);
+});
+
+it('serves every public page with page-specific metadata and no private settings', function (): void {
+    $paths = ['/', '/about', '/history', '/leadership', '/staff', '/academics', '/admissions', '/fees', '/student-life', '/news', '/events', '/gallery', '/downloads', '/vacancies', '/results', '/friends-and-partners', '/support-koreng', '/contact', '/privacy'];
+    foreach ($paths as $path) {
+        $this->get($path)->assertOk()->assertSee('<title', false)->assertSee('name="description"', false)->assertSee('rel="canonical"', false)->assertDontSee('private-provider-secret');
+    }
+});
+
+it('shows documented Koreng facts and labelled photo placeholders', function (): void {
+    $this->get('/')->assertOk()->assertSee('Unity Fosters Change')->assertSee('School photo to be added')->assertSee('ACEM');
+    $this->get('/history')->assertOk()->assertSee('March 2020')->assertSee('second UCE cohort');
+    $this->get('/friends-and-partners')->assertOk()->assertSee('Ojilong family');
+});
+
+it('serves published news and public vacancies with structured data', function (): void {
+    $schoolId = DB::table('schools')->value('id');
+    $newsId = (string) Str::ulid();
+    DB::table('news_posts')->insert([
+        'id' => $newsId, 'school_id' => $schoolId, 'title' => 'Community learning day', 'slug' => 'community-learning-day',
+        'excerpt' => 'Families visited the school.', 'body' => 'A public school update.', 'status' => 'published',
+        'published_at' => now(), 'version' => 1, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('cms_vacancies')->insert([
+        'id' => (string) Str::ulid(), 'school_id' => $schoolId, 'slug' => 'teacher-vacancy', 'title' => 'Teacher vacancy',
+        'description' => 'A placeholder vacancy description for review.', 'is_public' => true,
+        'closes_at' => now()->addMonth()->toDateString(), 'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    $this->get('/news/community-learning-day')->assertOk()->assertSee('A public school update.');
+    $this->get('/vacancies/teacher-vacancy')->assertOk()->assertSee('JobPosting')->assertSee('Teacher vacancy');
+});
+
+it('shows only consented photos in an accessible gallery lightbox', function (): void {
+    $schoolId = DB::table('schools')->value('id');
+    $albumId = (string) Str::ulid();
+    DB::table('cms_gallery_albums')->insert([
+        'id' => $albumId, 'school_id' => $schoolId, 'slug' => 'school-life', 'title' => 'School life',
+        'description' => 'A look around school.', 'is_public' => true, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('cms_gallery_photos')->insert([
+        ['id' => (string) Str::ulid(), 'school_id' => $schoolId, 'album_id' => $albumId, 'image_url' => '/photos/cleared.jpg', 'caption' => 'School garden', 'is_public' => true, 'consent_public' => true, 'created_at' => now(), 'updated_at' => now()],
+        ['id' => (string) Str::ulid(), 'school_id' => $schoolId, 'album_id' => $albumId, 'image_url' => '/photos/hidden.jpg', 'caption' => 'Not cleared', 'is_public' => true, 'consent_public' => false, 'created_at' => now(), 'updated_at' => now()],
+    ]);
+
+    $this->get('/gallery')->assertOk()->assertSee('/gallery/school-life');
+    $this->get('/gallery/school-life')->assertOk()->assertSee('School garden')->assertSee('showModal')->assertDontSee('Not cleared')->assertDontSee('hidden.jpg');
+});
+
+it('invalidates cached CMS pages after a content change', function (): void {
+    $this->get('/about')->assertOk()->assertSee('founded in 2017');
+    $pageId = DB::table('cms_pages')->where('slug', 'about')->value('id');
+    DB::table('cms_page_blocks')->where('page_id', $pageId)->where('sort_order', 0)->update([
+        'body' => 'Updated public story text.', 'updated_at' => now()->addMinute(),
+    ]);
+    $this->get('/about')->assertOk()->assertSee('Updated public story text.');
+});
+
+it('stores valid contact enquiries and does not expose submitted details in the response', function (): void {
+    $response = $this->from('/contact')->post('/contact', [
+        'name' => 'A Parent', 'email' => 'parent@example.test', 'subject' => 'Admissions question',
+        'message' => 'Please share the admission dates.', 'website' => '',
+    ]);
+    $response->assertRedirect('/contact')->assertSessionHas('success');
+    expect(DB::table('enquiries')->count())->toBe(1);
+    $this->get('/contact')->assertDontSee('parent@example.test')->assertDontSee('Please share the admission dates.');
+});
+
+it('rejects enquiries without a reply channel and accepts the honeypot quietly', function (): void {
+    $this->from('/contact')->post('/contact', ['name' => 'Parent', 'subject' => 'Question', 'message' => 'Hello'])
+        ->assertRedirect('/contact')->assertSessionHasErrors(['email', 'phone']);
+    $this->from('/contact')->post('/contact', ['name' => 'Bot', 'subject' => 'Spam', 'message' => 'Spam', 'website' => 'filled'])
+        ->assertRedirect('/contact')->assertSessionHas('success');
+    expect(DB::table('enquiries')->count())->toBe(0);
+});
+
+it('limits repeated contact submissions from the same address', function (): void {
+    $payload = ['name' => 'Parent', 'email' => 'parent@example.test', 'subject' => 'Question', 'message' => 'Please call me.'];
+    foreach (range(1, 5) as $attempt) {
+        $this->post('/contact', $payload)->assertRedirect();
+    }
+    $this->post('/contact', $payload)->assertTooManyRequests();
+    expect(DB::table('enquiries')->count())->toBe(5);
+});
+
+it('serves sitemap and robots directives for the configured domain', function (): void {
+    $this->get('/sitemap.xml')->assertOk()->assertHeader('content-type', 'application/xml; charset=UTF-8')->assertSee('https://koreng.example.test/about')->assertSee('https://koreng.example.test/vacancies');
+    $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: https://koreng.example.test/sitemap.xml');
+});

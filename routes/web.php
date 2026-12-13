@@ -2,12 +2,26 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Web\PublicSiteController;
 use App\Support\Brand\Contrast;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return response()->view('public.home')->header('X-Koreng-Home', 'ready');
-});
+Route::get('/', [PublicSiteController::class, 'home'])->name('public.home');
+Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('public.sitemap');
+Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('public.robots');
+Route::get('/contact', [PublicSiteController::class, 'contact'])->name('public.contact');
+Route::post('/contact', [PublicSiteController::class, 'submitEnquiry'])->middleware('throttle:contact-enquiry')->name('public.contact.submit');
+Route::get('/news', fn (PublicSiteController $site) => $site->listing('news'))->name('public.news');
+Route::get('/news/{slug}', fn (string $slug, PublicSiteController $site) => $site->detail('news', $slug))->name('public.news.show');
+Route::get('/vacancies', fn (PublicSiteController $site) => $site->listing('vacancies'))->name('public.vacancies');
+Route::get('/vacancies/{slug}', fn (string $slug, PublicSiteController $site) => $site->detail('vacancies', $slug))->name('public.vacancies.show');
+foreach (['events', 'gallery', 'downloads', 'staff', 'leadership'] as $publicList) {
+    Route::get('/'.$publicList, fn (PublicSiteController $site) => $site->listing($publicList))->name('public.'.$publicList);
+}
+Route::get('/gallery/{slug}', [PublicSiteController::class, 'galleryAlbum'])->name('public.gallery.show');
+foreach (['about', 'history', 'academics', 'admissions', 'fees', 'student-life', 'results', 'friends-and-partners', 'support-koreng', 'privacy'] as $publicPage) {
+    Route::get('/'.$publicPage, fn (PublicSiteController $site) => $site->page($publicPage))->name('public.'.str_replace('-', '.', $publicPage));
+}
 
 Route::view('/portal/{path?}', 'portal')->where('path', '.*')->name('portal');
 Route::get('/sw.js', function () {

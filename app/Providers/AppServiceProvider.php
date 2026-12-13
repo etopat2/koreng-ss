@@ -47,5 +47,6 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('login-ip:'.$request->ip()),
         ]);
         RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        RateLimiter::for('contact-enquiry', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$request->ip()));
     }
 }

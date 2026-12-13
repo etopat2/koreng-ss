@@ -1,0 +1,43 @@
+@extends('layouts.public')
+@php($titles = ['news' => 'News', 'events' => 'Events', 'gallery' => 'Gallery', 'downloads' => 'Downloads', 'staff' => 'Our Staff', 'leadership' => 'Leadership', 'vacancies' => 'Vacancies'])
+@section('title', $titles[$type].' | '.setting('school.name', 'Koreng Secondary School'))
+@section('description', $titles[$type].' from '.setting('school.name', 'Koreng Secondary School').'.')
+@section('content')
+    <section class="page-hero"><x-sun-rays class="page-rays"/><p class="eyebrow">{{ setting('school.name', 'Koreng Secondary School') }}</p><h1>{{ $titles[$type] }}</h1></section>
+    <section class="public-page"><div class="listing-grid">
+        @forelse ($items as $item)
+            <article class="public-card">
+                @if (filled($item->image_url ?? $item->cover_media ?? null))
+                    <img loading="lazy" width="640" height="400" src="{{ $item->image_url ?? $item->cover_media }}" sizes="(max-width: 700px) 100vw, 50vw" alt="">
+                @elseif ($type === 'gallery')
+                    <div class="photo-placeholder" role="img" aria-label="Album photos to be added">Photos to be added</div>
+                @endif
+                <p class="eyebrow">{{ $item->starts_on ?? ($item->published_at ?? '') }}</p>
+                <h2>
+                    @if (in_array($type, ['news', 'vacancies'], true))
+                        <a href="{{ route('public.'.($type === 'news' ? 'news' : 'vacancies').'.show', $item->slug) }}">{{ $item->title }}</a>
+                    @elseif ($type === 'gallery')
+                        <a href="{{ route('public.gallery.show', $item->slug) }}">{{ $item->title }}</a>
+                    @else
+                        {{ $item->title ?? $item->name }}
+                    @endif
+                </h2>
+                <p>{{ $item->excerpt ?? $item->description ?? $item->subtitle ?? '' }}</p>
+                @if ($type === 'vacancies' && isset($item->closes_at) && $item->closes_at)
+                    <p>Apply by {{ \Illuminate\Support\Carbon::parse($item->closes_at)->format('j F Y') }}</p>
+                @endif
+                @if ($type === 'downloads' && filled($item->data ?? null))
+                    @php($downloadData = is_string($item->data) ? json_decode($item->data, true) : (array) $item->data)
+                    @if (is_array($downloadData) && filled($downloadData['url'] ?? null))
+                        <a class="primary-link" href="{{ $downloadData['url'] }}" download>{{ $downloadData['label'] ?? 'Download file' }}</a>
+                    @endif
+                @endif
+                @if ($type === 'vacancies' && $item->slug)
+                    <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org', '@'.'type' => 'JobPosting', 'title' => $item->title, 'description' => $item->description, 'datePosted' => $item->created_at, 'validThrough' => $item->closes_at, 'hiringOrganization' => ['@'.'type' => 'Organization', 'name' => setting('school.name', 'Koreng Secondary School'), 'sameAs' => config('app.url')]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+                @endif
+            </article>
+        @empty
+            <article class="empty-card"><x-sun-rays class="empty-rays"/><h2>{{ $type === 'vacancies' ? 'No open vacancies' : 'Nothing to show just yet' }}</h2><p>{{ $type === 'vacancies' ? 'Please check again later or contact the school office.' : 'School updates will appear here when they are published.' }}</p></article>
+        @endforelse
+    </div></section>
+@endsection

@@ -73,3 +73,12 @@
 - Report formats are seeded and selectable by level and year, and the previews use sample learner data. Confirm the report layout choices and comments with the Director of Studies; learner-linked print output comes with the reporting module.
 - The setup wizard persists its current step and skipped optional steps in school settings. The fees step is an explicit placeholder until the fees console is built. Confirm when setup should be considered complete if fees remain skipped.
 - SMS test messages are kept in the local device metadata as simulation-only entries when live sending is off. No provider request is made from this settings screen; the readiness check, real test send and administrator password re-entry remain part of the later SMS go-live workflow.
+
+## Public website baseline (Prompt 1.11)
+
+- The public CMS tables and starter pages are seeded from documented facts. Confirm the formal vision, mission, values, admissions dates and requirements, fee schedule, leadership names, staff directory, current events, downloads and vacancy details before publishing them; the site marks unknown statements as pending or asks families to contact the office.
+- No school photographs were present in the repository. Homepage and gallery slots use labelled placeholders until approved image files are added; the CMS accepts image URLs but upload processing, WebP generation and responsive image variants need the media-library workflow.
+- Public enquiry email goes to `school.secretary_email` when configured, falling back to `school.email`. Confirm the secretary contact and retention period for enquiry records. SMS enquiry alerts are not sent until the SMS notification adapter and its live-mode rules are connected.
+- The sitemap uses `APP_URL`; replace the local development URL with the registered public domain when it is available.
+- Starter public copy is English. Add approved Ateso translations when the school has reviewed them.
+- The local XAMPP database has a `devices` table without its migration ledger entry. `php artisan migrate` stops at that existing table, so reconcile that local migration history before applying pending public CMS/gallery migrations to this database; the SQLite feature-test database migrates cleanly.

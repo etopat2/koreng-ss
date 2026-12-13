@@ -36,6 +36,7 @@ final class SettingRegistry
             ['school.phone', 'school', 'string', '', 'School phone', 'Main school phone.', 'nullable|string|max:40', true],
             ['school.alternate_phone', 'school', 'string', '', 'Alternate school phone', 'Second school phone number.', 'nullable|string|max:40', true],
             ['school.email', 'school', 'string', '', 'School email', 'Main school email.', 'nullable|email|max:255', true],
+            ['school.secretary_email', 'school', 'string', '', 'Secretary email', 'Address for public website enquiries.', 'nullable|email|max:255', false],
             ['school.map_pin', 'school', 'string', '', 'Map pin', 'Latitude,longitude for the school.', 'nullable|string|max:100', true],
             ['school.centre_number', 'school', 'string', '', 'Centre number', 'UNEB centre number.', 'nullable|string|max:40', false],
             ['school.emis_number', 'school', 'string', '', 'EMIS number', 'Ministry EMIS number.', 'nullable|string|max:40', false],

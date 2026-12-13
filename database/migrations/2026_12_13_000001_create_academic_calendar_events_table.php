@@ -19,6 +19,7 @@ return new class extends Migration
             $table->date('starts_on');
             $table->date('ends_on')->nullable();
             $table->text('description')->nullable();
+            $table->boolean('is_public')->default(false);
             $table->timestamps();
             $table->softDeletes();
             $table->index(['school_id', 'starts_on']);
