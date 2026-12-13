@@ -38,6 +38,7 @@ class PublicSiteController
         $schoolId = School::currentId();
         abort_if($schoolId === null, 404);
         $cacheKey = 'public:page:'.$schoolId.':'.$slug.':'.$this->cacheStamp();
+        $this->forgetStaleCacheValue($cacheKey, \stdClass::class);
         $page = $this->cache->store()->remember($cacheKey, now()->addMinutes(15), fn (): ?\stdClass => DB::table('cms_pages')->where('school_id', $schoolId)->where('slug', $slug)->where('status', 'published')->whereNull('deleted_at')->where(fn ($query) => $query->whereNull('scheduled_at')->orWhere('scheduled_at', '<=', now()))->first());
         abort_if($page === null, 404);
         $blocks = DB::table('cms_page_blocks')->where('school_id', $schoolId)->where('page_id', $page->id)->whereNull('deleted_at')->orderBy('sort_order')->get();
@@ -195,6 +196,7 @@ class PublicSiteController
             return collect();
         }
         $key = 'public:'.$table.':'.$schoolId.':'.$this->cacheStamp();
+        $this->forgetStaleCacheValue($key, Collection::class);
 
         return $this->cache->store()->remember($key, now()->addMinutes(15), fn (): Collection => DB::table($table)->where('school_id', $schoolId)->where('is_public', true)->whereNull('deleted_at')->orderBy('title')->get());
     }
@@ -226,5 +228,16 @@ class PublicSiteController
         }
 
         return $store->remember($key, now()->addMinutes(15), $query);
+    }
+
+    /** @param class-string $expectedClass */
+    private function forgetStaleCacheValue(string $key, string $expectedClass): void
+    {
+        $store = $this->cache->store();
+        $cached = $store->get($key);
+
+        if ($cached !== null && ! $cached instanceof $expectedClass) {
+            $store->forget($key);
+        }
     }
 }

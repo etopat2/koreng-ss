@@ -7,6 +7,7 @@ use Database\Seeders\SchoolSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -93,12 +94,17 @@ it('rebuilds the public news cache when it contains a stale class value', functi
         }
     }
 
-    $cacheKey = 'public:news:'.DB::table('schools')->value('id').':'.md5($stamp);
-    Cache::store()->put($cacheKey, unserialize('O:15:"Old\\NewsPostSet":0:{}'), now()->addMinutes(15));
+    $schoolId = DB::table('schools')->value('id');
+    $newsCacheKey = 'public:news:'.$schoolId.':'.md5($stamp);
+    $partnersCacheKey = 'public:cms_partners:'.$schoolId.':'.md5($stamp);
+    $staleValue = unserialize('O:15:"Old\\NewsPostSet":0:{}');
+    Cache::store()->put($newsCacheKey, $staleValue, now()->addMinutes(15));
+    Cache::store()->put($partnersCacheKey, $staleValue, now()->addMinutes(15));
 
     $this->get('/')->assertOk()->assertSee('Unity Fosters Change');
 
-    expect(Cache::store()->get($cacheKey))->toBeInstanceOf(Collection::class);
+    expect(Cache::store()->get($newsCacheKey))->toBeInstanceOf(Collection::class)
+        ->and(Cache::store()->get($partnersCacheKey))->toBeInstanceOf(SupportCollection::class);
 });
 
 it('stores valid contact enquiries and does not expose submitted details in the response', function (): void {
