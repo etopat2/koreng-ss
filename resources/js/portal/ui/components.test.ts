@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { axe } from 'jest-axe'
-import { Button, Checkbox, Input, PhoneInputValidated, StatusPill, Switch } from './components'
+import { Button, Checkbox, DataTable, HeatStrip, Input, PhoneInputValidated, RadialProgress, StatusPill, Switch } from './components'
 import Styleguide from '../Styleguide.vue'
 
 describe('portal design system components', () => {
@@ -21,6 +21,22 @@ describe('portal design system components', () => {
   it('reports a plain-language error for an invalid Ugandan phone number', async () => {
     const wrapper = mount(PhoneInputValidated, { props: { modelValue: '123' } })
     expect(wrapper.text()).toContain('Please enter a phone number like 0772 123 456.')
+  })
+
+  it('renders accessible SVG summaries with text alternatives', () => {
+    const wrapper = mount({ components: { RadialProgress, HeatStrip }, template: '<main><RadialProgress :value="3" :max="4" label="Term progress" /><HeatStrip :values="[0.5, 1]" label="Attendance by day" /></main>' })
+    expect(wrapper.get('svg').attributes('aria-label')).toBe('Term progress: 75%')
+    expect(wrapper.text()).toContain('Attendance by day: 50%, 100%')
+  })
+
+  it('supports compact tables, saved views, and inline row details', async () => {
+    const wrapper = mount(DataTable, { props: { density: 'compact', rows: [{ id: '1', name: 'Amina', class: 'S.2' }], columns: [{ key: 'name', label: 'Name' }, { key: 'class', label: 'Class' }], savedViews: [{ name: 'Names only', hiddenColumns: ['class'] }] } })
+    expect(wrapper.classes()).toContain('kss-table-wrap--compact')
+    await wrapper.get('tbody button').trigger('click')
+    expect(wrapper.get('tbody button').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.text()).toContain('Amina')
+    await wrapper.get('.kss-save-view').trigger('click')
+    expect(wrapper.emitted('save-view')?.[0]?.[0]).toMatchObject({ name: 'Current view', density: 'compact' })
   })
 
   it('keeps the rendered component catalogue free of axe violations', async () => {

@@ -1,17 +1,18 @@
 ﻿<script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useToast } from './ui/composables'
 import { fakeSyncProvider, useSyncStore } from './core/sync-store'
 import {
-  AppShell, Avatar, BottomSheet, BottomTabs, Breadcrumb, Button, Callout, Card, Checkbox, Combobox,
-  ConfirmDialog, ConflictCard, DataTable, DateInput, Drawer, EmptyState, FileUpload, FormField, HelpTip, IconButton,
+  AppShell, Avatar, AuroraBackground, BentoCard, BentoGrid, BottomSheet, BottomTabs, Breadcrumb, Button, Callout, Card, Checkbox, Chips, Combobox,
+  ConfirmDialog, ConflictCard, ConfettiLite, DataTable, DateInput, Drawer, EmptyState, FileUpload, FloatingLabelInput, FormField, HeatStrip, HelpTip, IconButton,
   Input, InstallPrompt, MoneyInput, Modal, OfflineBanner, Pagination, PhoneInputValidated, PinPad,
-  RadioCards, Select, SidebarNav, Skeleton, StatCard, StatusPill, Stepper, Switch, SyncBadge, Tabs,
-  Textarea, Toast, TopBar, UpdatePrompt,
+  Popover, RadialProgress, RadioCards, SegmentedControl, Select, SidebarNav, Skeleton, SparkBar, SpeedDial, StatCard, StatusPill, Stepper, Switch, SyncBadge, Tabs,
+  Textarea, Timeline, Toast, TopBar, TourCoachmark, UpdatePrompt,
 } from './ui/components'
 
-const highContrast = ref(false)
 const largeText = ref(false)
+const motionEnabled = ref(true)
+const themeMode = ref<'light' | 'dark' | 'high-contrast'>('light')
 const selectedTab = ref('Overview')
 const selectedRadio = ref('staff')
 const sampleAmount = ref('150000')
@@ -21,6 +22,22 @@ const sheetOpen = ref(false)
 const drawerOpen = ref(false)
 const confirmOpen = ref(false)
 const currentPage = ref(1)
+const selectedDensity = ref('comfortable')
+const selectedSegment = ref('Today')
+const selectedChips = ref<string[]>(['S.2 East'])
+const tourVisible = ref(true)
+const confettiVisible = ref(false)
+const dialChoice = ref('')
+onMounted(() => {
+  const saved = document.documentElement.dataset.theme
+  if (saved === 'dark' || saved === 'high-contrast') themeMode.value = saved
+})
+function setTheme(value: string) {
+  if (value !== 'light' && value !== 'dark' && value !== 'high-contrast') return
+  themeMode.value = value
+  document.documentElement.dataset.theme = value
+  document.documentElement.dataset.themePreference = value
+}
 const { messages, show, dismiss, undo } = useToast()
 const { snapshot } = useSyncStore()
 const pageWidth = typeof globalThis.window === 'undefined' ? 360 : globalThis.window.innerWidth
@@ -35,16 +52,14 @@ function setSync(state: 'offline' | 'syncing' | 'synced' | 'attention') { fakeSy
 <template>
   <main
     class="kss-styleguide"
-    :class="{ 'is-high-contrast': highContrast, 'is-large-text': largeText }"
+    :class="{ 'is-large-text': largeText, 'is-reduced-motion': !motionEnabled }"
   >
     <header class="sg-header">
       <div class="sg-header-inner">
         <div><span class="sg-eyebrow">Koreng Secondary School · UI library</span><h1>Design system</h1><p>Calm, clear, proud. A shared set of pieces for every school workflow.</p></div>
         <div class="sg-toggles">
+          <Switch v-model="motionEnabled" label="Motion enabled" />
           <Switch
-            v-model="highContrast"
-            label="High contrast"
-          /><Switch
             v-model="largeText"
             label="Large text"
           />
@@ -52,6 +67,8 @@ function setSync(state: 'offline' | 'syncing' | 'synced' | 'attention') { fakeSy
       </div>
     </header>
     <div class="sg-controls">
+      <label>Theme <select :value="themeMode" class="kss-control" @change="setTheme(($event.target as HTMLSelectElement).value)"><option value="light">Light</option><option value="dark">Dark</option><option value="high-contrast">High contrast</option></select></label>
+      <label>Table density <select v-model="selectedDensity" class="kss-control"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
       <label>Preview width <select
         v-model.number="mobileWidth"
         class="kss-control"
@@ -216,6 +233,8 @@ function setSync(state: 'offline' | 'syncing' | 'synced' | 'attention') { fakeSy
             :rows="rows"
             :columns="columns"
             :search="true"
+            :density="selectedDensity === 'compact' ? 'compact' : 'comfortable'"
+            :saved-views="[{ name: 'Attendance', hiddenColumns: ['class'] }]"
           /><Pagination
             v-model:page="currentPage"
             :pages="8"
@@ -238,8 +257,20 @@ function setSync(state: 'offline' | 'syncing' | 'synced' | 'attention') { fakeSy
         </div>
       </section>
       <section class="sg-section">
+        <div class="sg-section-heading"><span>04</span><div><h2>Insights and quick actions</h2><p>Small SVG visuals keep summaries clear and lightweight.</p></div></div>
+        <BentoGrid class="sg-bento-demo">
+          <BentoCard :span="2"><h3>Term at a glance</h3><div class="sg-row"><RadialProgress :value="68" label="Term progress" detail="Week 8 of 12" /><SparkBar :values="[3,5,4,8,6,9,7]" label="Weekly attendance trend" /><HeatStrip :values="[.2,.4,.8,.6,1,.3,.7]" label="Attendance by day" /></div></BentoCard>
+          <BentoCard><h3>Next dates</h3><Timeline :items="[{title:'Mid-term exams',date:'18 May',detail:'S.1 to S.4'},{title:'Parents meeting',date:'24 May'}]" /></BentoCard>
+          <BentoCard><h3>Quick filters</h3><SegmentedControl v-model="selectedSegment" label="Date range" :options="['Today','This week','This term']" /><Chips v-model="selectedChips" label="Class filters" :options="['S.1 East','S.2 East','S.3 West']" /><FloatingLabelInput id="sg-floating" label="Search a learner" model-value="Amina" /></BentoCard>
+          <BentoCard><h3>Help and actions</h3><Popover label="What is term progress?">The ring shows how much of the school term has passed.</Popover><p><HelpTip text="This summary is saved on this phone." /></p><SpeedDial :items="[{label:'Record payment',value:'payment'},{label:'Enter marks',value:'marks'}]" @select="dialChoice = $event" /><small v-if="dialChoice">Selected: {{ dialChoice }}</small></BentoCard>
+        </BentoGrid>
+        <AuroraBackground class="sg-aurora-demo"><strong>A warm welcome to a new school day</strong></AuroraBackground>
+        <div class="sg-row"><Button @click="confettiVisible = !confettiVisible">Celebrate a milestone</Button><ConfettiLite :visible="confettiVisible" /></div>
+        <TourCoachmark v-if="tourVisible" title="Welcome to Koreng SS" detail="Your school work stays ready on this phone." :step="1" :total="3" @next="tourVisible = false" @skip="tourVisible = false" />
+      </section>
+      <section class="sg-section">
         <div class="sg-section-heading">
-          <span>04</span><div><h2>Sheets, prompts, and sync</h2><p>Dialogs keep the next action easy to understand.</p></div>
+          <span>05</span><div><h2>Sheets, prompts, and sync</h2><p>Dialogs keep the next action easy to understand.</p></div>
         </div><div class="sg-card">
           <div class="sg-row">
             <Button @click="modalOpen=true">
