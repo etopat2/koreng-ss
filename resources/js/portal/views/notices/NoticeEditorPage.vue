@@ -11,7 +11,7 @@ async function save() {
   const parsed = schema.safeParse(form)
   if (!parsed.success) { error.value = 'Add a title, message, and at least one audience.'; return }
   saving.value = true; error.value = ''
-  try { await notices.create({ ...form, starts_at: form.starts_at || null, ends_at: form.ends_at || null }); await router.replace('/notices') }
+  try { const values = JSON.parse(JSON.stringify(form)) as typeof form; await notices.create({ ...values, starts_at: values.starts_at || null, ends_at: values.ends_at || null }); await router.replace('/notices') }
   catch (reason) { error.value = reason instanceof Error ? reason.message : 'We could not save this notice.' }
   finally { saving.value = false }
 }

@@ -24,6 +24,7 @@ const error = ref('')
 const busy = ref(false)
 const offlineDismissed = ref(false)
 const menuOpen = ref(false)
+const moreOpen = ref(false)
 const searchQuery = ref('')
 const searchInput = ref<HTMLInputElement | null>(null)
 const installEvent = ref<Event | null>(null)
@@ -116,7 +117,7 @@ async function applyUpdate() {
       <div v-if="connectivity.state !== 'online' && !offlineDismissed" class="portal-offline" role="status">{{ connectivity.state === 'offline' ? 'You are offline. Your work is saved on this device.' : 'Your internet connection needs attention. Your work is saved on this device.' }}<button aria-label="Dismiss offline message" @click="offlineDismissed = true">×</button></div>
       <main class="portal-content"><h1>Good {{ new Date().getHours() < 12 ? 'morning' : 'day' }}, {{ auth.session?.user.name?.split(' ')[0] || 'welcome' }}</h1><p class="portal-muted">Your Koreng SS portal is ready. {{ connectivity.state === 'offline' ? 'You can keep using saved information on this device.' : 'Choose a task from your available school tools.' }}</p>
         <section class="portal-summary" aria-label="Account and connection status"><article><span class="portal-summary-icon">✓</span><div><strong>{{ auth.session?.user.roles?.join(', ') || 'School account' }}</strong><p>Your access is active on this device.</p></div></article><article><span class="portal-summary-icon">↻</span><div><strong>{{ sync.snapshot.value.waiting }} items waiting to sync</strong><p>{{ connectivity.state === 'online' ? 'Your connection is ready.' : connectivity.state === 'offline' ? 'They will upload when you are online.' : 'Your connection needs attention before work can upload.' }}</p></div></article></section>
-      </main><nav class="portal-bottom-tabs" aria-label="Main navigation"><RouterLink to="/">Home</RouterLink><RouterLink v-if="navItems.some(item => item.href === '/settings')" to="/settings">Settings</RouterLink><button @click="menuOpen = !menuOpen">More</button></nav>
+      </main><nav class="portal-bottom-tabs" aria-label="Main navigation"><RouterLink v-for="item in navItems.slice(0, 3)" :key="item.href" :to="item.href">{{ item.label === 'Sync Centre' ? 'Sync' : item.label }}</RouterLink><button :aria-expanded="moreOpen" @click="moreOpen = !moreOpen">More</button><div v-if="moreOpen" class="portal-more-menu"><RouterLink v-for="item in navItems.slice(3)" :key="item.href" :to="item.href" @click="moreOpen = false">{{ item.label }}</RouterLink></div></nav>
     </section>
   </div>
 </template>

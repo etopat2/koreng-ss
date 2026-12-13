@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-13",
+  "tool": "@axe-core/playwright",
+  "standard": ["WCAG 2.1 A", "WCAG 2.1 AA"],
+  "result": "pass",
+  "public_routes_checked": 19,
+  "portal_routes_checked": ["/portal/login", "/portal/sync"],
+  "browsers": ["desktop Chromium", "mobile Chromium"],
+  "playwright_suite": "22 tests passed across desktop and mobile Chromium runs",
+  "violations": 0,
+  "note": "Playwright axe assertions passed on all listed routes in desktop and mobile Chromium runs."
+}

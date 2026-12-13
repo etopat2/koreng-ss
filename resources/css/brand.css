@@ -129,6 +129,11 @@
     background: var(--kss-crimson-700);
 }
 
+.site-nav a.nav-apply,
+.site-nav a.nav-apply:hover {
+    color: var(--kss-white);
+}
+
 .home-section {
     max-width: var(--kss-content-public);
     margin-inline: auto;

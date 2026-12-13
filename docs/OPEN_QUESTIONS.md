@@ -88,3 +88,11 @@
 - Vacancy approval uses the existing `cms.publish` permission. Vacancy department, subjects, qualifications, duties, number of posts, terms, and application instructions are stored in the vacancy `data` JSON until the recruitment module adds dedicated fields.
 - Public gallery images require both the photo `is_public` switch and `consent_public=true`; the per-photo public switch defaults on, while consent remains off until a staff member confirms it.
 - Uploaded documents are queued and stored through the existing private sync upload service. Public download delivery and durable public media URLs need a later media publishing rule.
+
+## Phase 1 QA and release assumptions
+
+- `kss:backup` retention defaults to 30 days and can be changed with `KSS_BACKUP_RETENTION_DAYS`. Confirm the school's retention schedule, encryption-at-rest needs and off-site backup destination before production.
+- MySQL restore requires the `mysql` client on the server (or XAMPP PATH) and has only been verified by the automated SQLite round trip so far. The owner must witness a restore against a separate MySQL database before live use.
+- Baseline CSP permits inline scripts/styles because the current Blade shell uses inline code. Tighten it with nonces/hashes after checking all Blade pages and Vite/PWA behavior on the deployed host.
+- The initial Phase 1 coverage report treats modules scheduled for later phases as deferred; confirm the release gate with the school before any public production launch.
+- `kss:demo-seed` generates demo staff with random credentials and marks them to change password. Confirm whether a separate, private staging credential handoff is wanted.

@@ -27,6 +27,14 @@ Before running browser tests for the first time, install Chromium with `npx play
 - `npm run e2e` — Playwright Chromium smoke test
 - `npm run build` — Vite production build
 
+## Phase 1 operations
+
+- Start at `/portal/setup` to complete the school setup wizard. The public site starts at `/`.
+- Read [the Phase 1 user guide](docs/USER_GUIDE_PHASE_1.md), [requirements coverage](docs/qa/phase-1/COVERAGE.md), [route authorization matrix](docs/qa/phase-1/AUTHZ-MATRIX.md), and [backup/restore runbook](docs/runbooks/BACKUP_RESTORE.md).
+- `php artisan kss:backup` creates a database and storage archive under `storage/app/backups`. `php artisan kss:restore <archive>` restores it after confirmation.
+- `php artisan kss:demo-seed` creates sample classes, staff, news and a private album in local or staging only. Demo staff use the `demo-*` usernames and must change their generated password; this command does not set a shared demo password.
+- Phase 1 QA results and owner verification items are in `docs/qa/phase-1/SUMMARY.md`.
+
 ## Project map
 
 - `app/Domain/<Module>/` — modular business domains

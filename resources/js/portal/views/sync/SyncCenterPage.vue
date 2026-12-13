@@ -12,6 +12,7 @@ const outbox = ref<OutboxItem[]>([])
 const conflicts = ref<SyncConflict[]>([])
 const uploads = ref<QueuedUpload[]>([])
 const storage = ref({ used: 0, quota: 0 })
+const storageLow = computed(() => storage.value.quota > 0 && (storage.value.quota - storage.value.used < 100 * 1024 * 1024 || storage.value.used / storage.value.quota >= 0.9))
 const busy = ref(false)
 const message = ref('')
 const deviceLabel = /Android/i.test(navigator.userAgent) ? 'Android phone or tablet' : 'This browser'
@@ -57,6 +58,7 @@ function collectionLabel(name: string) { return name === 'news_posts' ? 'News st
       <button class="primary" :disabled="busy" @click="syncNow">{{ busy ? 'Checking…' : 'Sync now' }}</button>
     </section>
     <p v-if="sync.snapshot.value.clockWarning" class="notice" role="status">This device clock is far from the school server clock. Sync can still continue.</p>
+    <p v-if="storageLow" class="notice" role="status">This device is running low on storage. Sync important work and remove downloads you no longer need.</p>
     <p v-if="sync.snapshot.value.bootstrap" class="notice" role="status">Downloading {{ sync.snapshot.value.bootstrap.collection }}: {{ sync.snapshot.value.bootstrap.downloaded }} of {{ sync.snapshot.value.bootstrap.total }}.</p>
     <p v-if="message" role="status" class="message">{{ message }}</p>
 
