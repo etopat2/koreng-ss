@@ -1,0 +1,81 @@
+# Phase 1 remediation backlog (from the gap audit, Dec 2026)
+
+Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with reason (must name the phase/prompt). Codex updates this file at the end of every remediation prompt and keeps `docs/qa/phase-1/REMEDIATION_LOG.md` as a chronological log. The original audit text should be saved as `docs/qa/phase-1/GAP_AUDIT.md` (owner pastes it once).
+
+**Scope decisions (apply to all items):** (1) Items that need Students, Fees/Ledger or Allocation tables belong to Phase 2/3; build their *foundations and extension points now* and mark the remainder `[D] -> prompt id`. (2) SMS is built fully now (it needs no school domain tables). SchoolPay is built now only up to settings, gateway, simulator and a provider-transactions staging table; ledger posting and reconciliation against manual entries finish in prompt 2.05 because they need payments and the ledger. (3) Every UI touched is redesigned to Design System v2.
+
+## UX / design (new, owner request)
+- [ ] U-01 Adopt `DESIGN_SYSTEM_V2_MODERN.md`: tokens, dark mode, motion system, component upgrades (1.14)
+- [ ] U-02 Portal shell redesign: rail/sidebar, glass top bar, command palette, mobile pill bar + speed dial, Today dashboard, onboarding tour (1.14)
+- [ ] U-03 Public website redesign: immersive hero, bento, timeline, gallery lightbox, marquee, page transitions (1.15)
+- [ ] U-04 Design QA: `npm run shots`, scorecard with every screen >= 4/5 (every prompt)
+
+## Addendum decisions
+- [ ] A-01 SchoolPay foundation: settings group, UI page, gateway interface + hash/fixtures, simulator, provider_transactions staging, guarded live switch (1.17); reconciliation/ledger -> 2.05
+- [ ] A-02 SMS complete: Africa's Talking adapter, simulation outbox, delivery webhook, test send, readiness, admin password re-entry, quiet hours, templates/triggers (1.17)
+- [ ] A-03 Boarding: keep switch; domain `[D] -> 2.07`; verify server-side gating (1.16)
+- [ ] A-04 Class T-shirt colours: create `school_classes` (level+stream+year), class colour assignment + duplicate warning + colour chart (1.16)
+- [ ] A-05 Domain/SEO validation settings and production checks (1.19)
+
+## Settings (FR-SET)
+- [ ] SET-01 Setup wizard fully guided and validated; fees step links to 2.03 with clear "later" state (1.16)
+- [ ] SET-02 Branding media: upload, crop, resize, light/dark variants, favicon/app icon generation, signature/stamp (1.16)
+- [ ] SET-03 School profile completeness: socials, map, contacts, statements; mark items needing school confirmation (1.16, 1.19)
+- [ ] SET-04 Calendar: holidays, exam windows, results-release dates, events feeding website/ICS (1.16)
+- [ ] SET-05 Academic structure: subject papers, pass marks, class records, class colours; teacher assignments `[D] -> 3.01` (1.16)
+- [ ] SET-06 Assessment types, weightings, competency scales, aggregation config data model + UI (engine `[D] -> 3.03`) (1.16)
+- [ ] SET-07 Fees configuration `[D] -> 2.03`; wizard placeholder replaced by a real "set up in Phase 2" card (1.16)
+- [ ] SET-08 Document templates: visual editor with placeholders, preview, versions (1.16)
+- [ ] SET-09 Message templates and per-event triggers (1.17)
+- [ ] SET-10 Roles matrix covers all planned modules; owner confirmation checklist (1.18)
+- [ ] SET-11 Workflow settings: approval chains, application form fields, interview rubrics (data + UI) (1.16)
+- [ ] SET-12 Feature toggles verified server-side (API 404/403 + menus hidden) with tests (1.16)
+- [ ] SET-13 Label dictionary and localisation workflow (1.16)
+- [ ] SET-14 Settings import/export, per-section and full reset with confirmation (1.16)
+- [ ] SET-15 Audit history with "restore this value" (1.16)
+
+## Public website and CMS (FR-WEB)
+- [ ] WEB-01 Complete pages with real data-backed content; placeholders flagged for school verification (1.15)
+- [ ] WEB-02 CMS editor mobile usability and acceptance tests (1.15)
+- [ ] WEB-03 Events from academic calendar; categories/featured (1.15)
+- [ ] WEB-04 Media pipeline: public disk, image variants (WebP/AVIF, srcset, LQIP), compression (1.15)
+- [ ] WEB-05 Homepage sections configurable, reorderable, toggleable (1.15)
+- [ ] WEB-06 Public downloads delivery (public vs private, signed URLs); admissions/applications/results `[D] -> 2.02/3.05/4.03` (1.15)
+- [ ] WEB-07 Partners content and logos (school to confirm) (1.15)
+- [ ] WEB-08 Support Koreng: pledge/sponsorship form, impact report downloads (1.15)
+- [ ] WEB-09 SEO per deployed domain, social cards, structured data checks (1.15, 1.19)
+- [ ] WEB-10 Lighthouse on /, /news, /vacancies, /portal/login with budgets (1.19)
+- [ ] WEB-11 Enquiry inbox (portal), notifications, newsletter signup (1.15)
+- [ ] WEB-12 Alumni `[D] -> 5.03`
+- [ ] WEB-13 Privacy text, consent behaviour, retention, owner approval checklist (1.15, 1.19)
+
+## Identity (FR-IAM)
+- [ ] IAM-01 SMS OTP login/PIN recovery via SMS gateway (simulation outbox in dev) (1.18)
+- [ ] IAM-02 DataScope extension points + tables: class teacher/subject teacher scopes, guardian scopes with test factories; real linkage `[D] -> 2.01/3.01` (1.18)
+- [ ] IAM-03 Bulk user creation: credential delivery by SMS (guarded) and first-login flow verified (1.18)
+- [ ] IAM-04 Guardian-to-learner link model and policies (tables + interfaces now; UI `[D] -> 2.01`) (1.18)
+- [ ] IAM-05 SMS reset, real mail delivery verification, device revocation E2E (1.18)
+- [ ] IAM-06 Temporary delegated roles with expiry (1.18)
+- [ ] IAM-07 Audit trail covers all syncable model changes, approvals, exports (generic trait) (1.18)
+
+## Offline / PWA (OFF)
+- [ ] OFF-01/02 Single service worker strategy (remove duplicate `portal-sw.js` path or justify), verified in production build (1.18)
+- [ ] OFF-04/06 E2E: two-device conflict, long-queue recovery, interrupted sync (1.18)
+- [ ] OFF-05 Sync badge states and last-sync verified on phone viewport (1.18)
+- [ ] OFF-09 Chunked, resumable uploads integrated with CMS media (1.18)
+- [ ] OFF-10 Public pages offline after install (1.18)
+- [ ] OFF-11 Low-data mode: Network Information API/saveData, budgets, override (1.18)
+- [ ] OFF-14 Cached-data encryption for sensitive collections + wipe after revoke, tests (1.18)
+- [ ] OFF-15 Graceful fallback messages for live-only features (1.18)
+- [ ] OFF-16 Admin sync health: device inventory, storage pressure, guided recovery (1.18)
+- [D] OFF-03/07/08/12/13 -> Phases 2-5 per roadmap
+
+## Non-functional and operations
+- [ ] N-01 Accessibility: axe on all public and portal routes in light and dark, keyboard/contrast pass (1.19)
+- [ ] N-02 Security: CSP tightening, CORS/proxy/HTTPS config docs, upload malware/format checks (re-encode images, MIME sniff, optional ClamAV hook), OWASP pass (1.19)
+- [ ] N-03 Privacy: consent records, retention jobs, data-subject export/correct tools (1.19)
+- [ ] N-04 Reliability: scheduled daily backups, offsite copy option, full export download, witnessed restore test against a separate MySQL DB (1.19)
+- [ ] N-05 Observability: error tracking hook, uptime endpoint, sync/queue alerts (1.19)
+- [ ] N-06 Usability: task script (timed, tap-count) for 5 core tasks for the owner to run with 3 staff (1.19)
+- [ ] N-07 Clean committed release `v0.1.1`, rerun all suites, update coverage/summary docs (1.19)
+- [ ] N-08 Content verification checklist for school leadership (facts, policies, contacts, roles, grading defaults, privacy) (1.19)

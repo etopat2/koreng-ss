@@ -19,6 +19,12 @@
 | `phase-1/1.11-public-website.md` | 1.11 - Public website (Blade): pages, SEO, performance |
 | `phase-1/1.12-cms-editor-and-vacancies.md` | 1.12 - CMS editor, gallery, downloads and vacancies (portal) |
 | `phase-1/1.13-phase-1-qa-and-hardening.md` | 1.13 - Phase 1 QA, security review and release |
+| `phase-1/1.14-design-v2-and-portal-shell.md` | 1.14 - Design System v2 and a modern portal experience |
+| `phase-1/1.15-public-site-redesign-media-forms.md` | 1.15 - Immersive public website, media pipeline and public forms |
+| `phase-1/1.16-settings-and-cms-completion.md` | 1.16 - Settings, calendar, academic structure, templates and CMS completion |
+| `phase-1/1.17-integrations-sms-and-schoolpay-foundation.md` | 1.17 - Integrations: complete SMS, SchoolPay foundation and guarded live switches |
+| `phase-1/1.18-identity-scopes-audit-and-offline-hardening.md` | 1.18 - Identity scopes, auditing and offline/PWA hardening |
+| `phase-1/1.19-nfr-closure-reaudit-and-release.md` | 1.19 - Non-functional closure, re-audit and release v0.1.1 |
 | `phase-2/2.01-students-guardians-import.md` | 2.01 - Student records, guardians, houses/clubs and Excel import |
 | `phase-2/2.02-admissions.md` | 2.02 - Admissions: intakes, online application, review, letters |
 | `phase-2/2.03-fees-structure-invoices-ledger.md` | 2.03 - Fee structures, invoices, ledger, bursaries and sponsors |

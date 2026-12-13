@@ -24,7 +24,8 @@ it('serves every public page with page-specific metadata and no private settings
 });
 
 it('shows documented Koreng facts and labelled photo placeholders', function (): void {
-    $this->get('/')->assertOk()->assertSee('Unity Fosters Change')->assertSee('School photo to be added')->assertSee('ACEM');
+    $this->get('/')->assertOk()->assertSee('Unity Fosters Change')->assertSee('School photo to be added')->assertSee('ACEM')
+        ->assertSee('Staff sign in')->assertSee('portal/login');
     $this->get('/history')->assertOk()->assertSee('March 2020')->assertSee('second UCE cohort');
     $this->get('/friends-and-partners')->assertOk()->assertSee('Ojilong family');
 });

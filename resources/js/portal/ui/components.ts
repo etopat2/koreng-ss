@@ -62,7 +62,14 @@ export const FileUpload = defineComponent({
   },
 })
 export const HelpTip = defineComponent({ name: 'HelpTip', props: { text: { type: String, required: true } }, setup(props) { const open = ref(false); return () => h('span', { class: 'kss-help' }, [h('button', { type: 'button', 'aria-label': 'Help', 'aria-expanded': open.value, onClick: () => open.value = !open.value }, '?'), open.value ? h('span', { role: 'tooltip' }, props.text) : null]) } })
-export const PinPad = defineComponent({ name: 'PinPad', props: { modelValue: String, length: { type: Number, default: 4 } }, emits: ['update:modelValue', 'submit'], setup(props, { emit }) { return () => h('div', { class: 'kss-pinpad', role: 'group', 'aria-label': 'PIN keypad' }, [...Array.from({ length: 9 }, (_, i) => i + 1), 'clear', 0, 'enter'].map(k => h('button', { type: 'button', onClick: () => { if (k === 'clear') emit('update:modelValue', ''); else if (k === 'enter') emit('submit'); else if ((props.modelValue || '').length < props.length) emit('update:modelValue', `${props.modelValue || ''}${k}`) } }, String(k)))) } })
+export const PinPad = defineComponent({ name: 'PinPad', props: { modelValue: String, length: { type: Number, default: 4 } }, emits: ['update:modelValue', 'submit'], setup(props, { emit }) { return () => h('div', { class: 'kss-pinpad', role: 'group', 'aria-label': 'PIN keypad' }, [...Array.from({ length: 9 }, (_, i) => i + 1), 'clear', 0, 'enter'].map(key => {
+  const label = key === 'clear' ? 'Clear' : key === 'enter' ? 'Enter' : String(key)
+  return h('button', { type: 'button', 'aria-label': key === 'clear' ? 'Clear PIN' : key === 'enter' ? 'Enter PIN' : `Digit ${key}`, onClick: () => {
+    if (key === 'clear') emit('update:modelValue', '')
+    else if (key === 'enter') emit('submit')
+    else if ((props.modelValue || '').length < props.length) emit('update:modelValue', `${props.modelValue || ''}${key}`)
+  } }, label)
+})) } })
 
 export type TableColumn = { key: string; label: string }
 export const DataTable = defineComponent({

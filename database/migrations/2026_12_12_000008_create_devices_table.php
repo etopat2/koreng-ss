@@ -10,6 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Preserve local installs where this table was created before its
+        // migration was added to the migration ledger.
+        if (Schema::hasTable('devices')) {
+            return;
+        }
+
         Schema::create('devices', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('school_id')->constrained()->cascadeOnDelete();

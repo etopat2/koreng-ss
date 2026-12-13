@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { portalDb } from './db'
 import { decryptVault, encryptVault } from './vault'
 import { disableSensitiveStorage, enableSensitiveStorage } from './sync/crypto'
+import { readAuthResponse } from './auth-response'
 
 export type PortalUser = { id: string; name: string; username?: string; roles: string[]; permissions: string[] }
 export type AuthSession = { token: string; user: PortalUser; roles: string[]; permissions: string[]; settings?: Record<string, unknown> }
@@ -29,8 +30,14 @@ export const useAuthStore = defineStore('auth', () => {
     if (stored?.lockedOut) { requiresOnlineLogin.value = true; hasVault.value = false }
   }
   async function login(loginName: string, password: string, deviceName: string) {
-    const response = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ login: loginName, username: loginName, password, device_id: randomDeviceId(), device_name: deviceName, platform: 'web' }) })
-    const envelope = await response.json() as Record<string, unknown>
+    let response: Response
+    try {
+      response = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ login: loginName, username: loginName, password, device_id: randomDeviceId(), device_name: deviceName, platform: 'web' }) })
+    } catch {
+      throw new Error('We could not reach the sign-in service. Check your connection and try again.')
+    }
+
+    const envelope = await readAuthResponse(response)
     const data = (envelope.data || envelope) as Record<string, unknown>
     if (!response.ok) throw new Error(String(data.message || 'We could not sign you in. Check your details and try again.'))
     const user = (data.user || {}) as PortalUser

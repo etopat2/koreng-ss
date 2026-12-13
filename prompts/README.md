@@ -7,6 +7,7 @@ Run prompts **in order**. Each file is self-contained: copy its whole content in
 |---|---|---|
 | 0 Setup | `phase-0/0.00` (you), `0.01` | App boots; Codex quotes AGENTS.md rules |
 | 1 Foundations and public face | `1.01` to `1.12`, then `1.13` QA | `phase-1/QA-human-acceptance-checklist.md` fully ticked |
+| 1R Remediation (after the gap audit) | `1.14` to `1.19` (run in order) | Backlog in `docs/qa/phase-1/REMEDIATION_BACKLOG.md` closed or deferred with reasons; design scorecard >= 4 |
 | 2 Admissions and money | `2.01` to `2.07`, then `2.08` QA | Phase 2 checklist ticked (SchoolPay and SMS run in manual/simulation mode; go-live later with `prompts/later/`) |
 | 3 Academics | `3.01` to `3.06`, then `3.07` QA | Phase 3 checklist ticked |
 | 4 People and resources | `4.01` to `4.06`, then `4.07` QA | Phase 4 checklist ticked |

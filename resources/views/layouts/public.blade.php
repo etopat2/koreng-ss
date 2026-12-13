@@ -32,6 +32,7 @@
                 <nav aria-label="Main navigation" class="site-nav">
                     <a href="/about">{{ __('public.nav.about') }}</a><a href="/academics">{{ __('public.nav.academics') }}</a><a href="/admissions">{{ __('public.nav.admissions') }}</a><a href="/news">{{ __('public.nav.news') }}</a><a href="/vacancies">{{ __('public.nav.vacancies') }}</a><a href="/results">{{ __('public.nav.results') }}</a><a href="/contact">{{ __('public.nav.contact') }}</a>
                     <a class="primary-link nav-apply" href="/admissions">{{ __('public.nav.apply') }}</a>
+                    <a class="staff-login-link" href="{{ url('/portal/login') }}">Staff sign in</a>
                 </nav>
             </header>
         @endif
@@ -46,6 +47,7 @@
                 <div><strong>{{ setting('school.name', 'Koreng Secondary School') }}</strong><br>{{ setting('school.address', 'Koreng Village, Koreng Parish, Kangole Sub-county, Bukedea District, Uganda') }}</div>
                 <a href="https://maps.google.com/?q={{ urlencode(setting('school.address', 'Koreng Village, Bukedea District, Uganda')) }}">Find us on the map</a>
                 <a href="/privacy">Privacy and cookies</a>
+                <a href="{{ url('/portal/login') }}">Staff sign in</a>
                 <small>Powered by KSS-MIS</small>
             </footer>
         @endif
