@@ -6,6 +6,7 @@ import { useConnectivityStore } from '../core/connectivity'
 import { useSyncStore } from '../core/sync-store'
 import { useSettingsStore } from '../core/settings'
 import { useThemeStore, type ThemePreference } from '../core/theme'
+import { hapticsEnabled, setHapticsEnabled, triggerHaptic } from '../core/motion'
 import { portalNavigation, visibleNavigation } from '../core/navigation'
 import { PinPad } from '../ui'
 
@@ -16,6 +17,7 @@ const connectivity = useConnectivityStore()
 const sync = useSyncStore()
 const settings = useSettingsStore()
 const theme = useThemeStore()
+const haptics = ref(hapticsEnabled())
 const formLogin = ref('')
 const password = ref('')
 const deviceName = ref('This device')
@@ -51,6 +53,7 @@ function runSearch() {
   else error.value = 'No matching school page is available for your account.'
 }
 watch(() => connectivity.state, () => { offlineDismissed.value = false })
+watch(haptics, setHapticsEnabled)
 onMounted(() => { ['pointerdown', 'keydown', 'touchstart'].forEach(name => window.addEventListener(name, resetIdle, { passive: true })); window.addEventListener('keydown', searchShortcut); window.addEventListener('beforeinstallprompt', installHandler); window.addEventListener('kss-update-ready', updateHandler); window.addEventListener('kss-device-revoked', revokedHandler); resetIdle() })
 onBeforeUnmount(() => { ['pointerdown', 'keydown', 'touchstart'].forEach(name => window.removeEventListener(name, resetIdle)); window.removeEventListener('keydown', searchShortcut); window.removeEventListener('beforeinstallprompt', installHandler); window.removeEventListener('kss-update-ready', updateHandler); window.removeEventListener('kss-device-revoked', revokedHandler); window.clearTimeout(idleTimer); sync.dispose() })
 async function submitLogin() {
@@ -65,7 +68,7 @@ async function submitPin() {
     if (pageType.value === 'setup-pin') {
       if (pin.value !== pinAgain.value) { error.value = 'The PINs do not match. Please enter them again.'; return }
       await auth.setPin(pin.value); await router.replace('/')
-    } else if (await auth.unlock(pin.value)) await router.replace('/')
+    } else if (await auth.unlock(pin.value)) { triggerHaptic(); await router.replace('/') }
     else { error.value = auth.message; pin.value = '' }
   } catch (e) { error.value = e instanceof Error ? e.message : 'Please try again.' }
   finally { busy.value = false }
@@ -114,7 +117,7 @@ async function applyUpdate() {
   <main v-else-if="pageType !== 'home'" class="portal-error-page"><h1>{{ title }}</h1><p>{{ pageType === '403' ? 'Your account does not have permission to open this page.' : pageType === '404' ? 'We could not find that page.' : 'Something went wrong. Please try again.' }}</p><button class="portal-primary" @click="router.replace('/')">Go to home</button><button class="text-button" @click="copySupport">Copy details for support</button></main>
   <div v-else class="portal-layout">
     <aside class="portal-sidebar"><img :src="markLogo" alt="" width="38"><span class="portal-sidebar-name">Koreng SS</span><nav aria-label="Main navigation"><RouterLink v-for="item in navItems" :key="item.label" :to="item.href">{{ item.label }}</RouterLink></nav><div class="portal-sidebar-bottom">Unity Fosters Change</div></aside>
-    <section class="portal-main"><header class="portal-topbar"><strong>{{ title }}</strong><form class="portal-search" role="search" @submit.prevent="runSearch"><label class="sr-only" for="portal-search">Search school pages</label><input id="portal-search" ref="searchInput" v-model="searchQuery" type="search" placeholder="Search school pages" autocomplete="off"><span aria-hidden="true">Ctrl K</span></form><span v-if="error" class="portal-search-error" role="status">{{ error }}</span><span class="portal-sync" :data-state="connectivity.state">{{ connectivity.state === 'offline' ? 'Offline' : connectivity.state === 'limited' ? 'Connection limited' : sync.snapshot.value.state === 'syncing' ? 'Syncing' : 'All caught up' }}</span><button class="portal-user-button" aria-label="Account menu" @click="menuOpen = !menuOpen">{{ auth.session?.user.name || 'Account' }} ▾</button><div v-if="menuOpen" class="portal-user-menu"><p>{{ auth.session?.user.name }}</p><label class="portal-theme-label" for="portal-theme">Appearance</label><select id="portal-theme" class="portal-theme-select" :value="theme.preference" @change="theme.setPreference(($event.target as HTMLSelectElement).value as ThemePreference)"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="high-contrast">High contrast</option></select><button @click="auth.lock(); router.replace('/unlock')">Lock app</button><button @click="signOut">Sign out</button></div></header>
+      <section class="portal-main"><header class="portal-topbar"><strong>{{ title }}</strong><form class="portal-search" role="search" @submit.prevent="runSearch"><label class="sr-only" for="portal-search">Search school pages</label><input id="portal-search" ref="searchInput" v-model="searchQuery" type="search" placeholder="Search school pages" autocomplete="off"><span aria-hidden="true">Ctrl K</span></form><span v-if="error" class="portal-search-error" role="status">{{ error }}</span><span class="portal-sync" :data-state="connectivity.state">{{ connectivity.state === 'offline' ? 'Offline' : connectivity.state === 'limited' ? 'Connection limited' : sync.snapshot.value.state === 'syncing' ? 'Syncing' : 'All caught up' }}</span><button class="portal-user-button" aria-label="Account menu" @click="menuOpen = !menuOpen">{{ auth.session?.user.name || 'Account' }} ▾</button><div v-if="menuOpen" class="portal-user-menu"><p>{{ auth.session?.user.name }}</p><label class="portal-theme-label" for="portal-theme">Appearance</label><select id="portal-theme" class="portal-theme-select" :value="theme.preference" @change="theme.setPreference(($event.target as HTMLSelectElement).value as ThemePreference)"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="high-contrast">High contrast</option></select><label class="portal-motion-option"><input v-model="haptics" type="checkbox"> Gentle vibration on confirm</label><button @click="auth.lock(); router.replace('/unlock')">Lock app</button><button @click="signOut">Sign out</button></div></header>
       <div v-if="installEvent" class="portal-offline" role="status">Use Koreng SS like an app.<button @click="installApp">Install app</button><button aria-label="Dismiss install message" @click="installEvent = null">×</button></div><div v-if="updateReady" class="portal-offline" role="status">Update ready, refresh when convenient.<button @click="applyUpdate">Refresh now</button><button aria-label="Dismiss update message" @click="updateReady = false">Later</button></div>
       <div v-if="connectivity.state !== 'online' && !offlineDismissed" class="portal-offline" role="status">{{ connectivity.state === 'offline' ? 'You are offline. Your work is saved on this device.' : 'Your internet connection needs attention. Your work is saved on this device.' }}<button aria-label="Dismiss offline message" @click="offlineDismissed = true">×</button></div>
       <main class="portal-content"><h1>Good {{ new Date().getHours() < 12 ? 'morning' : 'day' }}, {{ auth.session?.user.name?.split(' ')[0] || 'welcome' }}</h1><p class="portal-muted">Your Koreng SS portal is ready. {{ connectivity.state === 'offline' ? 'You can keep using saved information on this device.' : 'Choose a task from your available school tools.' }}</p>

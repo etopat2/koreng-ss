@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '../core/auth'
 import PortalPage from '../views/PortalPage.vue'
@@ -24,6 +25,12 @@ const routes: RouteRecordRaw[] = [
 ]
 
 export const router = createRouter({ history: createWebHistory('/portal/'), routes })
+router.afterEach((_to, _from, failure) => {
+  if (failure || typeof document === 'undefined' || typeof window === 'undefined') return
+  const root = document.documentElement as HTMLElement & { startViewTransition?: (update: () => Promise<void>) => unknown }
+  if (typeof root.startViewTransition !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  try { root.startViewTransition(async () => { await nextTick() }) } catch { /* Vue's opacity transition remains the fallback. */ }
+})
 router.beforeEach(async to => {
   const auth = useAuthStore()
   if (!auth.hasVault && !auth.session && !auth.pendingPinSession) await auth.boot()

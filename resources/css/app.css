@@ -124,3 +124,24 @@
         }
     }
 }
+
+@layer components {
+    .route-enter-active,
+    .route-leave-active { transition: opacity var(--motion-normal) var(--ease-out), transform var(--motion-normal) var(--ease-out); }
+    .route-enter-from { opacity: 0; transform: translateY(6px); }
+    .route-leave-to { opacity: 0; transform: translateY(-4px); }
+    .motion-stagger > * { animation: rise-in var(--motion-enter) var(--ease-out) both; animation-delay: var(--stagger-delay, 0ms); }
+    .skeleton-shimmer { position: relative; overflow: hidden; background: var(--surface-2); }
+    .skeleton-shimmer::after { position: absolute; inset: 0; content: ''; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 34%), transparent); animation: shimmer 1.6s ease-in-out infinite; }
+    .success-check { animation: check-pop var(--motion-slow) var(--ease-spring) both; }
+    .confetti-lite { animation: confetti-drift 700ms var(--ease-out) both; }
+}
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes check-pop { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+@keyframes confetti-drift { from { opacity: 0; transform: translateY(0) scale(.7); } to { opacity: 1; transform: translateY(-12px) scale(1); } }
+@media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
+    .route-enter-active, .route-leave-active, .motion-stagger > *, .skeleton-shimmer::after, .success-check, .confetti-lite { animation: none !important; transition: none !important; }
+    .route-enter-from, .route-leave-to { opacity: 1; transform: none; }
+}

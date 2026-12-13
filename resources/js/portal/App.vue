@@ -10,4 +10,10 @@ const theme = useThemeStore()
 const connectivity = useConnectivityStore()
 onMounted(() => { theme.initialize(); void settings.load(); void connectivity.ping(); syncEngine.start() })
 </script>
-<template><RouterView /></template>
+<template>
+  <RouterView v-slot="{ Component, route }">
+    <Transition name="route" mode="out-in">
+      <component :is="Component" :key="route.fullPath" />
+    </Transition>
+  </RouterView>
+</template>
