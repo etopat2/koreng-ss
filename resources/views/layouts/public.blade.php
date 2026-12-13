@@ -4,10 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#23405F">
-        <meta name="description" content="Koreng Secondary School, Bukedea, Uganda. Unity Fosters Change.">
+        <meta name="description" content="{{ setting('school.name', 'Koreng Secondary School') }}, {{ setting('school.district', 'Bukedea District') }}, Uganda. {{ setting('brand.tagline', 'Unity Fosters Change') }}.">
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ trim($__env->yieldContent('title', config('app.name'))) }}">
-        <meta property="og:description" content="Koreng Secondary School, Bukedea, Uganda. Unity Fosters Change.">
+        <meta property="og:description" content="{{ setting('school.name', 'Koreng Secondary School') }}, {{ setting('school.district', 'Bukedea District') }}, Uganda. {{ setting('brand.tagline', 'Unity Fosters Change') }}.">
         <meta property="og:image" content="{{ asset('brand/koreng-crest-1600.png') }}">
         <link rel="canonical" href="{{ url()->current() }}">
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">

@@ -19,6 +19,7 @@ class AuditEntry extends JsonResource
             'event' => $this->event,
             'description' => $this->description,
             'causer_id' => $this->causer_id,
+            'causer_name' => $this->causer?->getAttribute('name'),
             'created_at' => $this->created_at?->toIso8601String(),
             'properties' => $this->properties,
         ];

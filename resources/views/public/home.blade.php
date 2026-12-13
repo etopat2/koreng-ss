@@ -1,10 +1,15 @@
 @extends('layouts.public')
 
-@section('title', config('app.name').' | Unity Fosters Change')
+@php
+    $schoolName = setting('school.name', 'Koreng Secondary School');
+    $schoolTagline = setting('brand.tagline', 'Unity Fosters Change');
+@endphp
+
+@section('title', $schoolName.' | '.$schoolTagline)
 
 @section('header')
     <header class="site-header">
-        <a href="/" aria-label="Koreng Secondary School home"><x-brand-logo variant="horizontal" class="site-logo" /></a>
+        <a href="/" aria-label="{{ $schoolName }} home"><x-brand-logo variant="horizontal" :alt="$schoolName" class="site-logo" /></a>
         <nav aria-label="Main navigation" class="site-nav">
             <a href="#about">About</a>
             <a href="#learning">Academics</a>
@@ -19,7 +24,7 @@
         <x-brand-logo variant="crest" class="hero-crest" />
         <div class="hero-copy">
             <p class="eyebrow">Bukedea, Uganda</p>
-            <h1>Unity Fosters Change</h1>
+            <h1>{{ $schoolTagline }}</h1>
             <p>A community school helping every learner grow with confidence and purpose.</p>
             <a class="primary-link" href="#about">Meet Koreng</a>
         </div>
@@ -37,7 +42,7 @@
 @section('footer')
     <footer id="contact" class="site-footer">
         <x-brand-logo variant="mark" class="footer-mark" />
-        <span>Koreng Secondary School · Bukedea, Uganda</span>
-        <span>Unity Fosters Change</span>
+        <span>{{ $schoolName }} · {{ setting('school.district', 'Bukedea District') }}, Uganda</span>
+        <span>{{ $schoolTagline }}</span>
     </footer>
 @endsection

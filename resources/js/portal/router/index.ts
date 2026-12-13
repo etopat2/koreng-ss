@@ -8,6 +8,8 @@ const routes: RouteRecordRaw[] = [
   { path: '/setup-pin', component: PortalPage, meta: { authPage: 'setup-pin' } },
   { path: '/unlock', component: PortalPage, meta: { authPage: 'unlock' } },
   { path: '/sync', component: () => import('../views/sync/SyncCenterPage.vue'), meta: { requiresAuth: true } },
+  { path: '/settings', component: () => import('../views/settings/SettingsConsole.vue'), meta: { requiresAuth: true, permission: 'settings.view' } },
+  { path: '/settings/:page', component: () => import('../views/settings/SettingsConsole.vue'), meta: { requiresAuth: true, permission: 'settings.view' } },
   { path: '/news', component: () => import('../views/news/NewsListPage.vue'), meta: { requiresAuth: true, permission: 'cms.view' } },
   { path: '/news/new', component: () => import('../views/news/NewsEditorPage.vue'), meta: { requiresAuth: true, permission: 'cms.edit' } },
   { path: '/news/:id/edit', component: () => import('../views/news/NewsEditorPage.vue'), meta: { requiresAuth: true, permission: 'cms.edit' } },

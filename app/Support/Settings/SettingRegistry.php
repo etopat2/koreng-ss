@@ -24,6 +24,7 @@ final class SettingRegistry
             ['brand.signature_image', 'brand', 'string', '', 'Signature image', 'School head signature used on approved reports.', 'nullable|string|max:2048', false],
             ['brand.stamp_image', 'brand', 'string', '', 'Stamp image', 'School stamp used on approved documents.', 'nullable|string|max:2048', false],
             ['school.name', 'school', 'string', 'Koreng Secondary School', 'School name', 'Official school name.', 'required|string|max:255', true],
+            ['school.short_name', 'school', 'string', 'Koreng SS', 'Short name', 'Short school name used in compact headers.', 'nullable|string|max:80', true],
             ['school.motto', 'school', 'string', 'Unity Fosters Change', 'School motto', 'Official school motto.', 'nullable|string|max:160', true],
             ['school.established_year', 'school', 'integer', 2017, 'Established year', 'Year the school opened.', 'nullable|integer|between:1900,2100', true],
             ['school.village', 'school', 'string', 'Koreng Village', 'Village', 'Village where the school is located.', 'nullable|string|max:120', true],
@@ -42,6 +43,8 @@ final class SettingRegistry
             ['school.vision', 'school', 'string', '', 'Vision', 'School vision statement.', 'nullable|string|max:2000', true],
             ['school.mission', 'school', 'string', '', 'Mission', 'School mission statement.', 'nullable|string|max:2000', true],
             ['school.values', 'school', 'array', [], 'School values', 'Values shown on school materials.', 'array', true],
+            ['school.history', 'school', 'string', '', 'School history', 'Short account of the school story.', 'nullable|string|max:4000', true],
+            ['school.social_links', 'school', 'array', [], 'Social links', 'Public school social media links.', 'array', true],
             ['school.website_domain', 'school', 'string', '', 'Website domain', 'School domain when registered.', 'nullable|string|max:255', true],
             ['calendar.academic_year_start_month', 'calendar', 'integer', 2, 'Academic year start month', 'Month that starts the school year.', 'integer|between:1,12', false],
             ['academics.stages', 'academics', 'array', ['O', 'A'], 'School stages', 'Stages offered by the school.', 'array', false],
@@ -92,6 +95,14 @@ final class SettingRegistry
         foreach ($entries as $entry) {
             [$key, $group, $type, $default, $label, $help, $rule, $public, $sensitive] = array_pad($entry, 9, false);
             $this->definitions[$key] = new SettingDefinition($key, $group, $type, $default, $label, $help, ['value' => $rule], 'settings.manage', $public, $sensitive);
+        }
+
+        foreach (config('kss.brand.colors', []) as $token => $default) {
+            if ($token === 'white') {
+                continue;
+            }
+            $key = 'brand.colors.'.$token;
+            $this->definitions[$key] = new SettingDefinition($key, 'brand', 'string', $default, 'Brand colour: '.str_replace('-', ' ', $token), 'Colour token used across the school website and portal.', ['value' => 'regex:/^#[0-9A-Fa-f]{6}$/'], 'settings.manage', true, false);
         }
     }
 

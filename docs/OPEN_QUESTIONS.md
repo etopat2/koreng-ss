@@ -56,3 +56,11 @@
 - Queued uploads use a single `POST /api/v1/uploads` request. Confirm the school media retention and download access rules before enabling cover photos in production; chunked uploads are deferred.
 - Reset downloaded data currently preserves the device sign-in and clears local sync records only after unsynced changes and queued uploads are cleared. Confirm whether reset should also offer device sign-out.
 - Conflict choices are sent to the existing server resolver (`client` or `server`) and require an online connection. The local conflict card shows both values when the server provides them.
+
+## Settings console baseline (Prompt 1.09)
+
+- Brand assets in the first editor are configured by URL. Confirm whether administrators should upload through the media library or use URL references, and which crop presets are required for crest, horizontal logo, favicon, signature and stamp.
+- Academic years, terms, level, stream, subject, A-Level combination and general calendar-event records are editable. Confirm event fields (audience, publication, location and school-day impact) before other modules consume them.
+- Settings pages cache the last loaded settings group for offline viewing. Saving requires the API connection; unsaved edits remain in the open form and are not queued to sync.
+- Brand colour editing exposes the approved theme token slots and warns on primary-text contrast. Confirm whether users should be able to edit semantic tint tokens or only the primary, navy and success palette.
+- The settings audit API returns the last 50 entries per page; filters cover settings group, user ID and date range. Confirm any additional retention or export needs.

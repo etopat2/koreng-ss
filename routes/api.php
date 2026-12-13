@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AcademicSettingsController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceController;
@@ -33,6 +34,9 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
         Route::get('/settings/{group}', [SettingsController::class, 'show'])->name('api.v1.settings.show');
         Route::put('/settings/{group}', [SettingsController::class, 'update'])->name('api.v1.settings.update');
         Route::get('/audit', [AuditController::class, 'index'])->name('api.v1.audit.index');
+        Route::get('/academics/{collection}', [AcademicSettingsController::class, 'index'])->name('api.v1.academics.index');
+        Route::post('/academics/{collection}', [AcademicSettingsController::class, 'store'])->name('api.v1.academics.store');
+        Route::put('/academics/{collection}/{id}', [AcademicSettingsController::class, 'update'])->name('api.v1.academics.update');
         Route::get('/roles', [RoleController::class, 'index'])->name('api.v1.roles.index');
         Route::post('/roles', [RoleController::class, 'store'])->name('api.v1.roles.store');
         Route::put('/roles/{role}', [RoleController::class, 'update'])->name('api.v1.roles.update');

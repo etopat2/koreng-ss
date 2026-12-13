@@ -90,6 +90,28 @@ it('exposes only public settings without authentication', function (): void {
         ->assertJsonMissingPath('data.sms');
 });
 
+it('applies saved brand tokens to the public stylesheet and homepage without a rebuild', function (): void {
+    $user = User::factory()->create();
+    Gate::define('settings.manage', fn () => true);
+    $this->actingAs($user)->putJson('/api/v1/settings/brand', ['data' => [
+        'tagline' => 'Learning opens new doors',
+        'colors.crimson' => '#23405F',
+    ]])->assertOk();
+
+    $this->get('/theme.css')->assertOk()->assertSee('--kss-crimson: #23405F', false);
+    $this->get('/')->assertOk()->assertSee('Learning opens new doors');
+});
+
+it('filters the settings audit by group for authorised users', function (): void {
+    $user = User::factory()->create();
+    Gate::define('settings.manage', fn () => true);
+    Gate::define('audit.view', fn () => true);
+    $this->actingAs($user);
+    app(SettingStore::class)->update('brand', ['tagline' => 'A changed school motto']);
+    $this->getJson('/api/v1/audit?group=brand')->assertOk()->assertJsonPath('data.0.properties.group', 'brand');
+    $this->getJson('/api/v1/audit?group=unknown')->assertUnprocessable();
+});
+
 it('uses seeded roles to grant settings and audit access', function (): void {
     $this->seed(PermissionSeeder::class);
     $user = User::factory()->create();
