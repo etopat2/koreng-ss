@@ -11,3 +11,25 @@ export function contrastRatio(hex: string, background = '#FFFFFF'): number {
 }
 
 export const hasReadableContrast = (hex: string, background = '#FFFFFF') => contrastRatio(hex, background) >= 4.5
+
+function blend(hex: string, target: string, amount: number): string {
+  const source = hex.slice(1).match(/.{2}/g)?.map(channel => parseInt(channel, 16))
+  const destination = target.slice(1).match(/.{2}/g)?.map(channel => parseInt(channel, 16))
+  if (!source || !destination) return hex
+  return `#${source.map((channel, index) => Math.round(channel + (destination[index] - channel) * amount).toString(16).padStart(2, '0')).join('')}`
+}
+
+/** Move a brand color toward whichever extreme gives readable text on its surface. */
+export function ensureContrastColor(hex: string, background: string, minimum = 4.5): string {
+  if (!/^#[\da-f]{6}$/i.test(hex) || !/^#[\da-f]{6}$/i.test(background)) return hex
+  if (contrastRatio(hex, background) >= minimum) return hex
+  const target = contrastRatio('#000000', background) >= contrastRatio('#FFFFFF', background) ? '#000000' : '#FFFFFF'
+  let low = 0
+  let high = 1
+  for (let step = 0; step < 24; step += 1) {
+    const middle = (low + high) / 2
+    if (contrastRatio(blend(hex, target, middle), background) >= minimum) high = middle
+    else low = middle
+  }
+  return blend(hex, target, high)
+}

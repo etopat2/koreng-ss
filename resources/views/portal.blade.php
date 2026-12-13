@@ -20,6 +20,15 @@
         <link rel="preload" href="{{ asset('fonts/source-serif-4-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
         <title>{{ config('app.name') }}</title>
         <script>
+            (() => {
+                let preference = 'auto'
+                try { const saved = localStorage.getItem('kss.theme.preference'); if (['auto', 'light', 'dark', 'high-contrast'].includes(saved)) preference = saved } catch {}
+                const dark = preference === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches
+                document.documentElement.dataset.theme = preference === 'auto' ? (dark ? 'dark' : 'light') : preference
+                document.documentElement.dataset.themePreference = preference
+            })()
+        </script>
+        <script>
             window.kssBrand = {
             logos: {
                 crest: @json(asset('brand/koreng-crest.svg')),

@@ -101,8 +101,8 @@
     }
 
     body {
-        background: var(--kss-white);
-        color: var(--kss-ink);
+        background: var(--surface-0);
+        color: var(--text-primary);
         font-family: var(--kss-font-body);
         line-height: var(--kss-leading-body);
     }
@@ -110,6 +110,7 @@
     :focus-visible {
         outline: 3px solid var(--kss-sky);
         outline-offset: 2px;
+        box-shadow: var(--focus-ring);
     }
 
     @media (prefers-reduced-motion: reduce) {

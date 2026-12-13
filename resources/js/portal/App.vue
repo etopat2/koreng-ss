@@ -4,8 +4,10 @@ import { RouterView } from 'vue-router'
 import { useSettingsStore } from './core/settings'
 import { useConnectivityStore } from './core/connectivity'
 import { syncEngine } from './core/sync/engine'
+import { useThemeStore } from './core/theme'
 const settings = useSettingsStore()
+const theme = useThemeStore()
 const connectivity = useConnectivityStore()
-onMounted(() => { void settings.load(); void connectivity.ping(); syncEngine.start() })
+onMounted(() => { theme.initialize(); void settings.load(); void connectivity.ping(); syncEngine.start() })
 </script>
 <template><RouterView /></template>

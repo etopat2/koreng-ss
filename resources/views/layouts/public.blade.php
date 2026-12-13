@@ -18,7 +18,15 @@
         <link rel="preload" href="{{ asset('fonts/source-sans-3-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/poppins-latin-700-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
         <title>@yield('title', config('app.name'))</title>
-        <style>body{margin:0;background:#fff;color:#14202b;font-family:'Source Sans 3',system-ui,sans-serif;line-height:1.5}img{max-width:100%}.site-header{position:relative;z-index:2}</style>
+        <script>
+            (() => {
+                let preference = 'auto'
+                try { const saved = localStorage.getItem('kss.theme.preference'); if (['auto', 'light', 'dark', 'high-contrast'].includes(saved)) preference = saved } catch {}
+                const dark = preference === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches
+                document.documentElement.dataset.theme = preference === 'auto' ? (dark ? 'dark' : 'light') : preference
+            })()
+        </script>
+        <style>body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:'Source Sans 3',system-ui,sans-serif;line-height:1.5}img{max-width:100%}.site-header{position:relative;z-index:2}</style>
         @vite(['resources/css/app.css'])
         <link rel="stylesheet" href="{{ route('theme.css') }}">
     </head>

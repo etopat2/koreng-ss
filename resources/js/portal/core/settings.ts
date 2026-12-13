@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { portalDb } from './db'
+import { ensureContrastColor } from './contrast'
 
 export const useSettingsStore = defineStore('settings', () => {
   const values = ref<Record<string, unknown>>({})
@@ -9,9 +10,12 @@ export const useSettingsStore = defineStore('settings', () => {
     const brand = (values.value.brand || {}) as Record<string, unknown>
     document.title = String(school.short_name || school.name || 'Koreng SS')
     const primary = typeof brand.primary_colour === 'string' ? brand.primary_colour : typeof brand['colors.crimson'] === 'string' ? brand['colors.crimson'] : undefined
-    if (typeof primary === 'string' && /^#[0-9a-f]{6}$/i.test(primary)) {
-      document.documentElement.style.setProperty('--kss-primary', primary)
-      document.documentElement.style.setProperty('--kss-crimson', primary)
+    if (typeof document !== 'undefined' && typeof primary === 'string' && /^#[0-9a-f]{6}$/i.test(primary)) {
+      const root = document.documentElement
+      const light = ensureContrastColor(primary, '#FFFFFF')
+      const dark = ensureContrastColor(primary, '#13263A')
+      root.style.setProperty('--kss-primary-light', light)
+      root.style.setProperty('--kss-primary-dark', dark)
     }
   }
   async function setGroup(group: string, value: Record<string, unknown>) {
