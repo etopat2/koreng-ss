@@ -23,6 +23,8 @@ foreach (['about', 'history', 'academics', 'admissions', 'fees', 'student-life',
     Route::get('/'.$publicPage, fn (PublicSiteController $site) => $site->page($publicPage))->name('public.'.str_replace('-', '.', $publicPage));
 }
 
+require __DIR__.'/styleguide.php';
+
 Route::view('/portal/{path?}', 'portal')->where('path', '.*')->name('portal');
 Route::get('/sw.js', function () {
     abort_unless(is_file(public_path('portal-sw.js')), 404);
@@ -60,5 +62,3 @@ Route::get('/_brand', function () {
 
     return view('public.brand', ['swatches' => $swatches]);
 })->name('brand.preview');
-
-require __DIR__.'/styleguide.php';
