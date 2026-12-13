@@ -28,27 +28,31 @@ class RoleController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:100', 'unique:roles,name'], 'permissions' => ['array'], 'permissions.*' => ['string']]);
         $role = Role::create(['name' => $data['name'], 'guard_name' => 'web']);
         $role->syncPermissions($this->permissions($data['permissions'] ?? []));
+        activity('identity')->event('role.created')->causedBy($request->user())->withProperties(['role_id' => $role->id, 'role' => $role->name, 'permissions' => $role->permissions->pluck('name')->values()])->log('Role created');
 
         return response()->json(['data' => $role->load('permissions'), 'meta' => []], 201);
     }
 
     public function update(Request $request, Role $role): JsonResponse
     {
-        $this->authorize('update', User::class);
+        abort_unless($request->user()?->can('users.manage'), 403);
         abort_if($role->name === 'Platform Owner', 403, 'This role is reserved for platform support.');
         $data = $request->validate(['name' => ['sometimes', 'string', 'max:100', 'unique:roles,name,'.$role->id], 'permissions' => ['sometimes', 'array'], 'permissions.*' => ['string']]);
+        $old = ['name' => $role->name, 'permissions' => $role->permissions->pluck('name')->values()];
         $role->fill(['name' => $data['name'] ?? $role->name])->save();
         if (isset($data['permissions'])) {
             $role->syncPermissions($this->permissions($data['permissions']));
         }
+        activity('identity')->event('role.updated')->causedBy($request->user())->withProperties(['role_id' => $role->id, 'old' => $old, 'new' => ['name' => $role->name, 'permissions' => $role->permissions->pluck('name')->values()], 'ip' => $request->ip()])->log('Role permissions changed');
 
         return response()->json(['data' => $role->fresh()->load('permissions'), 'meta' => []]);
     }
 
     public function destroy(Request $request, Role $role): JsonResponse
     {
-        $this->authorize('delete', User::class);
+        abort_unless($request->user()?->can('users.manage'), 403);
         abort_if($role->name === 'Platform Owner' || $role->name === 'System Administrator', 403, 'This role is protected.');
+        activity('identity')->event('role.deleted')->causedBy($request->user())->withProperties(['role_id' => $role->id, 'role' => $role->name])->log('Role removed');
         $role->delete();
 
         return response()->json(['data' => ['message' => 'The role has been removed.'], 'meta' => []]);

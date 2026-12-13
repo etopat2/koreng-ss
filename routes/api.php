@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AcademicSettingsController;
+use App\Http\Controllers\Api\V1\AdvancedSettingsController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceController;
@@ -33,6 +34,11 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
         Route::get('/me', [AuthController::class, 'me'])->name('api.v1.me');
         Route::get('/settings/{group}', [SettingsController::class, 'show'])->name('api.v1.settings.show');
         Route::put('/settings/{group}', [SettingsController::class, 'update'])->name('api.v1.settings.update');
+        Route::get('/settings/advanced/{collection}', [AdvancedSettingsController::class, 'index'])->name('api.v1.settings.advanced.index');
+        Route::post('/settings/advanced/{collection}', [AdvancedSettingsController::class, 'store'])->name('api.v1.settings.advanced.store');
+        Route::put('/settings/advanced/{collection}/{id}', [AdvancedSettingsController::class, 'update'])->name('api.v1.settings.advanced.update');
+        Route::post('/settings/grading-schemes/{scheme}/copy', [AdvancedSettingsController::class, 'copyScheme'])->name('api.v1.settings.grading-schemes.copy');
+        Route::put('/settings/grading-schemes/{scheme}', [AdvancedSettingsController::class, 'updateCopiedScheme'])->name('api.v1.settings.grading-schemes.update-copy');
         Route::get('/audit', [AuditController::class, 'index'])->name('api.v1.audit.index');
         Route::get('/academics/{collection}', [AcademicSettingsController::class, 'index'])->name('api.v1.academics.index');
         Route::post('/academics/{collection}', [AcademicSettingsController::class, 'store'])->name('api.v1.academics.store');

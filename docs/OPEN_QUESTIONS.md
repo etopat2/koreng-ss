@@ -64,3 +64,12 @@
 - Settings pages cache the last loaded settings group for offline viewing. Saving requires the API connection; unsaved edits remain in the open form and are not queued to sync.
 - Brand colour editing exposes the approved theme token slots and warns on primary-text contrast. Confirm whether users should be able to edit semantic tint tokens or only the primary, navy and success palette.
 - The settings audit API returns the last 50 entries per page; filters cover settings group, user ID and date range. Confirm any additional retention or export needs.
+
+## Advanced settings console baseline (Prompt 1.10)
+
+- House and club records can be created and edited, and house crest values are URL references. Confirm required crest image upload/crop variants and the initial house names, colours and club list with school leadership.
+- Colour-set usage counts display zero until learner/class assignment tables are introduced. Confirm whether class colour uniqueness should be enforced when that module arrives.
+- Grading schemes support copy-on-edit with versioned copied rows and band editing. Published-result usage tracking does not exist yet, so the UI preserves seeded and prior schemes by only editing copies. Confirm how a scheme copy should be assigned to a named academic year after published results are available.
+- Report formats are seeded and selectable by level and year, and the previews use sample learner data. Confirm the report layout choices and comments with the Director of Studies; learner-linked print output comes with the reporting module.
+- The setup wizard persists its current step and skipped optional steps in school settings. The fees step is an explicit placeholder until the fees console is built. Confirm when setup should be considered complete if fees remain skipped.
+- SMS test messages are kept in the local device metadata as simulation-only entries when live sending is off. No provider request is made from this settings screen; the readiness check, real test send and administrator password re-entry remain part of the later SMS go-live workflow.

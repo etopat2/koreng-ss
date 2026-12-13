@@ -90,6 +90,9 @@ final class SettingRegistry
             ['localisation.date_format', 'localisation', 'string', 'd/m/Y', 'Date format', 'Format used for dates.', 'in:d/m/Y,Y-m-d', true],
             ['localisation.number_format', 'localisation', 'string', 'en-UG', 'Number format', 'Number formatting locale.', 'in:en-UG,en-US', true],
             ['localisation.timezone', 'localisation', 'string', 'Africa/Kampala', 'Time zone', 'School time zone.', 'timezone', true],
+            ['setup.current_step', 'setup', 'integer', 0, 'Setup progress', 'Current first-run setup step.', 'integer|between:0,10', false],
+            ['setup.completed', 'setup', 'boolean', false, 'Setup complete', 'Whether first-run setup has been completed.', 'boolean', false],
+            ['setup.skipped_steps', 'setup', 'array', [], 'Skipped setup steps', 'Optional setup steps skipped by the administrator.', 'array', false],
         ];
 
         foreach ($entries as $entry) {

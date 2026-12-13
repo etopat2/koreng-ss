@@ -31,8 +31,13 @@ test('brand colour and tagline update the portal without a rebuild', async ({ pa
   await page.getByRole('link', { name: 'Settings' }).last().click()
   await page.getByRole('link', { name: 'Brand', exact: true }).click()
   await page.getByLabel('Tagline').fill('Learning opens new doors')
-  await page.getByLabel('crimson', { exact: true }).fill('#23405F')
-  await page.getByRole('button', { name: 'Save settings' }).click()
+  await page.getByLabel('crimson', { exact: true }).evaluate(element => {
+    const input = element as HTMLInputElement
+    input.value = '#23405F'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await page.getByRole('button', { name: 'Save settings' }).focus()
+  await page.keyboard.press('Enter')
   await expect(page.getByText('Settings saved. The school look is updated.')).toBeVisible()
   await expect(page.locator('html')).toHaveCSS('--kss-crimson', '#23405f')
   await expect(page.getByRole('complementary').getByText('Learning opens new doors').first()).toBeVisible()

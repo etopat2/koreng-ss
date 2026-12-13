@@ -9,6 +9,8 @@ const routes: RouteRecordRaw[] = [
   { path: '/unlock', component: PortalPage, meta: { authPage: 'unlock' } },
   { path: '/sync', component: () => import('../views/sync/SyncCenterPage.vue'), meta: { requiresAuth: true } },
   { path: '/settings', component: () => import('../views/settings/SettingsConsole.vue'), meta: { requiresAuth: true, permission: 'settings.view' } },
+  ...['houses', 'clubs', 'colours', 'grading', 'features', 'sms', 'roles', 'users'].map(page => ({ path: `/settings/${page}`, component: () => import('../views/settings/SettingsAdvanced.vue'), meta: { requiresAuth: true, permission: 'settings.view' } })),
+  { path: '/setup', component: () => import('../views/settings/SettingsAdvanced.vue'), props: { page: 'setup' }, meta: { requiresAuth: true, permission: 'settings.manage', setupPage: true } },
   { path: '/settings/:page', component: () => import('../views/settings/SettingsConsole.vue'), meta: { requiresAuth: true, permission: 'settings.view' } },
   { path: '/news', component: () => import('../views/news/NewsListPage.vue'), meta: { requiresAuth: true, permission: 'cms.view' } },
   { path: '/news/new', component: () => import('../views/news/NewsEditorPage.vue'), meta: { requiresAuth: true, permission: 'cms.edit' } },
@@ -26,6 +28,22 @@ router.beforeEach(async to => {
   if (!auth.hasVault && !auth.session && !auth.pendingPinSession) await auth.boot()
   if (to.meta.requiresAuth && !auth.isAuthenticated) return auth.hasVault && !auth.requiresOnlineLogin ? '/unlock' : '/login'
   if (typeof to.meta.permission === 'string' && !auth.can(to.meta.permission)) return '/403'
+  if (to.path === '/setup' && !auth.session?.roles.includes('System Administrator') && !auth.session?.roles.includes('Platform Owner')) return '/403'
+  if (auth.isAuthenticated && auth.session?.roles.includes('System Administrator') && to.path === '/') {
+    try {
+      const response = await fetch('/api/v1/settings/setup', { headers: { Authorization: `Bearer ${auth.session.token}`, Accept: 'application/json' } })
+      if (response.ok) {
+        const body = await response.json() as { data?: { completed?: boolean } }
+        if (body.data?.completed !== true) return '/setup'
+      }
+    } catch { /* Continue to cached portal pages when offline. */ }
+  }
+  if (to.path === '/setup' && auth.session?.roles.includes('System Administrator')) {
+    try {
+      const response = await fetch('/api/v1/settings/setup', { headers: { Authorization: `Bearer ${auth.session.token}`, Accept: 'application/json' } })
+      if (response.ok && (await response.json() as { data?: { completed?: boolean } }).data?.completed === true) return '/'
+    } catch { /* The wizard remains available from its local state while offline. */ }
+  }
   if (typeof to.meta.feature === 'string') {
     const [group, ...parts] = to.meta.feature.split('.')
     const value = parts.reduce<unknown>((current, part) => (current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined), auth.session?.settings?.[group])
