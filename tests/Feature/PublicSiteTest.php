@@ -5,8 +5,11 @@ declare(strict_types=1);
 use Database\Seeders\PublicSiteSeeder;
 use Database\Seeders\SchoolSeeder;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
@@ -80,6 +83,22 @@ it('invalidates cached CMS pages after a content change', function (): void {
         'body' => 'Updated public story text.', 'updated_at' => now()->addMinute(),
     ]);
     $this->get('/about')->assertOk()->assertSee('Updated public story text.');
+});
+
+it('rebuilds the public news cache when it contains a stale class value', function (): void {
+    $stamp = '';
+    foreach (['academic_calendar_events', 'cms_pages', 'cms_page_blocks', 'cms_staff_profiles', 'cms_partners', 'cms_gallery_albums', 'cms_gallery_photos', 'cms_downloads', 'cms_vacancies', 'news_posts'] as $table) {
+        if (Schema::hasTable($table)) {
+            $stamp .= (string) DB::table($table)->max('updated_at');
+        }
+    }
+
+    $cacheKey = 'public:news:'.DB::table('schools')->value('id').':'.md5($stamp);
+    Cache::store()->put($cacheKey, unserialize('O:15:"Old\\NewsPostSet":0:{}'), now()->addMinutes(15));
+
+    $this->get('/')->assertOk()->assertSee('Unity Fosters Change');
+
+    expect(Cache::store()->get($cacheKey))->toBeInstanceOf(Collection::class);
 });
 
 it('stores valid contact enquiries and does not expose submitted details in the response', function (): void {

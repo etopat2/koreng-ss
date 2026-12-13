@@ -8,6 +8,7 @@ use App\Domain\Cms\Models\NewsPost;
 use App\Models\AcademicCalendarEvent;
 use App\Models\School;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -152,16 +153,16 @@ class PublicSiteController
         return response("User-agent: *\nAllow: /\nSitemap: ".rtrim((string) config('app.url'), '/')."/sitemap.xml\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, NewsPost> */
-    private function news(): \Illuminate\Database\Eloquent\Collection
+    /** @return EloquentCollection<int, NewsPost> */
+    private function news(): EloquentCollection
     {
         if (! Schema::hasTable('news_posts')) {
-            return new \Illuminate\Database\Eloquent\Collection;
+            return new EloquentCollection;
         }
 
         $key = 'public:news:'.School::currentId().':'.$this->cacheStamp();
 
-        return $this->cache->store()->remember($key, now()->addMinutes(15), fn (): \Illuminate\Database\Eloquent\Collection => NewsPost::query()->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now())->orderByDesc('featured')->latest('published_at')->limit(30)->get());
+        return $this->cachedModelCollection($key, fn (): EloquentCollection => NewsPost::query()->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now())->orderByDesc('featured')->latest('published_at')->limit(30)->get());
     }
 
     /** @return Collection<int, \stdClass> */
@@ -179,7 +180,7 @@ class PublicSiteController
 
         $key = 'public:events:'.School::currentId().':'.$this->cacheStamp();
 
-        return $this->cache->store()->remember($key, now()->addMinutes(15), fn (): \Illuminate\Database\Eloquent\Collection => AcademicCalendarEvent::query()->where('is_public', true)->whereDate('ends_on', '>=', now()->toDateString())->orderBy('starts_on')->limit(40)->get());
+        return $this->cachedModelCollection($key, fn (): EloquentCollection => AcademicCalendarEvent::query()->where('is_public', true)->whereDate('ends_on', '>=', now()->toDateString())->orderBy('starts_on')->limit(40)->get());
     }
 
     /** @return Collection<int, \stdClass> */
@@ -208,5 +209,22 @@ class PublicSiteController
         }
 
         return md5($stamp);
+    }
+
+    /** @param \Closure(): EloquentCollection<int, mixed> $query @return EloquentCollection<int, mixed> */
+    private function cachedModelCollection(string $key, \Closure $query): EloquentCollection
+    {
+        $store = $this->cache->store();
+        $cached = $store->get($key);
+
+        if ($cached instanceof EloquentCollection) {
+            return $cached;
+        }
+
+        if ($cached !== null) {
+            $store->forget($key);
+        }
+
+        return $store->remember($key, now()->addMinutes(15), $query);
     }
 }
