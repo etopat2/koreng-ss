@@ -9,6 +9,8 @@
         "test": "vitest run",
         "e2e": "playwright test",
         "build": "vite build",
+        "shots": "node scripts/run-shots.mjs before",
+        "shots:after": "node scripts/run-shots.mjs after",
         "qa:styleguide": "node scripts/capture-styleguide.mjs",
         "dev": "vite"
     },
