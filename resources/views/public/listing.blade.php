@@ -13,6 +13,7 @@
                     <div class="photo-placeholder" role="img" aria-label="Album photos to be added">Photos to be added</div>
                 @endif
                 <p class="eyebrow">{{ $item->starts_on ?? ($item->published_at ?? '') }}</p>
+                @if (($item->featured ?? false) && $type === 'news')<p class="eyebrow">Featured story</p>@endif
                 <h2>
                     @if (in_array($type, ['news', 'vacancies'], true))
                         <a href="{{ route('public.'.($type === 'news' ? 'news' : 'vacancies').'.show', $item->slug) }}">{{ $item->title }}</a>
@@ -26,10 +27,10 @@
                 @if ($type === 'vacancies' && isset($item->closes_at) && $item->closes_at)
                     <p>Apply by {{ \Illuminate\Support\Carbon::parse($item->closes_at)->format('j F Y') }}</p>
                 @endif
-                @if ($type === 'downloads' && filled($item->data ?? null))
+                @if ($type === 'downloads' && (filled($item->file_url ?? null) || filled($item->data ?? null)))
                     @php($downloadData = is_string($item->data) ? json_decode($item->data, true) : (array) $item->data)
-                    @if (is_array($downloadData) && filled($downloadData['url'] ?? null))
-                        <a class="primary-link" href="{{ $downloadData['url'] }}" download>{{ $downloadData['label'] ?? 'Download file' }}</a>
+                    @if (filled($item->file_url ?? ($downloadData['url'] ?? null)))
+                        <a class="primary-link" href="{{ $item->file_url ?? $downloadData['url'] }}" download>{{ $downloadData['label'] ?? 'Download file' }}</a>
                     @endif
                 @endif
                 @if ($type === 'vacancies' && $item->slug)

@@ -7,7 +7,10 @@ export const syncRegistry = {
             "excerpt",
             "body",
             "cover_media",
+            "category",
+            "featured",
             "status",
+            "scheduled_at",
             "published_at",
             "author_id"
         ],
@@ -33,6 +36,197 @@ export const syncRegistry = {
             "updated_at",
             "starts_at",
             "ends_at"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "pages": {
+        "fields": [
+            "slug",
+            "title",
+            "meta_description",
+            "status",
+            "scheduled_at",
+            "published_at"
+        ],
+        "indexes": [
+            "updated_at",
+            "status"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "page_blocks": {
+        "fields": [
+            "page_id",
+            "sort_order",
+            "type",
+            "heading",
+            "body",
+            "data"
+        ],
+        "indexes": [
+            "updated_at",
+            "page_id",
+            "sort_order"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "events": {
+        "fields": [
+            "kind",
+            "name",
+            "starts_on",
+            "ends_on",
+            "description",
+            "is_public"
+        ],
+        "indexes": [
+            "updated_at",
+            "starts_on",
+            "is_public"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "albums": {
+        "fields": [
+            "slug",
+            "title",
+            "subtitle",
+            "description",
+            "image_url",
+            "data",
+            "is_public",
+            "category",
+            "cover_photo_id"
+        ],
+        "indexes": [
+            "updated_at",
+            "is_public"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "album_photos": {
+        "fields": [
+            "album_id",
+            "image_url",
+            "webp_url",
+            "srcset",
+            "caption",
+            "is_public",
+            "consent_public",
+            "sort_order"
+        ],
+        "indexes": [
+            "updated_at",
+            "album_id",
+            "sort_order"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "downloads": {
+        "fields": [
+            "slug",
+            "title",
+            "subtitle",
+            "description",
+            "image_url",
+            "data",
+            "is_public",
+            "category",
+            "file_url"
+        ],
+        "indexes": [
+            "updated_at",
+            "is_public",
+            "category"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "partners": {
+        "fields": [
+            "slug",
+            "title",
+            "subtitle",
+            "description",
+            "image_url",
+            "data",
+            "is_public"
+        ],
+        "indexes": [
+            "updated_at",
+            "is_public"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "staff_profiles": {
+        "fields": [
+            "slug",
+            "title",
+            "subtitle",
+            "description",
+            "image_url",
+            "data",
+            "is_public"
+        ],
+        "indexes": [
+            "updated_at",
+            "is_public"
+        ],
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
+    },
+    "vacancies": {
+        "fields": [
+            "slug",
+            "title",
+            "subtitle",
+            "description",
+            "image_url",
+            "data",
+            "is_public",
+            "closes_at",
+            "status",
+            "scheduled_at",
+            "published_at"
+        ],
+        "indexes": [
+            "updated_at",
+            "status",
+            "closes_at"
         ],
         "sensitive": false,
         "permissions": {

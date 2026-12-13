@@ -82,3 +82,9 @@
 - The sitemap uses `APP_URL`; replace the local development URL with the registered public domain when it is available.
 - Starter public copy is English. Add approved Ateso translations when the school has reviewed them.
 - The local XAMPP database has a `devices` table without its migration ledger entry. `php artisan migrate` stops at that existing table, so reconcile that local migration history before applying pending public CMS/gallery migrations to this database; the SQLite feature-test database migrates cleanly.
+# Prompt 1.12 CMS assumptions
+
+- CMS revisions store full record snapshots for pages, news stories, vacancies, and other syncable CMS rows. Restoring a page revision uses the online revision API, then creates a new sync change for all devices.
+- Vacancy approval uses the existing `cms.publish` permission. Vacancy department, subjects, qualifications, duties, number of posts, terms, and application instructions are stored in the vacancy `data` JSON until the recruitment module adds dedicated fields.
+- Public gallery images require both the photo `is_public` switch and `consent_public=true`; the per-photo public switch defaults on, while consent remains off until a staff member confirms it.
+- Uploaded documents are queued and stored through the existing private sync upload service. Public download delivery and durable public media URLs need a later media publishing rule.

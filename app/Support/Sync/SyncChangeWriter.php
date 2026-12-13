@@ -14,8 +14,8 @@ final class SyncChangeWriter
         if (! $model->getAttribute('school_id') || ! $model->getKey()) {
             return;
         }
-        $collection = (string) $model->getTable();
-        if (! array_key_exists($collection, (array) config('sync.collections', []))) {
+        $collection = collect((array) config('sync.collections', []))->search(fn (array $entry): bool => ($entry['model'] ?? null) === $model::class);
+        if (! is_string($collection)) {
             return;
         }
 

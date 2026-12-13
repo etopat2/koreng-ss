@@ -8,7 +8,6 @@ use App\Domain\Cms\Models\NewsPost;
 use App\Models\User;
 use App\Support\Sync\SyncHandler;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -46,11 +45,13 @@ abstract class AbstractCmsSyncHandler extends SyncHandler
     public function apply(?Model $record, string $recordId, array $fields, array $hlc, int $skewMs, User $user): Model
     {
         $modelClass = $this->modelClass();
-        Gate::forUser($user)->authorize($record ? 'update' : 'create', $record ?? $modelClass);
         $validated = $this->validate($fields);
         $record ??= new $modelClass;
         if (! $record->exists) {
             $record->setAttribute('id', $recordId);
+            $record->setAttribute('school_id', $user->school_id);
+        }
+        if ($record->getTable() === 'cms_page_blocks' && ! $record->getAttribute('school_id')) {
             $record->setAttribute('school_id', $user->school_id);
         }
         $fieldClocks = (array) $record->getAttribute('fm');

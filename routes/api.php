@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AcademicSettingsController;
 use App\Http\Controllers\Api\V1\AdvancedSettingsController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CmsRevisionController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -29,6 +30,8 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
     Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:login')->name('api.v1.auth.password.reset');
     Route::middleware(['auth:sanctum', 'device.active'])->group(function (): void {
         Route::post('/uploads', [UploadController::class, 'store'])->name('api.v1.uploads.store');
+        Route::get('/cms/{type}/{id}/revisions', [CmsRevisionController::class, 'index'])->name('api.v1.cms.revisions.index');
+        Route::post('/cms/{type}/{id}/revisions/{revision}/restore', [CmsRevisionController::class, 'restore'])->name('api.v1.cms.revisions.restore');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('api.v1.auth.logout');
         Route::post('/auth/change-password', [AuthController::class, 'changePassword'])->name('api.v1.auth.change-password');
         Route::get('/me', [AuthController::class, 'me'])->name('api.v1.me');

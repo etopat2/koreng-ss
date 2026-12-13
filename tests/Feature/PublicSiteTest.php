@@ -39,12 +39,21 @@ it('serves published news and public vacancies with structured data', function (
     ]);
     DB::table('cms_vacancies')->insert([
         'id' => (string) Str::ulid(), 'school_id' => $schoolId, 'slug' => 'teacher-vacancy', 'title' => 'Teacher vacancy',
-        'description' => 'A placeholder vacancy description for review.', 'is_public' => true,
+        'description' => 'A placeholder vacancy description for review.', 'is_public' => true, 'status' => 'published', 'published_at' => now(),
         'closes_at' => now()->addMonth()->toDateString(), 'created_at' => now(), 'updated_at' => now(),
     ]);
 
     $this->get('/news/community-learning-day')->assertOk()->assertSee('A public school update.');
     $this->get('/vacancies/teacher-vacancy')->assertOk()->assertSee('JobPosting')->assertSee('Teacher vacancy');
+});
+
+it('keeps scheduled news and unapproved vacancies off the public website', function (): void {
+    $schoolId = DB::table('schools')->value('id');
+    DB::table('news_posts')->insert(['id' => (string) Str::ulid(), 'school_id' => $schoolId, 'title' => 'Future story', 'slug' => 'future-story', 'body' => 'Not public yet.', 'status' => 'published', 'published_at' => now()->addDay(), 'scheduled_at' => now()->addDay(), 'version' => 1, 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('cms_vacancies')->insert(['id' => (string) Str::ulid(), 'school_id' => $schoolId, 'title' => 'Draft vacancy', 'slug' => 'draft-vacancy', 'description' => 'Still under review.', 'status' => 'pending_approval', 'is_public' => true, 'created_at' => now(), 'updated_at' => now()]);
+
+    $this->get('/news/future-story')->assertNotFound();
+    $this->get('/vacancies/draft-vacancy')->assertNotFound();
 });
 
 it('shows only consented photos in an accessible gallery lightbox', function (): void {

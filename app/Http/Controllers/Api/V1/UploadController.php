@@ -15,12 +15,12 @@ class UploadController extends Controller
     {
         abort_unless($request->user()->can('cms.edit'), 403, 'You do not have permission to upload this photo.');
         $data = $request->validate([
-            'file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx', 'max:20480'],
             'upload_id' => ['required', 'ulid'],
             'record_id' => ['nullable', 'ulid'],
         ], [
-            'file.image' => 'Choose a JPG, PNG, or WebP image.',
-            'file.max' => 'This image is larger than 10 MB. Choose a smaller image.',
+            'file.mimes' => 'Choose an image, PDF, Word document, or Excel spreadsheet.',
+            'file.max' => 'This file is larger than 20 MB. Choose a smaller file.',
         ]);
 
         $existing = DB::table('sync_uploads')->where('school_id', $request->user()->school_id)->where('id', $data['upload_id'])->first();

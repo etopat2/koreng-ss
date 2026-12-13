@@ -8,19 +8,19 @@ import { SyncBadge } from '../ui'
 const route = useRoute()
 const connectivity = useConnectivityStore()
 const sync = useSyncStore()
-const title = computed(() => route.path.startsWith('/news') ? 'News' : route.path.startsWith('/notices') ? 'Notices' : 'Sync Centre')
+const title = computed(() => route.path.startsWith('/news') ? 'News' : route.path.startsWith('/notices') ? 'Notices' : route.path.startsWith('/website') ? 'Website' : 'Sync Centre')
 </script>
 
 <template>
   <main class="workspace">
     <header class="workspace-header">
       <RouterLink class="workspace-brand" to="/">Koreng SS</RouterLink>
-      <nav aria-label="School tools"><RouterLink to="/news">News</RouterLink><RouterLink to="/notices">Notices</RouterLink><RouterLink to="/sync">Sync Centre</RouterLink></nav>
+      <nav aria-label="School tools"><RouterLink to="/news">News</RouterLink><RouterLink to="/notices">Notices</RouterLink><RouterLink to="/website">Website</RouterLink><RouterLink to="/sync">Sync Centre</RouterLink></nav>
       <RouterLink class="workspace-sync-link" to="/sync" aria-label="Open Sync Centre"><SyncBadge :state="sync.snapshot.value.state" :count="sync.snapshot.value.state === 'attention' ? sync.snapshot.value.needsHelp : sync.snapshot.value.waiting" :time="sync.snapshot.value.lastSynced ? new Date(sync.snapshot.value.lastSynced).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined" /></RouterLink>
     </header>
     <div v-if="connectivity.state !== 'online'" class="workspace-offline" role="status">You are offline. Your work is saved on this device.</div>
     <section class="workspace-content"><p class="portal-eyebrow">Unity Fosters Change</p><h1>{{ title }}</h1><slot /></section>
-    <nav class="workspace-mobile-nav" aria-label="School tools"><RouterLink to="/news">News</RouterLink><RouterLink to="/notices">Notices</RouterLink><RouterLink to="/sync">Sync</RouterLink></nav>
+    <nav class="workspace-mobile-nav" aria-label="School tools"><RouterLink to="/news">News</RouterLink><RouterLink to="/website">Website</RouterLink><RouterLink to="/sync">Sync</RouterLink></nav>
   </main>
 </template>
 

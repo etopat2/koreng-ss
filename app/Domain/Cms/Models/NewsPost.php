@@ -14,7 +14,7 @@ class NewsPost extends SyncableSchoolModel
 
     protected function casts(): array
     {
-        return parent::casts() + ['published_at' => 'datetime'];
+        return parent::casts() + ['published_at' => 'datetime', 'scheduled_at' => 'datetime', 'featured' => 'boolean'];
     }
 
     /** @return BelongsTo<User, $this> */

@@ -39,6 +39,7 @@ class PublicSiteSeeder extends Seeder
             foreach ($blocks as $index => [$heading, $body]) {
                 DB::table('cms_page_blocks')->updateOrInsert(['page_id' => $pageId, 'sort_order' => $index], [
                     'id' => DB::table('cms_page_blocks')->where('page_id', $pageId)->where('sort_order', $index)->value('id') ?? (string) Str::ulid(),
+                    'school_id' => $school->id,
                     'type' => 'text', 'heading' => $heading, 'body' => $body, 'updated_at' => now(), 'created_at' => now(),
                 ]);
             }

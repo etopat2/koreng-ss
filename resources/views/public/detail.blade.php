@@ -13,6 +13,13 @@
     @endif
     <p>{{ $item->excerpt ?? $item->description }}</p>
     <div class="detail-body">{{ $item->body ?? '' }}</div>
+    @if ($type === 'vacancies')
+        @php($vacancyData = is_string($item->data ?? null) ? json_decode($item->data, true) : (array) ($item->data ?? []))
+        @foreach (['department' => 'Department', 'subjects' => 'Subjects', 'qualifications' => 'Qualifications', 'duties' => 'Duties', 'terms' => 'Terms', 'posts' => 'Number of posts'] as $key => $label)
+            @if (filled($vacancyData[$key] ?? null))<h2>{{ $label }}</h2><p>{{ $vacancyData[$key] }}</p>@endif
+        @endforeach
+        <h2>How to apply</h2><p>{{ $vacancyData['how_to_apply'] ?? 'Please contact the school office for application instructions.' }}</p>
+    @endif
     <p><a href="/{{ $type === 'news' ? 'news' : 'vacancies' }}">← Back to {{ $type }}</a></p>
 </article>
 @endsection

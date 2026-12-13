@@ -37,9 +37,9 @@ class PublicSiteController
         $schoolId = School::currentId();
         abort_if($schoolId === null, 404);
         $cacheKey = 'public:page:'.$schoolId.':'.$slug.':'.$this->cacheStamp();
-        $page = $this->cache->store()->remember($cacheKey, now()->addMinutes(15), fn (): ?\stdClass => DB::table('cms_pages')->where('school_id', $schoolId)->where('slug', $slug)->where('status', 'published')->whereNull('deleted_at')->first());
+        $page = $this->cache->store()->remember($cacheKey, now()->addMinutes(15), fn (): ?\stdClass => DB::table('cms_pages')->where('school_id', $schoolId)->where('slug', $slug)->where('status', 'published')->whereNull('deleted_at')->where(fn ($query) => $query->whereNull('scheduled_at')->orWhere('scheduled_at', '<=', now()))->first());
         abort_if($page === null, 404);
-        $blocks = DB::table('cms_page_blocks')->where('page_id', $page->id)->orderBy('sort_order')->get();
+        $blocks = DB::table('cms_page_blocks')->where('school_id', $schoolId)->where('page_id', $page->id)->whereNull('deleted_at')->orderBy('sort_order')->get();
         $extra = $slug === 'friends-and-partners' ? ['partners' => $this->rows('cms_partners')] : [];
         if ($slug === 'academics') {
             $extra['subjects'] = DB::table('subjects')->where('school_id', School::currentId())->where('active', true)->orderBy('name')->get()
@@ -79,7 +79,7 @@ class PublicSiteController
         abort_if($type === 'news' && ! Schema::hasTable('news_posts'), 404);
         $item = $type === 'news'
             ? NewsPost::query()->where('status', 'published')->where('slug', $slug)->whereNotNull('published_at')->where('published_at', '<=', now())->first()
-            : $this->rows('cms_vacancies')->firstWhere('slug', $slug);
+            : $this->vacancies()->firstWhere('slug', $slug);
         abort_if($item === null, 404);
 
         return view('public.detail', ['type' => $type, 'item' => $item]);
@@ -161,13 +161,13 @@ class PublicSiteController
 
         $key = 'public:news:'.School::currentId().':'.$this->cacheStamp();
 
-        return $this->cache->store()->remember($key, now()->addMinutes(15), fn (): \Illuminate\Database\Eloquent\Collection => NewsPost::query()->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now())->latest('published_at')->limit(30)->get());
+        return $this->cache->store()->remember($key, now()->addMinutes(15), fn (): \Illuminate\Database\Eloquent\Collection => NewsPost::query()->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now())->orderByDesc('featured')->latest('published_at')->limit(30)->get());
     }
 
     /** @return Collection<int, \stdClass> */
     private function vacancies(): Collection
     {
-        return $this->rows('cms_vacancies')->filter(fn ($row) => ! isset($row->closes_at) || $row->closes_at >= now()->toDateString())->values();
+        return $this->rows('cms_vacancies')->filter(fn ($row) => ($row->status ?? 'published') === 'published' && (! isset($row->published_at) || $row->published_at <= now()->toDateTimeString()) && (! isset($row->scheduled_at) || $row->scheduled_at <= now()->toDateTimeString()) && (! isset($row->closes_at) || $row->closes_at >= now()->toDateString()))->values();
     }
 
     /** @return Collection<int, AcademicCalendarEvent> */
@@ -201,7 +201,7 @@ class PublicSiteController
     private function cacheStamp(): string
     {
         $stamp = '';
-        foreach (['cms_pages', 'cms_page_blocks', 'cms_staff_profiles', 'cms_partners', 'cms_gallery_albums', 'cms_gallery_photos', 'cms_downloads', 'cms_vacancies', 'news_posts'] as $table) {
+        foreach (['academic_calendar_events', 'cms_pages', 'cms_page_blocks', 'cms_staff_profiles', 'cms_partners', 'cms_gallery_albums', 'cms_gallery_photos', 'cms_downloads', 'cms_vacancies', 'news_posts'] as $table) {
             if (Schema::hasTable($table)) {
                 $stamp .= (string) DB::table($table)->max('updated_at');
             }
