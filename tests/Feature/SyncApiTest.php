@@ -128,6 +128,8 @@ it('converges to the same field value across random two-device interleavings', f
     $this->app['auth']->forgetGuards();
     $tokenB = syncSession($this, $user, 'device-b');
     $this->app['auth']->forgetGuards();
+    // Field clocks use Unix milliseconds; keep these safely ahead of client/server skew.
+    $clock = (int) now()->valueOf() + 100_000;
     $orders = array_fill(0, 12, [0, 1]);
     foreach ($orders as $index => $order) {
         if ($index % 2 === 1) {
@@ -136,8 +138,8 @@ it('converges to the same field value across random two-device interleavings', f
         $post = NewsPost::query()->create(['title' => 'Start', 'slug' => 'interleave-'.$index, 'body' => 'Text', 'school_id' => $user->school_id, 'fm' => ['title' => '1.0001.seed']]);
         $recordId = (string) $post->id;
         $mutations = [
-            ['mid' => (string) Str::ulid(), 'collection' => 'news_posts', 'record_id' => $recordId, 'op' => 'update', 'fields' => ['title' => 'Device A'], 'hlc' => ['title' => '10.0001.deviceA'], 'base_version' => 1],
-            ['mid' => (string) Str::ulid(), 'collection' => 'news_posts', 'record_id' => $recordId, 'op' => 'update', 'fields' => ['title' => 'Device B'], 'hlc' => ['title' => '20.0001.deviceB'], 'base_version' => 1],
+            ['mid' => (string) Str::ulid(), 'collection' => 'news_posts', 'record_id' => $recordId, 'op' => 'update', 'fields' => ['title' => 'Device A'], 'hlc' => ['title' => ($clock + 10_000).'.0001.deviceA'], 'base_version' => 1],
+            ['mid' => (string) Str::ulid(), 'collection' => 'news_posts', 'record_id' => $recordId, 'op' => 'update', 'fields' => ['title' => 'Device B'], 'hlc' => ['title' => ($clock + 20_000).'.0001.deviceB'], 'base_version' => 1],
         ];
         foreach ($order as $which) {
             $token = $which === 0 ? $tokenA : $tokenB;

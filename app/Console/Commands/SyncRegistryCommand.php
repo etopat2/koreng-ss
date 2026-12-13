@@ -21,6 +21,7 @@ class SyncRegistryCommand extends Command
                 'fields' => array_keys((array) ($entry['fields'] ?? [])),
                 'indexes' => array_values((array) ($entry['indexes'] ?? [])),
                 'sensitive' => (bool) ($entry['sensitive'] ?? false),
+                'permissions' => (array) ($entry['permissions'] ?? []),
             ], $collections), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).' as const;',
             'export type SyncCollection = keyof typeof syncRegistry;',
             '',

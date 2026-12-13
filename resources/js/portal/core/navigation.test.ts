@@ -8,7 +8,7 @@ describe('portal navigation', () => {
       { label: 'Reports', href: '/reports', permission: 'reports.view', implemented: true },
       { label: 'Health', href: '/health', permission: 'health.manage', feature: 'health.enabled', implemented: true },
     ], ['students.view', 'reports.view', 'health.manage'], { 'health.enabled': true })
-    expect(adminNav.map(item => item.label)).toEqual(['Home', 'Reports', 'Health'])
-    expect(visibleNavigation(portalNavigation, ['students.view'], {}).map(item => item.label)).toEqual(['Home'])
+    expect(adminNav.map(item => item.label)).toEqual(['Home', 'Sync Centre', 'Reports', 'Health'])
+    expect(visibleNavigation(portalNavigation, ['students.view'], {}).map(item => item.label)).toEqual(['Home', 'Sync Centre'])
   })
 })

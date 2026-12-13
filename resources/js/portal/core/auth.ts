@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { portalDb } from './db'
 import { decryptVault, encryptVault } from './vault'
+import { disableSensitiveStorage, enableSensitiveStorage } from './sync/crypto'
 
 export type PortalUser = { id: string; name: string; username?: string; roles: string[]; permissions: string[] }
 export type AuthSession = { token: string; user: PortalUser; roles: string[]; permissions: string[]; settings?: Record<string, unknown> }
@@ -45,17 +46,21 @@ export const useAuthStore = defineStore('auth', () => {
     const payload = await encryptVault(pendingPinSession.value, pin)
     await portalDb.vault.put({ id: 'auth', payload, pinFailures: 0, lockedOut: false })
     session.value = pendingPinSession.value
+    await enableSensitiveStorage(pin)
     pendingPinSession.value = null
     hasVault.value = true
     if (navigator.storage?.persist) void navigator.storage.persist()
+    window.dispatchEvent(new CustomEvent('kss-session-ready'))
   }
   async function unlock(pin: string) {
     const saved = await portalDb.vault.get('auth')
     if (!saved || saved.lockedOut) { requiresOnlineLogin.value = true; throw new Error('Please sign in with your password while online.') }
     try {
       session.value = await decryptVault<AuthSession>(saved.payload, pin)
+      await enableSensitiveStorage(pin)
       await portalDb.vault.put({ ...saved, pinFailures: 0 })
       message.value = ''
+      window.dispatchEvent(new CustomEvent('kss-session-ready'))
       return true
     } catch {
       const pinFailures = saved.pinFailures + 1
@@ -71,15 +76,17 @@ export const useAuthStore = defineStore('auth', () => {
       return false
     }
   }
-  function lock() { session.value = null }
+  function lock() { disableSensitiveStorage(); session.value = null }
   async function logout() {
     const token = session.value?.token
     if (token) void fetch('/api/v1/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } }).catch(() => undefined)
     await portalDb.vault.delete('auth')
+    disableSensitiveStorage()
     session.value = null; pendingPinSession.value = null; hasVault.value = false; requiresOnlineLogin.value = false
   }
   async function handleDeviceRevoked() {
     await portalDb.vault.delete('auth')
+    disableSensitiveStorage()
     session.value = null; pendingPinSession.value = null; hasVault.value = false; requiresOnlineLogin.value = true
     message.value = 'This device no longer has access. Sign in again while online.'
   }

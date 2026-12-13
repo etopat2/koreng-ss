@@ -48,3 +48,11 @@
 - The clock warning threshold is 24 hours as specified; field clocks are adjusted by the device's latest reported skew. Confirm whether field clocks should be capped or rejected after prolonged device offline periods.
 - `sync:prune` retains old changes until every known school device cursor has passed them. Confirm a retention policy for inactive devices that never report another cursor.
 - Conflict review is implemented for collections configured with `manual_review`; the current CMS collections use field-level last-writer-wins.
+
+## Sync client baseline (Prompt 1.08)
+
+- The first offline repositories are news posts and notices. Other collections need an explicit client registry entry and offline workflow before they are added to the local database.
+- Large uploads pause when the browser reports data saver or cellular access; the initial threshold is 1 MB. Confirm a suitable Uganda mobile-data threshold and whether staff should be able to override it in settings.
+- Queued uploads use a single `POST /api/v1/uploads` request. Confirm the school media retention and download access rules before enabling cover photos in production; chunked uploads are deferred.
+- Reset downloaded data currently preserves the device sign-in and clears local sync records only after unsynced changes and queued uploads are cleared. Confirm whether reset should also offer device sign-out.
+- Conflict choices are sent to the existing server resolver (`client` or `server`) and require an online connection. The local conflict card shows both values when the server provides them.

@@ -2,6 +2,9 @@ export type PortalNavigationItem = { label: string; href: string; permission?: s
 
 export const portalNavigation: PortalNavigationItem[] = [
   { label: 'Home', href: '/', implemented: true },
+  { label: 'News', href: '/news', permission: 'cms.view', implemented: true },
+  { label: 'Notices', href: '/notices', permission: 'cms.view', implemented: true },
+  { label: 'Sync Centre', href: '/sync', implemented: true },
   { label: 'Students', href: '/students', permission: 'students.view', implemented: false },
   { label: 'Fees', href: '/fees', permission: 'fees.view', implemented: false },
   { label: 'Settings', href: '/settings', permission: 'settings.view', implemented: false },

@@ -15,7 +15,11 @@ export const syncRegistry = {
             "updated_at",
             "status"
         ],
-        "sensitive": false
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
     },
     "notices": {
         "fields": [
@@ -30,7 +34,11 @@ export const syncRegistry = {
             "starts_at",
             "ends_at"
         ],
-        "sensitive": false
+        "sensitive": false,
+        "permissions": {
+            "read": "cms.view",
+            "write": "cms.edit"
+        }
     }
 } as const;
 export type SyncCollection = keyof typeof syncRegistry;

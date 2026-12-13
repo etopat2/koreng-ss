@@ -271,12 +271,15 @@
 .type-samples p {
     display: flex;
     align-items: baseline;
+    min-width: 0;
+    flex-wrap: wrap;
     gap: var(--kss-space-4);
     margin: var(--kss-space-2) 0;
     color: var(--kss-ink);
     font-family: var(--kss-font-heading);
     font-size: var(--sample-size);
     line-height: var(--kss-leading-heading);
+    overflow-wrap: anywhere;
 }
 
 .type-samples span {

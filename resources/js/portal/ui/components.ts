@@ -151,8 +151,10 @@ export const SyncBadge = defineComponent({
   name: 'SyncBadge',
   props: { state: { type: String, default: 'offline' }, count: { type: Number, default: 0 }, time: String },
   setup(props) {
-    const labels: Record<string, string> = { offline: `Offline - ${props.count} waiting`, syncing: 'Syncing', synced: `Synced ${props.time || 'just now'}`, attention: `${props.count} items need help` }
-    return () => h('span', { class: `kss-sync kss-sync--${props.state}`, role: 'status', 'aria-live': 'polite' }, [h('span', { 'aria-hidden': 'true' }, props.state === 'synced' ? '✓' : props.state === 'syncing' ? '◌' : '●'), labels[props.state] || labels.offline])
+    return () => {
+      const labels: Record<string, string> = { offline: `Offline - ${props.count} waiting`, syncing: 'Syncing', synced: `Synced ${props.time || 'just now'}`, attention: `${props.count} items need help` }
+      return h('span', { class: `kss-sync kss-sync--${props.state}`, role: 'status', 'aria-live': 'polite' }, [h('span', { 'aria-hidden': 'true' }, props.state === 'synced' ? '✓' : props.state === 'syncing' ? '◌' : '●'), labels[props.state] || labels.offline])
+    }
   },
 })
 
