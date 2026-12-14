@@ -24,4 +24,20 @@ Before captures: [`shots/before/`](shots/before/), 66 PNGs (11 screens × 3 view
 
 ## After
 
-Pending the Prompt 1.14 redesign and final screenshot review.
+The after set contains 66 captures (11 screens Ã— 3 viewport widths Ã— 2 browser colour preferences). Route headings were asserted in the capture flow so each file corresponds to the named screen. Ratings are based on visual review of the full matrix plus representative 360 px dark and 1280 px light/dark images. A score below 4 remains an open quality item; this prompt is not marked complete until those screens are raised and reviewed.
+
+| Screen | H | S | C | T | D | M | L | K | A | P | Overall | Three biggest improvements still needed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Login | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 3.9 | Add better pending/error feedback; use crest artwork without layout shift; verify contrast with school brand overrides. |
+| Lock screen | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add clearer lock-state illustration; refine keypad feedback; validate low-end phone timing. |
+| Home | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 3.9 | Improve empty-state text/illustration spacing; finish calendar onboarding; verify the fixed mobile bar never obscures actions. |
+| Settings overview | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 3 | 3 | 4 | 2.9 | Move into the shared portal shell; reduce navigation density on phones; add clear save/preview states. |
+| Settings brand | 3 | 3 | 4 | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 2.9 | Rework long mobile form into sections; keep all controls within the viewport; add a sticky save bar. |
+| Settings calendar | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 3 | 3 | 3 | 2.8 | Present dates as a usable timeline; add sample-backed after captures; refine mobile record editing. |
+| News editor | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 3.7 | Add distraction-free writing mode; improve editor spacing and title hierarchy; replace broken brand mark in the shell header. |
+| Notice editor | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add distraction-free writing mode; group audience and date controls; improve save confirmation feedback. |
+| Sync Centre | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add small queue/history charts; clarify empty and conflict states; avoid the mobile bar overlaying panels. |
+| Style guide | 4 | 3 | 4 | 4 | 2 | 3 | 4 | 4 | 4 | 3 | 3.5 | Break the long catalogue into navigable sections; improve mobile preview density; add a reduced-data preview control. |
+| Public home | 4 | 3 | 4 | 3 | 3 | 3 | 3 | 3 | 4 | 4 | 3.4 | Continue under Prompt 1.15; replace placeholder school imagery; refine mobile header and section rhythm. |
+
+After captures: [`shots/after/`](shots/after/). The home dashboard and login are the strongest reviewed screens. Settings brand and calendar are weakest, followed by the long mobile style guide. These are candid scores; the 4/5-per-dimension acceptance bar is not yet met across this broad screen set.

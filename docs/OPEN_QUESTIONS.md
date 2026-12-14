@@ -96,3 +96,9 @@
 - Baseline CSP permits inline scripts/styles because the current Blade shell uses inline code. Tighten it with nonces/hashes after checking all Blade pages and Vite/PWA behavior on the deployed host.
 - The initial Phase 1 coverage report treats modules scheduled for later phases as deferred; confirm the release gate with the school before any public production launch.
 - `kss:demo-seed` generates demo staff with random credentials and marks them to change password. Confirm whether a separate, private staging credential handoff is wanted.
+
+## Prompt 1.14 design and offline dashboard assumptions
+
+- The Home dashboard reads academic years, terms and events from the local settings cache. Calendar progress is intentionally absent until the device has downloaded those settings at least once; confirm whether the first-run setup should fetch the calendar automatically.
+- No approved offline help article set exists yet. The current workspace help panel gives keyboard and support guidance; confirm the article content and owners before adding a role-aware offline help library/tour.
+- The scorecard records sub-4 ratings for several screens and tracks them as open work. Confirm whether Settings overview/brand/calendar should be finished under a dedicated 1.14 follow-up or included in the shared settings redesign work in Prompt 1.16.

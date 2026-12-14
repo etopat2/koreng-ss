@@ -5,10 +5,10 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 **Scope decisions (apply to all items):** (1) Items that need Students, Fees/Ledger or Allocation tables belong to Phase 2/3; build their *foundations and extension points now* and mark the remainder `[D] -> prompt id`. (2) SMS is built fully now (it needs no school domain tables). SchoolPay is built now only up to settings, gateway, simulator and a provider-transactions staging table; ledger posting and reconciliation against manual entries finish in prompt 2.05 because they need payments and the ledger. (3) Every UI touched is redesigned to Design System v2.
 
 ## UX / design (new, owner request)
-- [ ] U-01 Adopt `DESIGN_SYSTEM_V2_MODERN.md`: tokens, dark mode, motion system, component upgrades (1.14)
-- [ ] U-02 Portal shell redesign: rail/sidebar, glass top bar, command palette, mobile pill bar + speed dial, Today dashboard, onboarding tour (1.14)
+- [~] U-01 Adopt `DESIGN_SYSTEM_V2_MODERN.md`: tokens, theme preferences, motion foundation and expanded components are in place; several legacy settings/editor screens still miss the v2 polish and scorecard bar (1.14 follow-up)
+- [~] U-02 Portal shell redesign: glass navigation, local command palette, keyboard help and Today dashboard are in place; role-based speed dial, root-page palette, context/help content and first-run tour remain (1.14 follow-up)
 - [ ] U-03 Public website redesign: immersive hero, bento, timeline, gallery lightbox, marquee, page transitions (1.15)
-- [ ] U-04 Design QA: `npm run shots`, scorecard with every screen >= 4/5 (every prompt)
+- [~] U-04 Design QA: before/after capture matrix and honest scorecard are present; several after screens remain below 4/5 and need fixes before closure (1.14 follow-up; recheck in 1.19)
 
 ## Addendum decisions
 - [ ] A-01 SchoolPay foundation: settings group, UI page, gateway interface + hash/fixtures, simulator, provider_transactions staging, guarded live switch (1.17); reconciliation/ledger -> 2.05
