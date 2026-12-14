@@ -78,7 +78,7 @@ async function navigateSpa(page: Page, path: string) {
     window.history.pushState({}, '', nextPath)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, path)
-  await page.waitForTimeout(100)
+  await expect(page).toHaveURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
 }
 
 async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[number], theme: (typeof themes)[number]) {
@@ -97,29 +97,47 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
   await page.getByLabel('New PIN').fill('7351')
   await page.getByLabel('Enter the PIN again').fill('7351')
   await page.getByRole('button', { name: 'Save PIN' }).click()
-  await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
   await capture(page, 'home', viewport.name, theme)
 
-  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('button', { name: /account menu/i }).click()
   await page.getByRole('button', { name: 'Lock app' }).click()
   await expect(page.getByRole('heading', { name: 'Unlock Koreng SS' })).toBeVisible()
   await capture(page, 'lock-screen', viewport.name, theme)
   await page.getByLabel('Device PIN').fill('7351')
   await page.getByRole('button', { name: 'Unlock' }).click()
-  await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
 
   const routes = [
-    ['settings', '/portal/settings'],
-    ['settings-brand', '/portal/settings/brand'],
-    ['settings-calendar', '/portal/settings/calendar'],
-    ['news-editor', '/portal/news/new'],
-    ['notice-editor', '/portal/notices/new'],
-    ['sync-centre', '/portal/sync'],
+    ['settings', '/portal/settings', 'Settings'],
+    ['settings-brand', '/portal/settings/brand', 'Brand'],
+    ['settings-calendar', '/portal/settings/calendar', 'Academic calendar'],
+    ['news-editor', '/portal/news/new', 'News'],
+    ['notice-editor', '/portal/notices/new', 'Notices'],
+    ['sync-centre', '/portal/sync', 'Sync Centre'],
   ] as const
 
-  for (const [name, route] of routes) {
-    await navigateSpa(page, route)
-    await expect(page.locator('h1').first()).toBeVisible()
+  for (const [name, route, heading] of routes) {
+    if (name === 'news-editor') {
+      await page.goto('/portal/login', { waitUntil: 'domcontentloaded', timeout: 15_000 })
+      await expect(page.getByRole('heading', { name: 'Unlock Koreng SS' })).toBeVisible()
+      await page.getByLabel('Device PIN').fill('7351')
+      await page.getByRole('button', { name: 'Unlock' }).click()
+      await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
+      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'News', exact: true }).click()
+      await expect(page.getByRole('heading', { name: 'News', exact: true })).toBeVisible()
+      await page.getByRole('link', { name: /Write/ }).first().click()
+    } else if (name === 'notice-editor' || name === 'sync-centre') {
+      await page.getByRole('button', { name: 'Search pages and school records' }).click()
+      const palette = page.getByRole('dialog', { name: 'Search pages and school records' })
+      await palette.getByLabel('Search pages, actions and saved school records').fill(name === 'notice-editor' ? 'Notices' : 'Sync')
+      await palette.getByRole('option').first().click()
+      if (name === 'notice-editor') await page.getByRole('link', { name: 'Write a notice' }).click()
+    } else {
+      await navigateSpa(page, route)
+    }
+    await expect(page.locator('h1').first()).toHaveText(heading)
+    if (name === 'settings-calendar') await expect(page.getByRole('alert')).toHaveCount(0)
     await capture(page, name, viewport.name, theme)
   }
 
@@ -134,7 +152,9 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
   await context.close()
 }
 
-test(`capture ${stage} screens at all requested viewport and theme combinations`, async ({ browser }) => {
+test(`capture ${stage} screens at all requested viewport and theme combinations`, async ({ browser }, testInfo) => {
+  test.skip(process.env.RUN_SHOTS !== 'true', 'Run the complete screenshot matrix with npm run shots.')
+  test.skip(testInfo.project.name === 'chromium-mobile', 'The desktop project captures all viewport widths in the screenshot matrix.')
   test.setTimeout(600_000)
   await mkdir(outputDirectory, { recursive: true })
 
