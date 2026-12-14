@@ -7,12 +7,30 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AuditEntry as AuditEntryResource;
 use App\Models\School;
+use App\Domain\Settings\Models\Setting;
+use App\Support\Settings\SettingRegistry;
+use App\Support\Settings\SettingStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Activitylog\Models\Activity;
 
 class AuditController extends Controller
 {
+    public function restore(Request $request, string $id, SettingRegistry $registry, SettingStore $settings): JsonResponse
+    {
+        abort_unless($request->user()?->can('settings.manage'), 403);
+        $entry = Activity::query()->whereKey($id)->where('log_name', 'settings')->where('properties->school_id', School::currentId())->firstOrFail();
+        $properties = $entry->properties->toArray();
+        $group = $properties['group'] ?? null;
+        $key = $properties['key'] ?? null;
+        abort_unless(is_string($group) && is_string($key), 422, 'This change cannot be restored from the audit history.');
+        $definition = $registry->get($group.'.'.$key);
+        abort_unless($definition !== null && ! $definition->sensitive && array_key_exists('old', $properties), 422, 'This private or incomplete change cannot be restored.');
+        $settings->update($group, [$key => $properties['old']]);
+
+        return response()->json(['data' => ['restored' => true, 'group' => $group, 'key' => $key], 'meta' => []]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Activity::class);

@@ -112,6 +112,58 @@ it('filters the settings audit by group for authorised users', function (): void
     $this->getJson('/api/v1/audit?group=unknown')->assertUnprocessable();
 });
 
+it('exports only non-sensitive settings and previews imports before applying them', function (): void {
+    $user = User::factory()->create();
+    Gate::define('settings.view', fn () => true);
+    Gate::define('settings.manage', fn () => true);
+    $this->actingAs($user);
+    app(SettingStore::class)->update('sms', ['api_key' => 'secret-import-value']);
+
+    $export = $this->getJson('/api/v1/settings-export')->assertOk()->assertJsonPath('format', 'kss-settings-v1');
+    expect(json_encode($export->json()))->not->toContain('secret-import-value');
+    $payload = ['format' => 'kss-settings-v1', 'dry_run' => true, 'data' => ['school' => ['name' => 'Imported school']]];
+    $this->postJson('/api/v1/settings-import', $payload)->assertOk()->assertJsonPath('data.changes.school.name.incoming', 'Imported school');
+    expect(app(SettingStore::class)->get('school.name'))->toBe('Koreng Secondary School');
+    $this->postJson('/api/v1/settings-import', array_replace($payload, ['dry_run' => false]))->assertOk();
+    expect(app(SettingStore::class)->get('school.name'))->toBe('Imported school');
+});
+
+it('requires typed confirmation for settings reset and restores non-sensitive audit values', function (): void {
+    $user = User::factory()->create();
+    Gate::define('settings.manage', fn () => true);
+    Gate::define('audit.view', fn () => true);
+    $this->actingAs($user);
+    app(SettingStore::class)->update('school', ['name' => 'Temporary name']);
+    $entry = Activity::query()->latest()->firstOrFail();
+    $this->postJson('/api/v1/settings/school/reset', ['confirmation' => 'yes'])->assertUnprocessable();
+    $this->postJson('/api/v1/audit/'.$entry->id.'/restore')->assertOk();
+    expect(app(SettingStore::class)->get('school.name'))->toBe('Koreng Secondary School');
+    $this->postJson('/api/v1/settings/school/reset', ['confirmation' => 'RESET SCHOOL'])->assertOk();
+});
+
+it('versions document templates and can restore an earlier version', function (): void {
+    $user = User::factory()->create();
+    Gate::define('settings.view', fn () => true);
+    Gate::define('settings.manage', fn () => true);
+    $this->actingAs($user);
+    $created = $this->postJson('/api/v1/document-templates', ['type' => 'letter', 'name' => 'Admission letter', 'content' => 'Hello {{student.name}}', 'page_size' => 'A4'])->assertCreated();
+    $id = $created->json('data.id');
+    $this->putJson('/api/v1/document-templates/'.$id, ['type' => 'letter', 'name' => 'Admission letter', 'content' => 'Updated content', 'page_size' => 'A5'])->assertOk();
+    $revisions = $this->getJson('/api/v1/document-templates/'.$id.'/revisions')->assertOk();
+    $revisionId = $revisions->json('data.0.id');
+    $this->postJson('/api/v1/document-templates/'.$id.'/revisions/'.$revisionId.'/restore')->assertOk()->assertJsonPath('data.content', 'Hello {{student.name}}');
+});
+
+it('stores versioned assessment configuration and editable school workflow settings', function (): void {
+    $user = User::factory()->create();
+    Gate::define('settings.manage', fn () => true);
+    $this->actingAs($user);
+    $this->putJson('/api/v1/settings/assessment', ['data' => ['configuration' => ['version' => 2, 'types' => [['code' => 'CA', 'name' => 'Coursework', 'weight' => 30], ['code' => 'EX', 'name' => 'Examination', 'weight' => 70]], 'scales' => ['percentage', 'competency_0_3'], 'aggregation' => 'weighted_average']]])
+        ->assertOk()->assertJsonPath('data.configuration.version', 2);
+    $this->putJson('/api/v1/settings/workflows', ['data' => ['approvals' => [['workflow' => 'marks', 'roles' => ['DOS', 'Head Teacher']]], 'student_application_form' => [['name' => 'birth_certificate', 'required' => true]], 'staff_application_form' => [], 'interview_rubric' => [['criterion' => 'Subject knowledge', 'weight' => 40]]]])
+        ->assertOk()->assertJsonPath('data.approvals.0.roles.1', 'Head Teacher');
+});
+
 it('uses seeded roles to grant settings and audit access', function (): void {
     $this->seed(PermissionSeeder::class);
     $user = User::factory()->create();

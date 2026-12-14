@@ -13,6 +13,25 @@ use Illuminate\Http\Request;
 
 class SettingsController extends Controller
 {
+    public function reset(string $group, Request $request, SettingRegistry $registry, SettingStore $settings): JsonResponse
+    {
+        $this->authorize('update', Setting::class);
+        abort_if($group !== 'all' && $registry->group($group) === [], 404);
+        $expected = $group === 'all' ? 'RESET ALL SETTINGS' : 'RESET '.strtoupper($group);
+        $request->validate(['confirmation' => ['required', 'string', 'in:'.$expected]]);
+        $groups = $group === 'all' ? array_unique(array_map(fn ($definition) => $definition->group, $registry->all())) : [$group];
+        $result = [];
+        foreach ($groups as $name) {
+            $defaults = [];
+            foreach ($registry->group($name) as $key => $definition) {
+                $defaults[substr($key, strlen($name) + 1)] = $definition->default;
+            }
+            $result[$name] = $settings->update($name, $defaults);
+        }
+
+        return response()->json(['data' => $result, 'meta' => []]);
+    }
+
     public function public(SettingRegistry $registry, SettingStore $settings): JsonResponse
     {
         $data = [];
