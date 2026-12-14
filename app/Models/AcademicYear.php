@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\SchoolOwnedModel;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AcademicYear extends SchoolOwnedModel
 {
@@ -12,4 +13,6 @@ class AcademicYear extends SchoolOwnedModel
     {
         return parent::casts() + ['starts_on' => 'date', 'ends_on' => 'date', 'active' => 'boolean'];
     }
+
+    public function classes(): HasMany { return $this->hasMany(SchoolClass::class); }
 }

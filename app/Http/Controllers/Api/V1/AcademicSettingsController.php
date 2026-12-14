@@ -12,8 +12,11 @@ use App\Models\School;
 use App\Models\Stream;
 use App\Models\Subject;
 use App\Models\SubjectCombination;
+use App\Models\SchoolClass;
+use App\Models\SubjectPaper;
 use App\Models\Term;
 use App\Support\Settings\Features;
+use App\Support\Settings\SettingStore;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 
 class AcademicSettingsController extends Controller
 {
-    private const COLLECTIONS = ['years' => AcademicYear::class, 'terms' => Term::class, 'events' => AcademicCalendarEvent::class, 'levels' => Level::class, 'streams' => Stream::class, 'subjects' => Subject::class, 'combinations' => SubjectCombination::class];
+    private const COLLECTIONS = ['years' => AcademicYear::class, 'terms' => Term::class, 'events' => AcademicCalendarEvent::class, 'levels' => Level::class, 'streams' => Stream::class, 'subjects' => Subject::class, 'papers' => SubjectPaper::class, 'classes' => SchoolClass::class, 'combinations' => SubjectCombination::class];
 
     public function index(string $collection): JsonResponse
     {
@@ -38,6 +41,12 @@ class AcademicSettingsController extends Controller
         }
         if ($collection === 'streams') {
             $query->with('level');
+        }
+        if ($collection === 'classes') {
+            $query->with(['academicYear', 'level', 'stream']);
+        }
+        if ($collection === 'papers') {
+            $query->with('subject');
         }
 
         return response()->json(['data' => $query->get(), 'meta' => []]);
@@ -58,7 +67,9 @@ class AcademicSettingsController extends Controller
         });
         $this->logChange($collection, null, $record->getAttributes(), $record);
 
-        return response()->json(['data' => $record->fresh(), 'meta' => []], 201);
+        $warning = $collection === 'classes' ? $this->duplicateColourWarning($record) : null;
+
+        return response()->json(['data' => $record->fresh(), 'meta' => array_filter(['warning' => $warning])], 201);
     }
 
     public function update(Request $request, string $collection, string $id): JsonResponse
@@ -79,7 +90,9 @@ class AcademicSettingsController extends Controller
         });
         $this->logChange($collection, $old, $record->fresh()->getAttributes(), $record);
 
-        return response()->json(['data' => $record->fresh(), 'meta' => []]);
+        $warning = $collection === 'classes' ? $this->duplicateColourWarning($record) : null;
+
+        return response()->json(['data' => $record->fresh(), 'meta' => array_filter(['warning' => $warning])]);
     }
 
     private function model(string $collection): string
@@ -102,6 +115,19 @@ class AcademicSettingsController extends Controller
             $active = $data['active'] ?? ($record instanceof Level ? $record->active : false);
             if ($stage === 'A' && $active && ! $features->enabled('alevel')) {
                 throw ValidationException::withMessages(['active' => 'Turn on the A-Level feature before activating S5 or S6.']);
+            }
+        }
+
+        if ($collection === 'classes') {
+            $levelId = $data['level_id'] ?? ($record instanceof SchoolClass ? $record->level_id : null);
+            $streamId = $data['stream_id'] ?? ($record instanceof SchoolClass ? $record->stream_id : null);
+            if ($streamId && ! Stream::query()->whereKey($streamId)->where('level_id', $levelId)->exists()) {
+                throw ValidationException::withMessages(['stream_id' => 'Choose a stream that belongs to this level.']);
+            }
+            $yearId = $data['academic_year_id'] ?? ($record instanceof SchoolClass ? $record->academic_year_id : null);
+            $colour = $data['colour'] ?? ($record instanceof SchoolClass ? $record->colour : null);
+            if ($colour && app(SettingStore::class)->get('academics.class_colour_strict', false) && SchoolClass::query()->where('academic_year_id', $yearId)->where('colour', $colour)->when($record, fn ($query) => $query->whereKeyNot($record->getKey()))->exists()) {
+                throw ValidationException::withMessages(['colour' => 'Choose a colour that no other class uses in this academic year.']);
             }
         }
     }
@@ -153,10 +179,24 @@ class AcademicSettingsController extends Controller
             'levels' => ['code' => ['required', 'string', 'max:8', $unique('levels', 'code')], 'name' => ['required', 'string', 'max:80'], 'stage' => ['required', Rule::in(['O', 'A'])], 'active' => ['sometimes', 'boolean'], 'sort_order' => ['sometimes', 'integer', 'between:0,99']],
             'streams' => ['level_id' => ['required', 'ulid', Rule::exists('levels', 'id')->where('school_id', School::currentId())], 'name' => ['required', 'string', 'max:80'], 'code' => ['nullable', 'string', 'max:16'], 'active' => ['sometimes', 'boolean']],
             'subjects' => ['code' => ['required', 'string', 'max:20', $unique('subjects', 'code')], 'name' => ['required', 'string', 'max:120'], 'type' => ['required', Rule::in(['compulsory', 'elective', 'optional'])], 'level_availability' => ['nullable', 'array'], 'a_level_kind' => ['nullable', Rule::in(['principal', 'subsidiary'])], 'active' => ['sometimes', 'boolean']],
+            'papers' => ['subject_id' => ['required', 'ulid', Rule::exists('subjects', 'id')->where('school_id', School::currentId())], 'code' => ['required', 'string', 'max:24'], 'name' => ['required', 'string', 'max:120'], 'maximum_mark' => ['required', 'numeric', 'gt:0', 'max:9999'], 'pass_mark' => ['required', 'numeric', 'min:0', 'lte:maximum_mark'], 'active' => ['sometimes', 'boolean']],
+            'classes' => ['academic_year_id' => ['required', 'ulid', Rule::exists('academic_years', 'id')->where('school_id', School::currentId())], 'level_id' => ['required', 'ulid', Rule::exists('levels', 'id')->where('school_id', School::currentId())], 'stream_id' => ['nullable', 'ulid', Rule::exists('streams', 'id')->where('school_id', School::currentId())], 'class_teacher_user_id' => ['nullable', 'ulid', Rule::exists('users', 'id')->where('school_id', School::currentId())], 'name' => ['required', 'string', 'max:100'], 'colour' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'], 'active' => ['sometimes', 'boolean']],
             'combinations' => ['code' => ['required', 'string', 'max:16', $unique('subject_combinations', 'code')], 'name' => ['required', 'string', 'max:120'], 'subjects' => ['required', 'array', 'min:2'], 'subjects.*' => ['string', 'max:20'], 'active' => ['sometimes', 'boolean']],
             default => abort(404),
         };
 
         return $request->validate($rules, ['ends_on.after_or_equal' => 'The end date must be on or after the start date.']);
+    }
+
+    private function duplicateColourWarning(Model $record): ?string
+    {
+        if (! $record instanceof SchoolClass || ! $record->colour) {
+            return null;
+        }
+
+        $duplicate = SchoolClass::query()->where('academic_year_id', $record->academic_year_id)
+            ->where('colour', $record->colour)->whereKeyNot($record->getKey())->exists();
+
+        return $duplicate ? 'Another class in this academic year uses the same colour.' : null;
     }
 }
