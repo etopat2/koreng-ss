@@ -41,3 +41,19 @@ The after set contains 66 captures (11 screens Ã— 3 viewport widths Ã— 2 b
 | Public home | 4 | 3 | 4 | 3 | 3 | 3 | 3 | 3 | 4 | 4 | 3.4 | Continue under Prompt 1.15; replace placeholder school imagery; refine mobile header and section rhythm. |
 
 After captures: [`shots/after/`](shots/after/). The home dashboard and login are the strongest reviewed screens. Settings brand and calendar are weakest, followed by the long mobile style guide. These are candid scores; the 4/5-per-dimension acceptance bar is not yet met across this broad screen set.
+
+## Prompt 1.15 public screens (2026-12-14)
+
+Captured 17 screens at 360, 768 and 1280 px in light and dark (102 PNGs) in `shots/after/`. Scores below reflect the weakest reviewed viewport/theme for each public screen. Home and Contact were inspected at 360 px and 1280 px. The placeholder image and consent panel remain visible limitations; no supplied school photos were present in `docs/assets/photos`.
+
+| Screen | H | S | C | T | D | M | L | K | A | P | Overall | Remaining work |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Public home | 4 | 3 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 3.6 | Replace school-photo placeholder; finish configurable/reorderable sections; add real gallery and partner media. |
+| News | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add richer article imagery and verify dark-mode editorial contrast. |
+| Vacancies | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add verified school-specific vacancy content and richer role cards. |
+| Events | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Populate verified events and category artwork. |
+| Gallery | 4 | 3 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 3.6 | Use consented school photos; refine empty state and mobile album density. |
+| Contact | 4 | 3 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 3.6 | Cookie panel still occupies substantial space on 360 px; verify actual SMS/email delivery and editor-managed copy. |
+| Support Koreng | 4 | 3 | 4 | 4 | 3 | 2 | 2 | 4 | 4 | 4 | 3.4 | Add impact reports and stronger pledge follow-up feedback; confirm permitted payment choices. |
+
+Prompt 1.15 remains partial: the public-page axe and narrow-screen checks passed after applying the migration and updating the consent/form selectors, but each score remains below 4. The mobile Apply bar is hidden on form pages so it no longer covers the enquiry form. The best reviewed public pages are News and Vacancies (3.8); Support Koreng is weakest (3.4) until impact reporting and submission follow-up are finished.

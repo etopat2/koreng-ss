@@ -77,17 +77,17 @@
 ## Public website baseline (Prompt 1.11)
 
 - The public CMS tables and starter pages are seeded from documented facts. Confirm the formal vision, mission, values, admissions dates and requirements, fee schedule, leadership names, staff directory, current events, downloads and vacancy details before publishing them; the site marks unknown statements as pending or asks families to contact the office.
-- No school photographs were present in the repository. Homepage and gallery slots use labelled placeholders until approved image files are added; the CMS accepts image URLs but upload processing, WebP generation and responsive image variants need the media-library workflow.
+- No school photographs were present in the repository. Homepage and gallery slots use labelled placeholders until approved image files are added. Prompt 1.15 adds upload re-encoding and responsive variants, but the CMS picker/source-set workflow still needs follow-up.
 - Public enquiry email goes to `school.secretary_email` when configured, falling back to `school.email`. Confirm the secretary contact and retention period for enquiry records. SMS enquiry alerts are not sent until the SMS notification adapter and its live-mode rules are connected.
-- The sitemap uses `APP_URL`; replace the local development URL with the registered public domain when it is available.
+- The sitemap and canonical tags use the registered `school.website_domain` when configured and fall back to `APP_URL`; confirm the registered domain before launch.
 - Starter public copy is English. Add approved Ateso translations when the school has reviewed them.
-- The local XAMPP database has a `devices` table without its migration ledger entry. `php artisan migrate` stops at that existing table, so reconcile that local migration history before applying pending public CMS/gallery migrations to this database; the SQLite feature-test database migrates cleanly.
+- The local XAMPP database previously had a `devices`-table migration-history mismatch. Rechecked during Prompt 1.15: `php artisan migrate --force` completed and applied the pending public-form migration. Keep watching migration status if the local database is recreated or restored from an older dump.
 # Prompt 1.12 CMS assumptions
 
 - CMS revisions store full record snapshots for pages, news stories, vacancies, and other syncable CMS rows. Restoring a page revision uses the online revision API, then creates a new sync change for all devices.
 - Vacancy approval uses the existing `cms.publish` permission. Vacancy department, subjects, qualifications, duties, number of posts, terms, and application instructions are stored in the vacancy `data` JSON until the recruitment module adds dedicated fields.
-- Public gallery images require both the photo `is_public` switch and `consent_public=true`; the per-photo public switch defaults on, while consent remains off until a staff member confirms it.
-- Uploaded documents are queued and stored through the existing private sync upload service. Public download delivery and durable public media URLs need a later media publishing rule.
+- Public gallery images require both the photo `is_public` switch and `consent_public=true`; the per-photo public switch defaults on, while consent remains off until a staff member confirms it. Prompt 1.15 applies the same explicit consent check to news cover images.
+- Uploaded documents are queued and stored through the existing private sync upload service. Prompt 1.15 adds public/private download delivery and expiring signed links; durable CMS picker/publishing integration still needs follow-up.
 
 ## Phase 1 QA and release assumptions
 
@@ -102,3 +102,12 @@
 - The Home dashboard reads academic years, terms and events from the local settings cache. Calendar progress is intentionally absent until the device has downloaded those settings at least once; confirm whether the first-run setup should fetch the calendar automatically.
 - No approved offline help article set exists yet. The current workspace help panel gives keyboard and support guidance; confirm the article content and owners before adding a role-aware offline help library/tour.
 - The scorecard records sub-4 ratings for several screens and tracks them as open work. Confirm whether Settings overview/brand/calendar should be finished under a dedicated 1.14 follow-up or included in the shared settings redesign work in Prompt 1.16.
+
+## Prompt 1.15 public website assumptions
+
+- `docs/assets/photos` is absent and the repository contains only brand marks, not real school photos. The hero and gallery keep a clear placeholder until the owner supplies approved school images and their captions/permissions.
+- Confirm the registered public domain, homepage section order, approved public figures, current event categories, and whether public updates should include SMS alerts when the SMS module is configured.
+- Newsletter double opt-in is email-based. Confirm the sender identity and whether a privacy contact address should be shown on the public privacy page.
+- The support form records an expression of interest only; the school must provide approved payment details and published impact reports through the CMS before public donations or payment links are enabled.
+- The current PHP 8.5 Herd build has no GD JPEG/WebP encoder. Image processing uses FFmpeg when available and keeps originals private; confirm FFmpeg is present on the deployed host or install a maintained PHP image encoder there.
+- Private download links expire after 30 minutes. Confirm that this window and the public/private classification meet the school's document access policy.

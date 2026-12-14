@@ -7,7 +7,7 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 ## UX / design (new, owner request)
 - [~] U-01 Adopt `DESIGN_SYSTEM_V2_MODERN.md`: tokens, theme preferences, motion foundation and expanded components are in place; several legacy settings/editor screens still miss the v2 polish and scorecard bar (1.14 follow-up)
 - [~] U-02 Portal shell redesign: glass navigation, local command palette, keyboard help and Today dashboard are in place; role-based speed dial, root-page palette, context/help content and first-run tour remain (1.14 follow-up)
-- [ ] U-03 Public website redesign: immersive hero, bento, timeline, gallery lightbox, marquee, page transitions (1.15)
+- [~] U-03 Public website redesign: responsive hero, timeline, gallery lightbox, section cards and page transitions are present; real school photos and several polish items remain (1.15 follow-up)
 - [~] U-04 Design QA: before/after capture matrix and honest scorecard are present; several after screens remain below 4/5 and need fixes before closure (1.14 follow-up; recheck in 1.19)
 
 ## Addendum decisions
@@ -35,19 +35,19 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [ ] SET-15 Audit history with "restore this value" (1.16)
 
 ## Public website and CMS (FR-WEB)
-- [ ] WEB-01 Complete pages with real data-backed content; placeholders flagged for school verification (1.15)
-- [ ] WEB-02 CMS editor mobile usability and acceptance tests (1.15)
-- [ ] WEB-03 Events from academic calendar; categories/featured (1.15)
-- [ ] WEB-04 Media pipeline: public disk, image variants (WebP/AVIF, srcset, LQIP), compression (1.15)
-- [ ] WEB-05 Homepage sections configurable, reorderable, toggleable (1.15)
-- [ ] WEB-06 Public downloads delivery (public vs private, signed URLs); admissions/applications/results `[D] -> 2.02/3.05/4.03` (1.15)
-- [ ] WEB-07 Partners content and logos (school to confirm) (1.15)
-- [ ] WEB-08 Support Koreng: pledge/sponsorship form, impact report downloads (1.15)
-- [ ] WEB-09 SEO per deployed domain, social cards, structured data checks (1.15, 1.19)
+- [~] WEB-01 Public pages now use CMS and calendar data where available, with editor-only school-confirmation flags; missing verified content and imagery remain (1.15 follow-up)
+- [~] WEB-02 Website settings have a mobile-capable console, but mobile CMS usability acceptance is incomplete (1.15 follow-up)
+- [x] WEB-03 Academic and CMS events are merged, ordered by featured/date, shown on the site, and exposed as ICS; focused feature tests pass (1.15)
+- [~] WEB-04 Private uploads are re-encoded with WebP/AVIF variants and LQIP, and public consent is checked; no public-disk pipeline/srcset integration or production encoder audit is complete (1.15 follow-up)
+- [~] WEB-05 Homepage text, visibility, and counts are editable; section reordering and a complete live preview are not implemented (1.15 follow-up)
+- [~] WEB-06 Public media is consent-gated and private download links are signed; end-to-end CMS download workflows and expiry coverage remain (1.15 follow-up)
+- [~] WEB-07 Partner records display from CMS; owner confirmation and full logo picker workflow remain (1.15 follow-up)
+- [~] WEB-08 Pledge submission and admin CSV follow-up are present; impact-report generation/download and payment handling remain (1.15 follow-up)
+- [~] WEB-09 Configured-domain canonical/meta, social cards, sitemap and School/JobPosting/Event JSON-LD are present; deployed-domain and crawler validation remain for 1.19
 - [ ] WEB-10 Lighthouse on /, /news, /vacancies, /portal/login with budgets (1.19)
-- [ ] WEB-11 Enquiry inbox (portal), notifications, newsletter signup (1.15)
+- [~] WEB-11 Enquiry inbox, status/assignee/notes, reply links and newsletter double opt-in are present; enabled-SMS alerts and outbound delivery verification remain (1.15 follow-up)
 - [ ] WEB-12 Alumni `[D] -> 5.03`
-- [ ] WEB-13 Privacy text, consent behaviour, retention, owner approval checklist (1.15, 1.19)
+- [~] WEB-13 Editable cookie text and recorded consent choices are present; retention automation and owner approval remain for 1.19
 
 ## Identity (FR-IAM)
 - [ ] IAM-01 SMS OTP login/PIN recovery via SMS gateway (simulation outbox in dev) (1.18)
