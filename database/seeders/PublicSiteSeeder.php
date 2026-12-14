@@ -37,10 +37,13 @@ class PublicSiteSeeder extends Seeder
                 'meta_description' => $description, 'status' => 'published', 'updated_at' => now(), 'created_at' => now(),
             ]);
             foreach ($blocks as $index => [$heading, $body]) {
+                $needsConfirmation = in_array($slug, ['history', 'academics', 'admissions', 'fees', 'student-life', 'results', 'support-koreng', 'privacy'], true)
+                    || in_array(mb_strtolower($heading), ['our vision and mission', 'our values'], true);
+                $existingData = DB::table('cms_page_blocks')->where('page_id', $pageId)->where('sort_order', $index)->value('data');
                 DB::table('cms_page_blocks')->updateOrInsert(['page_id' => $pageId, 'sort_order' => $index], [
                     'id' => DB::table('cms_page_blocks')->where('page_id', $pageId)->where('sort_order', $index)->value('id') ?? (string) Str::ulid(),
                     'school_id' => $school->id,
-                    'type' => 'text', 'heading' => $heading, 'body' => $body, 'updated_at' => now(), 'created_at' => now(),
+                    'type' => 'text', 'heading' => $heading, 'body' => $body, 'data' => $existingData ?? json_encode(['needs_school_confirmation' => $needsConfirmation]), 'updated_at' => now(), 'created_at' => now(),
                 ]);
             }
         }

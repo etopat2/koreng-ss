@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Web\PublicDownloadController;
+use App\Http\Controllers\Web\PublicFormsController;
+use App\Http\Controllers\Web\PublicMediaController;
 use App\Http\Controllers\Web\PublicSiteController;
 use App\Support\Brand\Contrast;
 use Illuminate\Support\Facades\Route;
@@ -11,10 +14,18 @@ Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('publ
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('public.robots');
 Route::get('/contact', [PublicSiteController::class, 'contact'])->name('public.contact');
 Route::post('/contact', [PublicSiteController::class, 'submitEnquiry'])->middleware('throttle:contact-enquiry')->name('public.contact.submit');
+Route::post('/newsletter', [PublicFormsController::class, 'subscribe'])->middleware('throttle:contact-enquiry')->name('public.newsletter.subscribe');
+Route::get('/newsletter/confirm/{token}', [PublicFormsController::class, 'confirmNewsletter'])->middleware('signed')->name('public.newsletter.confirm');
+Route::get('/newsletter/unsubscribe/{id}', [PublicFormsController::class, 'unsubscribe'])->middleware('signed')->name('public.newsletter.unsubscribe');
+Route::post('/privacy/consent', [PublicFormsController::class, 'consent'])->middleware('throttle:contact-enquiry')->name('public.privacy.consent');
+Route::post('/support-koreng/pledge', [PublicFormsController::class, 'support'])->middleware('throttle:contact-enquiry')->name('public.support.submit');
 Route::get('/news', fn (PublicSiteController $site) => $site->listing('news'))->name('public.news');
 Route::get('/news/{slug}', fn (string $slug, PublicSiteController $site) => $site->detail('news', $slug))->name('public.news.show');
 Route::get('/vacancies', fn (PublicSiteController $site) => $site->listing('vacancies'))->name('public.vacancies');
 Route::get('/vacancies/{slug}', fn (string $slug, PublicSiteController $site) => $site->detail('vacancies', $slug))->name('public.vacancies.show');
+Route::get('/events.ics', [PublicSiteController::class, 'calendarFeed'])->name('public.events.ics');
+Route::get('/media/{id}/{width?}', [PublicMediaController::class, 'image'])->whereUlid('id')->whereNumber('width')->name('public.media.image');
+Route::get('/downloads/{slug}/file', [PublicDownloadController::class, 'download'])->name('public.downloads.file');
 foreach (['events', 'gallery', 'downloads', 'staff', 'leadership'] as $publicList) {
     Route::get('/'.$publicList, fn (PublicSiteController $site) => $site->listing($publicList))->name('public.'.$publicList);
 }

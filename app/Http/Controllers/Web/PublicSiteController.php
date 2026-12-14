@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -25,10 +26,18 @@ class PublicSiteController
 
     public function home(): View
     {
+        $heroPhoto = trim((string) setting('website.hero_photo_url', ''));
+        if (Str::isUlid($heroPhoto) && ! $this->approvedGalleryPhoto($heroPhoto)) {
+            $heroPhoto = '';
+        }
+
         return view('public.home', [
-            'news' => $this->news()->take(3),
+            'news' => $this->news()->take((int) setting('website.news_count', 3)),
             'partners' => $this->rows('cms_partners'),
-            'vacancies' => $this->vacancies()->take(2),
+            'vacancies' => $this->vacancies()->take((int) setting('website.vacancy_count', 2)),
+            'events' => $this->events()->take(4),
+            'story' => $this->homeStory(),
+            'heroPhotoUrl' => $this->imageUrl($heroPhoto !== '' ? $heroPhoto : null, 960),
         ]);
     }
 
@@ -43,6 +52,9 @@ class PublicSiteController
         abort_if($page === null, 404);
         $blocks = DB::table('cms_page_blocks')->where('school_id', $schoolId)->where('page_id', $page->id)->whereNull('deleted_at')->orderBy('sort_order')->get();
         $extra = $slug === 'friends-and-partners' ? ['partners' => $this->rows('cms_partners')] : [];
+        if ($slug === 'support-koreng') {
+            $extra['impactReports'] = $this->rows('cms_downloads')->filter(fn (object $download) => str_contains(mb_strtolower((string) ($download->category ?? '')), 'impact'))->values();
+        }
         if ($slug === 'academics') {
             $extra['subjects'] = DB::table('subjects')->where('school_id', School::currentId())->where('active', true)->orderBy('name')->get()
                 ->filter(function (object $subject): bool {
@@ -71,6 +83,12 @@ class PublicSiteController
             'downloads' => $this->rows('cms_downloads'),
             'staff', 'leadership' => $this->rows('cms_staff_profiles'),
         };
+        if ($type === 'news' || $type === 'vacancies') {
+            $data->each(function (object $item) use ($type): void {
+                $reference = $type === 'news' && ! ($item->cover_consent_public ?? false) ? null : ($type === 'news' ? ($item->cover_media ?? null) : ($item->image_url ?? null));
+                $item->image_url = $this->imageUrl(is_string($reference) ? $reference : null, 480);
+            });
+        }
 
         return view('public.listing', ['type' => $type, 'items' => $data]);
     }
@@ -83,6 +101,8 @@ class PublicSiteController
             ? NewsPost::query()->where('status', 'published')->where('slug', $slug)->whereNotNull('published_at')->where('published_at', '<=', now())->first()
             : $this->vacancies()->firstWhere('slug', $slug);
         abort_if($item === null, 404);
+        $coverReference = $type === 'news' && ! ($item->cover_consent_public ?? false) ? null : ($type === 'news' ? ($item->cover_media ?? null) : ($item->image_url ?? null));
+        $item->public_cover_url = $this->imageUrl(is_string($coverReference) ? $coverReference : null, 960);
 
         return view('public.detail', ['type' => $type, 'item' => $item]);
     }
@@ -97,7 +117,21 @@ class PublicSiteController
         abort_unless(Schema::hasTable('cms_gallery_albums') && Schema::hasTable('cms_gallery_photos'), 404);
         $album = DB::table('cms_gallery_albums')->where('school_id', School::currentId())->where('slug', $slug)->where('is_public', true)->whereNull('deleted_at')->first();
         abort_if($album === null, 404);
-        $photos = DB::table('cms_gallery_photos')->where('school_id', School::currentId())->where('album_id', $album->id)->where('is_public', true)->where('consent_public', true)->whereNull('deleted_at')->orderBy('sort_order')->get();
+        $photos = DB::table('cms_gallery_photos')->where('school_id', School::currentId())->where('album_id', $album->id)->where('is_public', true)->where('consent_public', true)->whereNull('deleted_at')->orderBy('sort_order')->get()->map(function (object $photo): object {
+            $photo->avif_url = null;
+            if (Str::isUlid((string) $photo->image_url)) {
+                $uploadId = (string) $photo->image_url;
+                $photo->image_url = route('public.media.image', ['id' => $uploadId, 'width' => 480]);
+                $photo->webp_url = route('public.media.image', ['id' => $uploadId, 'width' => 960]);
+                $variants = json_decode((string) DB::table('sync_uploads')->where('id', $uploadId)->value('image_variants'), true);
+                if (isset($variants['avif'][960])) {
+                    $photo->avif_url = route('public.media.image', ['id' => $uploadId, 'width' => 960, 'format' => 'avif']);
+                }
+                $photo->srcset = $photo->image_url.' 480w, '.$photo->webp_url.' 960w';
+            }
+
+            return $photo;
+        });
 
         return view('public.gallery-album', ['album' => $album, 'photos' => $photos]);
     }
@@ -134,7 +168,7 @@ class PublicSiteController
     public function sitemap(): Response
     {
         $paths = ['/', '/about', '/history', '/leadership', '/staff', '/academics', '/admissions', '/fees', '/student-life', '/news', '/events', '/gallery', '/downloads', '/vacancies', '/results', '/friends-and-partners', '/support-koreng', '/contact', '/privacy'];
-        $base = rtrim((string) config('app.url'), '/');
+        $base = $this->canonicalBase();
         $urls = collect($paths)->map(fn (string $path) => '<url><loc>'.e($base.$path).'</loc></url>')->implode('');
         foreach ($this->news() as $post) {
             $urls .= '<url><loc>'.e($base.'/news/'.$post->slug).'</loc></url>';
@@ -149,9 +183,36 @@ class PublicSiteController
         return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
+    public function calendarFeed(): Response
+    {
+        $events = $this->events();
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Koreng Secondary School//Public Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+        foreach ($events as $event) {
+            $start = Carbon::parse($event->starts_on)->format('Ymd');
+            $end = Carbon::parse($event->ends_on ?: $event->starts_on)->addDay()->format('Ymd');
+            $lines[] = 'BEGIN:VEVENT';
+            $lines[] = 'UID:'.preg_replace('/[^A-Za-z0-9-]/', '', (string) $event->id).'@koreng-ss';
+            $lines[] = 'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z');
+            $lines[] = 'DTSTART;VALUE=DATE:'.$start;
+            $lines[] = 'DTEND;VALUE=DATE:'.$end;
+            $lines[] = 'SUMMARY:'.$this->escapeCalendar((string) $event->name);
+            if ($event->description) {
+                $lines[] = 'DESCRIPTION:'.$this->escapeCalendar((string) $event->description);
+            }
+            $lines[] = 'END:VEVENT';
+        }
+        $lines[] = 'END:VCALENDAR';
+
+        return response(implode("\r\n", $lines)."\r\n", 200, [
+            'Content-Type' => 'text/calendar; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="koreng-school-calendar.ics"',
+            'Cache-Control' => 'public, max-age=900',
+        ]);
+    }
+
     public function robots(): Response
     {
-        return response("User-agent: *\nAllow: /\nSitemap: ".rtrim((string) config('app.url'), '/')."/sitemap.xml\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response("User-agent: *\nAllow: /\nSitemap: ".$this->canonicalBase()."/sitemap.xml\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     /** @return EloquentCollection<int, NewsPost> */
@@ -173,6 +234,7 @@ class PublicSiteController
     }
 
     /** @return Collection<int, AcademicCalendarEvent> */
+    /** @return Collection<int, \stdClass> */
     private function events(): Collection
     {
         if (! Schema::hasTable('academic_calendar_events')) {
@@ -181,7 +243,58 @@ class PublicSiteController
 
         $key = 'public:events:'.School::currentId().':'.$this->cacheStamp();
 
-        return $this->cachedModelCollection($key, fn (): EloquentCollection => AcademicCalendarEvent::query()->where('is_public', true)->whereDate('ends_on', '>=', now()->toDateString())->orderBy('starts_on')->limit(40)->get());
+        $events = $this->cachedModelCollection($key, fn (): EloquentCollection => AcademicCalendarEvent::query()->where('is_public', true)->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', now()->toDateString()))->orderByDesc('featured')->orderBy('starts_on')->limit(40)->get());
+
+        return $events->map(function (AcademicCalendarEvent $event): \stdClass {
+            $row = (object) $event->getAttributes();
+            $row->category = $event->kind;
+            $row->featured = (bool) $event->featured;
+
+            return $row;
+        });
+    }
+
+    /** @return Collection<int, object> */
+    private function homeStory(): Collection
+    {
+        if (! Schema::hasTable('cms_pages') || ! Schema::hasTable('cms_page_blocks')) {
+            return collect();
+        }
+        $pageId = DB::table('cms_pages')->where('school_id', School::currentId())->where('slug', 'history')->where('status', 'published')->whereNull('deleted_at')->value('id');
+
+        return $pageId ? DB::table('cms_page_blocks')->where('school_id', School::currentId())->where('page_id', $pageId)->whereNull('deleted_at')->orderBy('sort_order')->get() : collect();
+    }
+
+    private function escapeCalendar(string $value): string
+    {
+        return str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\\;', '\\,', '\\n', '\\n', '\\n'], $value);
+    }
+
+    private function imageUrl(?string $reference, int $width): ?string
+    {
+        if ($reference === null || $reference === '') {
+            return null;
+        }
+
+        return Str::isUlid($reference) ? route('public.media.image', ['id' => $reference, 'width' => $width]) : $reference;
+    }
+
+    private function approvedGalleryPhoto(string $id): bool
+    {
+        return Schema::hasTable('cms_gallery_photos') && DB::table('cms_gallery_photos')->join('cms_gallery_albums', 'cms_gallery_albums.id', '=', 'cms_gallery_photos.album_id')
+            ->where('cms_gallery_photos.school_id', School::currentId())->where('cms_gallery_photos.image_url', $id)
+            ->where('cms_gallery_photos.is_public', true)->where('cms_gallery_photos.consent_public', true)
+            ->where('cms_gallery_albums.is_public', true)->whereNull('cms_gallery_photos.deleted_at')->whereNull('cms_gallery_albums.deleted_at')->exists();
+    }
+
+    private function canonicalBase(): string
+    {
+        $domain = trim((string) setting('school.website_domain', ''));
+        if ($domain === '') {
+            return rtrim((string) config('app.url'), '/');
+        }
+
+        return rtrim(str_starts_with($domain, 'http://') || str_starts_with($domain, 'https://') ? $domain : 'https://'.$domain, '/');
     }
 
     /** @return Collection<int, \stdClass> */
@@ -198,7 +311,18 @@ class PublicSiteController
         $key = 'public:'.$table.':'.$schoolId.':'.$this->cacheStamp();
         $this->forgetStaleCacheValue($key, Collection::class);
 
-        return $this->cache->store()->remember($key, now()->addMinutes(15), fn (): Collection => DB::table($table)->where('school_id', $schoolId)->where('is_public', true)->whereNull('deleted_at')->orderBy('title')->get());
+        return $this->cache->store()->remember($key, now()->addMinutes(15), function () use ($table, $schoolId): Collection {
+            $rows = DB::table($table)->where('school_id', $schoolId)->where('is_public', true)->whereNull('deleted_at')->orderBy('title')->get();
+            if (in_array($table, ['cms_partners', 'cms_staff_profiles'], true)) {
+                $rows->each(function (object $row): void {
+                    if (Str::isUlid((string) ($row->image_url ?? ''))) {
+                        $row->image_url = route('public.media.image', ['id' => $row->image_url, 'width' => 480]);
+                    }
+                });
+            }
+
+            return $rows;
+        });
     }
 
     private function cacheStamp(): string
