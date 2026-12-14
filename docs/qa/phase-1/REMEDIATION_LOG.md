@@ -34,3 +34,20 @@ Status: **partial; follow-up required** on `feat/1.15-public-site-redesign-media
 Verification: Herd PHP 8.5.13; `php artisan migrate --force` applied the new migration; `composer check` passed (77 PHP tests, 527 assertions, Pint and Larastan); `npm run typecheck` passed; `npm run test` passed (34 tests); `npm run build` passed; `npm run e2e` passed (24 passed, 2 baseline screenshot cases skipped); `npm run shots:after` passed (102 captures). Build still reports the known ineffective dynamic import warning for `core/sync/crypto.ts`.
 
 Still open: WEB-01/02/04/05/06/07/08/09/11/13 and U-03 remain partial. Supply approved photos/content; finish mobile CMS acceptance, section reordering/live preview, signed-download CMS UX, impact reports, outbound delivery/SMS, privacy retention, and deployed-domain SEO/Lighthouse checks in follow-up prompts 1.16/1.17/1.19 as appropriate. WEB-03 is closed with focused tests.
+
+## Prompt 1.16 — Settings, calendar, academic structure, templates and CMS completion (2026-12-14)
+
+Status: **partial; follow-up required** on `feat/1.16-settings-and-cms-completion`.
+
+- Added tenant-scoped `school_classes` and `subject_papers` records, class/level/year/stream links, nullable class teacher, pass-mark bounds, strict duplicate-colour setting and duplicate warning. Added class and subject-paper controls and printable class colour view.
+- Added school confirmation reminders and made the fees setup step state clearly that fees are set up in Phase 2, linking to a roadmap card for prompt 2.03.
+- Added settings export (excluding secrets), import dry-run diff and apply, typed per-section/full reset, and safe restore for non-sensitive scalar setting values from the audit history.
+- Added assessment configuration and workflow settings storage, and a document-template editor with field placeholders, sample preview, A4/A5/80 mm print preview, and version restore. Template rendering consumers remain scheduled for later phases.
+- Expanded the after screenshot matrix to 132 PNGs (22 screens × 3 viewport widths × 2 themes), including settings structure/classes, assessment, templates and audit. The 360 px template editor is readable and stacks correctly. Settings navigation remains dense; assessment/workflow configuration is still mostly JSON editing; settings overview/brand/calendar and the new screens do not yet meet the 4/5 scorecard bar.
+- No branding media upload/crop or generated light/dark, favicon, PWA and social variants were added. The existing public disk/storage link and CMS image processor do not yet provide a safe settings-brand asset workflow.
+- Added a mobile CMS E2E path for scheduled-page local save, section content, revision listing and restore feedback. The CMS revision endpoints are mocked in this browser test; live publish/restore integration and wider mobile editor acceptance remain open.
+- The full module feature-gating audit, complete guided setup validation, and applying editable labels throughout UI/public copy remain open.
+
+Verification: Herd PHP 8.5.13; `composer check` passed (83 tests, 560 assertions; Pint and Larastan passed); focused Settings/Academic Pest tests passed (21 tests, 106 assertions); Vitest passed (34 tests); `npm run typecheck` and `npm run build` passed; `npm run shots:after` passed with 132 screenshots. The final `npm run e2e` passed with 26 tests and 2 configured screenshot-matrix skips. The screenshot-matrix test runs through `npm run shots`/`npm run shots:after`; those 2 skips are expected in the ordinary E2E run.
+
+Remaining IDs: SET-01/02/03/04/05/06/08/11/12/13/14/15 and A-03/A-04 are not fully closed; SET-07 is deferred to 2.03. The visual quality scorecard is below 4 on Settings overview, brand and calendar, so no touched settings screen is claimed to meet the prompt's acceptance threshold.

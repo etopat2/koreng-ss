@@ -48,6 +48,12 @@ const defaults: Record<string, Record<string, unknown>> = {
 const fieldLabels: Record<string, string> = { 'logo.crest': 'Crest image URL', 'logo.horizontal': 'Horizontal logo URL', 'logo.mark': 'Favicon or app mark URL', tagline: 'Tagline', strapline: 'Strapline', font: 'Approved font', letterhead_lines: 'Letterhead lines', signature_image: 'Signature image URL', stamp_image: 'Stamp image URL', name: 'Official school name', short_name: 'Short school name', motto: 'Motto', established_year: 'Established year', village: 'Village', parish: 'Parish', sub_county: 'Sub-county', district: 'District', country: 'Country', address: 'Address', phone: 'Phone', alternate_phone: 'Alternate phone', email: 'Email', secretary_email: 'Secretary email for website enquiries', map_pin: 'Map pin (latitude, longitude)', centre_number: 'UNEB centre number', emis_number: 'EMIS number', confirmation_items: 'Needs school confirmation (comma separated reminders)', hours: 'Opening hours (day = hours, separated by semicolons)', vision: 'Vision', mission: 'Mission', values: 'Core values (comma separated)', history: 'School history', social_links: 'Social links (comma separated URLs)', website_domain: 'Website domain', hero_heading: 'Homepage headline', hero_intro: 'Homepage introduction', hero_photo_url: 'Approved homepage photo URL or media ID', hero_photo_alt: 'Homepage photo description', hero_photo_caption: 'Homepage photo caption', hero_primary_label: 'Main button label', hero_secondary_label: 'Second button label', show_figures: 'Show school figures', show_story: 'Show story teaser', show_values: 'Show Why Koreng cards', show_events: 'Show upcoming events', show_news: 'Show latest news', show_vacancies: 'Show vacancies', show_gallery: 'Show gallery teaser', show_partners: 'Show partners', show_cta: 'Show contact banner', news_count: 'Number of news cards', vacancy_count: 'Number of vacancies', section_order: 'Homepage section order (comma separated keys)', cookie_notice: 'Cookie choice message', policy_version: 'Privacy notice version', student_retention_years: 'Student record retention (years)', public_photo_default: 'Allow public photos by default' }
 const objectValue = (key: string) => values[key]
 const inputs = computed(() => Object.keys(defaults[group.value] || {}))
+const assessmentSummary = computed(() => {
+  const config = values.configuration as { types?: Array<{ name?: string; weight?: number }>; aggregation?: string; scales?: string[] } | undefined
+  if (!config || !Array.isArray(config.types)) return 'Add assessment types and their weights. These settings describe the plan; the marks engine is scheduled for Phase 3.'
+  const types = config.types.map(type => `${type.name || 'Assessment'} ${Number(type.weight || 0)}%`).join(' + ')
+  return `${types || 'No assessment types yet'} · ${config.aggregation || 'Choose an aggregation method'} · scales: ${(config.scales || []).join(', ') || 'none selected'}. These rules are stored as setup data; marks calculation is scheduled for Phase 3.`
+})
 const colorRatio = computed(() => contrastRatio(String(values['colors.crimson'] || '#C8203F')))
 const colorWarning = computed(() => colorRatio.value < 4.5)
 function parseSetting(key: string, value: unknown): string {
@@ -155,13 +161,15 @@ async function addRecord(collection: string) {
   else payload = { code: `SUB${rows.value.length + 1}`, name: 'New subject', type: 'optional', level_availability: [], active: true }
   const response = await apiFetch(`/api/v1/academics/${collection}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
   if (!response.ok) { error.value = 'Please check the new record details and try again.'; return }
-  await loadCollection(collection); notice.value = 'School record added.'
+  const body = await response.json().catch(() => ({})) as { meta?: { warning?: string } }
+  await loadCollection(collection); notice.value = body.meta?.warning || 'School record added.'
 }
 async function saveRecord(row: Record<string, unknown>) {
   if (!collection.value || !row.id) return
   const response = await apiFetch(`/api/v1/academics/${collection.value}/${row.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row) })
   if (!response.ok) { const body = await response.json().catch(() => ({})) as { errors?: Record<string, string[]> }; error.value = Object.values(body.errors || {})[0]?.[0] || 'Please check the dates and details, then try again.'; return }
-  await loadCollection(collection.value); notice.value = 'School record saved.'
+  const body = await response.json().catch(() => ({})) as { meta?: { warning?: string } }
+  await loadCollection(collection.value); notice.value = body.meta?.warning || 'School record saved.'
 }
 async function loadAudit() {
   loading.value = true; error.value = ''
@@ -209,7 +217,7 @@ onMounted(() => { void settings.load() })
             <input v-else :type="key.includes('email') ? 'email' : ['established_year','news_count','vacancy_count','student_retention_years'].includes(key) ? 'number' : 'text'" :value="parseSetting(key, objectValue(key))" @input="setValue(key, ($event.target as HTMLInputElement).value)">
           </label>
           <p v-if="group === 'brand' && colorWarning" class="settings-warning" role="status">This colour has {{ colorRatio.toFixed(1) }}:1 contrast on white. Choose a darker shade for small text.</p>
-          <div class="settings-actions"><button class="settings-button secondary" :disabled="!canManage" @click="resetGroup">Reset to Koreng defaults</button><button class="settings-button" :disabled="!canManage" @click="saveGroup">Save settings</button></div>
+          <p v-if="page === 'assessment'" class="settings-hint">{{ assessmentSummary }}</p><div class="settings-actions"><button class="settings-button secondary" :disabled="!canManage" @click="resetGroup">Reset to Koreng defaults</button><button class="settings-button" :disabled="!canManage" @click="saveGroup">Save settings</button></div>
         </section>
         <aside v-if="group === 'brand'" class="brand-preview"><h2>Live preview</h2><div class="preview-plate"><img :src="String(values['logo.horizontal'] || '/brand/koreng-logo-horizontal.svg')" alt="School logo preview"><strong>{{ values.tagline }}</strong></div><div class="preview-dark"><img :src="String(values['logo.crest'] || '/brand/koreng-crest.svg')" alt="Crest on dark background"></div><button class="preview-button" :style="{ background: String(values['colors.crimson'] || '#C8203F') }">Example button</button><article><b>Report card header</b><p>{{ values.tagline }}</p><hr>Student name · Class · Term</article><article><b>Receipt header</b><p>{{ values.school_name || 'Koreng Secondary School' }}</p>Payment received</article></aside>
         <aside v-else-if="group === 'website'" class="brand-preview website-preview"><h2>Homepage preview</h2><div class="preview-plate"><img src="/brand/koreng-mark.svg" alt=""><div><small>Koreng Village · Bukedea</small><strong>{{ values.hero_heading || 'Unity Fosters Change' }}</strong><p>{{ values.hero_intro }}</p></div></div><p>{{ values.show_events ? 'Upcoming events shown' : 'Upcoming events hidden' }} · {{ values.show_gallery ? 'Gallery shown' : 'Gallery hidden' }}</p><a class="preview-button" href="/" target="_blank" rel="noopener">Open public preview</a></aside></div>

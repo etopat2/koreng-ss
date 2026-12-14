@@ -14,5 +14,9 @@ class Level extends SchoolOwnedModel
         return parent::casts() + ['active' => 'boolean'];
     }
 
-    public function classes(): HasMany { return $this->hasMany(SchoolClass::class); }
+    /** @return HasMany<SchoolClass, $this> */
+    public function classes(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class);
+    }
 }

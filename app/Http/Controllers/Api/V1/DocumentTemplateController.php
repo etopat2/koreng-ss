@@ -52,16 +52,18 @@ class DocumentTemplateController extends Controller
     {
         abort_unless($request->user()?->can('settings.manage'), 403);
         $snapshot = DB::table('document_template_revisions')->where('id', $revision)->where('document_template_id', $template->id)->where('school_id', $template->school_id)->first();
-        abort_unless($snapshot, 404);
+        abort_unless($snapshot !== null, 404);
         $data = json_decode($snapshot->snapshot, true, flags: JSON_THROW_ON_ERROR);
+        abort_unless(is_array($data), 422, 'This template version cannot be restored.');
         DB::transaction(function () use ($request, $template, $data): void {
             $this->snapshot($request, $template);
-            $template->fill(collect($data)->only(['type', 'name', 'content', 'page_size', 'active'])->all() + ['active' => true])->setAttribute('version', $template->version + 1)->save();
+            $template->fill(array_intersect_key($data, array_flip(['type', 'name', 'content', 'page_size', 'active'])) + ['active' => true])->setAttribute('version', $template->version + 1)->save();
         });
 
         return response()->json(['data' => $template->fresh(), 'meta' => []]);
     }
 
+    /** @return array{type: string, name: string, content: string, page_size: string, active?: bool} */
     private function validated(Request $request): array
     {
         return $request->validate(['type' => ['required', 'in:letter,receipt,invoice,certificate,id_card'], 'name' => ['required', 'string', 'max:120'], 'content' => ['required', 'string', 'max:50000'], 'page_size' => ['required', 'in:A4,A5,80mm'], 'active' => ['sometimes', 'boolean']]);

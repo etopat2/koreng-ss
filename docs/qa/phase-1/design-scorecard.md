@@ -57,3 +57,16 @@ Captured 17 screens at 360, 768 and 1280 px in light and dark (102 PNGs) in `sho
 | Support Koreng | 4 | 3 | 4 | 4 | 3 | 2 | 2 | 4 | 4 | 4 | 3.4 | Add impact reports and stronger pledge follow-up feedback; confirm permitted payment choices. |
 
 Prompt 1.15 remains partial: the public-page axe and narrow-screen checks passed after applying the migration and updating the consent/form selectors, but each score remains below 4. The mobile Apply bar is hidden on form pages so it no longer covers the enquiry form. The best reviewed public pages are News and Vacancies (3.8); Support Koreng is weakest (3.4) until impact reporting and submission follow-up are finished.
+
+## Prompt 1.16 settings screens (2026-12-14)
+
+Reviewed after captures: 22 screens across 360/768/1280 px and light/dark preferences (132 PNGs). New class, assessment, template and audit screens were checked at 360 px light and 1280 px dark. Ratings remain below the required 4/5 bar where plain JSON editing, dense navigation, or unfinished media/design work remains.
+
+| Screen | H | S | C | T | D | M | L | K | A | P | Overall | Three biggest improvements still needed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Settings classes and colour chart | 3 | 3 | 4 | 3 | 3 | 2 | 2 | 3 | 4 | 4 | 3.1 | Replace empty-state mismatch in captured sample data; improve mobile navigation density; refine class colour and teacher editing. |
+| Assessment setup | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 3 | 4 | 4 | 3.0 | Replace JSON configuration with guided assessment rows; validate weight totals; show scale and aggregation previews while editing. |
+| Document templates | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 3.7 | Improve template navigation styling; provide a more realistic print preview; wire real document consumers in later phases. |
+| Settings audit and hygiene | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 3 | 4 | 4 | 2.9 | Separate import/reset actions from audit history; add filters/pagination for restoreable changes; improve the small-screen layout. |
+
+The full after set is in [`shots/after/`](shots/after/). Settings class screenshot evidence shows the editor and print controls, but the shot mock has no seeded classes. Do not close Prompt 1.16 from this scorecard until all touched screens meet 4/5.

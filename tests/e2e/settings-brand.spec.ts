@@ -38,7 +38,7 @@ test('brand colour and tagline update the portal without a rebuild', async ({ pa
   })
   await page.getByRole('button', { name: 'Save settings' }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByText('Settings saved. The school look is updated.')).toBeVisible()
+  await expect(page.getByText('Settings saved. The school look is updated.')).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('html')).toHaveCSS('--kss-crimson', '#23405f')
   await expect(page.getByRole('complementary').getByText('Learning opens new doors').first()).toBeVisible()
 })

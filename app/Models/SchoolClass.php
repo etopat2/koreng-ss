@@ -14,8 +14,27 @@ class SchoolClass extends SchoolOwnedModel
         return parent::casts() + ['active' => 'boolean'];
     }
 
-    public function academicYear(): BelongsTo { return $this->belongsTo(AcademicYear::class); }
-    public function level(): BelongsTo { return $this->belongsTo(Level::class); }
-    public function stream(): BelongsTo { return $this->belongsTo(Stream::class); }
-    public function classTeacher(): BelongsTo { return $this->belongsTo(User::class, 'class_teacher_user_id'); }
+    /** @return BelongsTo<AcademicYear, $this> */
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    /** @return BelongsTo<Level, $this> */
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(Level::class);
+    }
+
+    /** @return BelongsTo<Stream, $this> */
+    public function stream(): BelongsTo
+    {
+        return $this->belongsTo(Stream::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function classTeacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'class_teacher_user_id');
+    }
 }

@@ -58,6 +58,11 @@ async function installPortalMocks(page: Page) {
       return
     }
 
+    if (url.pathname.endsWith('/settings/assessment')) {
+      await route.fulfill({ json: { data: { configuration: { version: 1, types: [{ code: 'CA', name: 'Coursework', weight: 40 }, { code: 'EXAM', name: 'End of term exam', weight: 60 }], scales: ['percentage', 'competency_0_3'], aggregation: 'weighted_average' } }, meta: {} } })
+      return
+    }
+
     if (url.pathname.includes('/academics/')) {
       await route.fulfill({ json: { data: [], meta: {} } })
       return
@@ -112,25 +117,24 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
     ['settings', '/portal/settings', 'Settings'],
     ['settings-brand', '/portal/settings/brand', 'Brand'],
     ['settings-calendar', '/portal/settings/calendar', 'Academic calendar'],
+    ['settings-structure', '/portal/settings/structure', 'Academic structure'],
+    ['settings-assessment', '/portal/settings/assessment', 'Assessment setup'],
+    ['settings-templates', '/portal/settings/templates', 'School documents'],
+    ['settings-audit', '/portal/settings/audit', 'Settings audit'],
     ['news-editor', '/portal/news/new', 'News'],
     ['notice-editor', '/portal/notices/new', 'Notices'],
     ['sync-centre', '/portal/sync', 'Sync Centre'],
   ] as const
 
   for (const [name, route, heading] of routes) {
-    if (name === 'news-editor') {
-      await page.goto('/portal/login', { waitUntil: 'domcontentloaded', timeout: 15_000 })
-      await expect(page.getByRole('heading', { name: 'Unlock Koreng SS' })).toBeVisible()
-      await page.getByLabel('Device PIN').fill('7351')
-      await page.getByRole('button', { name: 'Unlock' }).click()
-      await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
-      await navigateSpa(page, route)
-    } else {
-      await navigateSpa(page, route)
-    }
+    await navigateSpa(page, route)
     await expect(page.locator('h1').first()).toHaveText(heading)
     if (name === 'settings-calendar') await expect(page.getByRole('alert')).toHaveCount(0)
     await capture(page, name, viewport.name, theme)
+    if (name === 'settings-structure') {
+      await page.getByRole('button', { name: 'Classes', exact: true }).click()
+      await capture(page, 'settings-classes', viewport.name, theme)
+    }
   }
 
   await page.goto('/portal/_styleguide')

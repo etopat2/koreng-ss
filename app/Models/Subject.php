@@ -14,5 +14,9 @@ class Subject extends SchoolOwnedModel
         return parent::casts() + ['level_availability' => 'array', 'active' => 'boolean'];
     }
 
-    public function papers(): HasMany { return $this->hasMany(SubjectPaper::class); }
+    /** @return HasMany<SubjectPaper, $this> */
+    public function papers(): HasMany
+    {
+        return $this->hasMany(SubjectPaper::class);
+    }
 }

@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AuditEntry as AuditEntryResource;
 use App\Models\School;
-use App\Domain\Settings\Models\Setting;
 use App\Support\Settings\SettingRegistry;
 use App\Support\Settings\SettingStore;
 use Illuminate\Http\JsonResponse;

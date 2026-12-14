@@ -14,5 +14,9 @@ class AcademicYear extends SchoolOwnedModel
         return parent::casts() + ['starts_on' => 'date', 'ends_on' => 'date', 'active' => 'boolean'];
     }
 
-    public function classes(): HasMany { return $this->hasMany(SchoolClass::class); }
+    /** @return HasMany<SchoolClass, $this> */
+    public function classes(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class);
+    }
 }

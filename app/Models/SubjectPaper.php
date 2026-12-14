@@ -14,5 +14,9 @@ class SubjectPaper extends SchoolOwnedModel
         return parent::casts() + ['maximum_mark' => 'decimal:2', 'pass_mark' => 'decimal:2', 'active' => 'boolean'];
     }
 
-    public function subject(): BelongsTo { return $this->belongsTo(Subject::class); }
+    /** @return BelongsTo<Subject, $this> */
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
 }

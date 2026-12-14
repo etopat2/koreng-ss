@@ -111,3 +111,11 @@
 - The support form records an expression of interest only; the school must provide approved payment details and published impact reports through the CMS before public donations or payment links are enabled.
 - The current PHP 8.5 Herd build has no GD JPEG/WebP encoder. Image processing uses FFmpeg when available and keeps originals private; confirm FFmpeg is present on the deployed host or install a maintained PHP image encoder there.
 - Private download links expire after 30 minutes. Confirm that this window and the public/private classification meet the school's document access policy.
+
+## Prompt 1.16 settings completion assumptions
+
+- SET-07 fees configuration is intentionally deferred to Phase 2.03. No ledger or fee schedule is created by the setup guide.
+- Class colour uniqueness is a school setting and defaults to warning-only; administrators can enable strict uniqueness for the same academic year. Confirm whether duplicate colours should be forbidden by default.
+- The assessment configuration is descriptive, versioned settings data; marks calculation and approved-mark protections remain in Phase 3.03.
+- Label dictionary values are stored for future use; the complete UI/public localisation runtime is not wired. Confirm whether Uganda English labels need translations in any additional languages.
+- Class-teacher assignment is represented as a nullable user link. Confirm role eligibility/assignment policy when the staff-class allocation workflow arrives in Phase 3.01.
