@@ -124,15 +124,7 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
       await page.getByLabel('Device PIN').fill('7351')
       await page.getByRole('button', { name: 'Unlock' }).click()
       await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
-      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'News', exact: true }).click()
-      await expect(page.getByRole('heading', { name: 'News', exact: true })).toBeVisible()
-      await page.getByRole('link', { name: /Write/ }).first().click()
-    } else if (name === 'notice-editor' || name === 'sync-centre') {
-      await page.getByRole('button', { name: 'Search pages and school records' }).click()
-      const palette = page.getByRole('dialog', { name: 'Search pages and school records' })
-      await palette.getByLabel('Search pages, actions and saved school records').fill(name === 'notice-editor' ? 'Notices' : 'Sync')
-      await palette.getByRole('option').first().click()
-      if (name === 'notice-editor') await page.getByRole('link', { name: 'Write a notice' }).click()
+      await navigateSpa(page, route)
     } else {
       await navigateSpa(page, route)
     }
@@ -148,6 +140,20 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
   await page.goto('/')
   await expect(page).toHaveTitle(/.+/)
   await capture(page, 'public-home', viewport.name, theme)
+
+  const publicPages = [
+    ['public-news', '/news', 'News'],
+    ['public-vacancies', '/vacancies', 'Vacancies'],
+    ['public-events', '/events', 'Events'],
+    ['public-gallery', '/gallery', 'Gallery'],
+    ['public-contact', '/contact', 'Contact the school'],
+    ['public-support', '/support-koreng', 'Support Koreng'],
+  ] as const
+  for (const [name, path, heading] of publicPages) {
+    await page.goto(path)
+    await expect(page.locator('h1').first()).toHaveText(heading)
+    await capture(page, name, viewport.name, theme)
+  }
 
   await context.close()
 }

@@ -10,6 +10,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/unlock', component: PortalPage, meta: { authPage: 'unlock' } },
   { path: '/sync', component: () => import('../views/sync/SyncCenterPage.vue'), meta: { requiresAuth: true } },
   { path: '/website', component: () => import('../views/cms/WebsiteConsole.vue'), meta: { requiresAuth: true, permission: 'cms.view' } },
+  { path: '/website/inbox', component: () => import('../views/cms/PublicInboxPage.vue'), meta: { requiresAuth: true, permission: 'cms.view' } },
   { path: '/settings', component: () => import('../views/settings/SettingsConsole.vue'), meta: { requiresAuth: true, permission: 'settings.view' } },
   ...['houses', 'clubs', 'colours', 'grading', 'features', 'sms', 'roles', 'users'].map(page => ({ path: `/settings/${page}`, component: () => import('../views/settings/SettingsAdvanced.vue'), meta: { requiresAuth: true, permission: 'settings.view' } })),
   { path: '/setup', component: () => import('../views/settings/SettingsAdvanced.vue'), props: { page: 'setup' }, meta: { requiresAuth: true, permission: 'settings.manage', setupPage: true } },

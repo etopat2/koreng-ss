@@ -21,6 +21,19 @@
         @isset($subjects)<section class="public-card"><h2>Subjects</h2>@if (count($subjects))<ul class="open-book-list">@foreach ($subjects as $subject)<li>{{ $subject->name }} <span>({{ ucfirst($subject->type) }})</span></li>@endforeach</ul>@else<p>The current subject list is being confirmed by the school.</p>@endif</section>@endisset
         @isset($houses)<section class="public-card"><h2>Houses</h2>@if (count($houses))<ul class="open-book-list">@foreach ($houses as $house)<li>{{ $house->name === 'House 1' ? 'House name to be confirmed' : $house->name }}@if ($house->motto) — {{ $house->motto }}@endif</li>@endforeach</ul>@else<p>House details are being confirmed by the school.</p>@endif</section>@endisset
         @isset($clubs)<section class="public-card"><h2>Clubs and societies</h2>@if (count($clubs))<ul class="open-book-list">@foreach ($clubs as $club)<li>{{ $club->name === 'School Club' ? 'Club name to be confirmed' : $club->name }}@if ($club->meeting_day) — {{ $club->meeting_day }}@endif</li>@endforeach</ul>@else<p>Club details are being confirmed by the school.</p>@endif</section>@endisset
+        @if (isset($impactReports) && $impactReports->isNotEmpty())<section class="public-card"><h2>Impact reports</h2><ul class="open-book-list">@foreach ($impactReports as $report)<li><a href="{{ \Illuminate\Support\Str::isUlid((string) ($report->file_url ?? '')) ? route('public.downloads.file', $report->slug) : ($report->file_url ?? '#') }}">{{ $report->title }}</a>@if ($report->description) — {{ $report->description }}@endif</li>@endforeach</ul></section>@endif
         @if ($page->slug === 'about')<p><a href="/history">Explore our history →</a></p>@endif
+        @if ($page->slug === 'support-koreng')
+            <form class="public-card enquiry-form support-form" method="post" action="{{ route('public.support.submit') }}">@csrf<h2>Offer support</h2><p>Share how you would like to help. The school office will contact you to discuss next steps. No payment is taken through this form.</p>
+                @if (session('success'))<p class="form-success" role="status">{{ session('success') }}</p>@endif
+                @if ($errors->any())<div class="form-errors" role="alert">Please check the details below.<ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+                <label>Your name<input name="name" required maxlength="120" autocomplete="name" value="{{ old('name') }}"></label>
+                <label>Email address<input name="email" type="email" maxlength="255" autocomplete="email" value="{{ old('email') }}"></label>
+                <label>Phone number<input name="phone" type="tel" maxlength="40" autocomplete="tel" value="{{ old('phone') }}"></label>
+                <label>How would you like to help?<select name="interest" required><option value="">Choose one</option><option value="school_support">Support school needs</option><option value="learner_sponsorship">Sponsor a learner</option><option value="learning_materials">Provide learning materials</option><option value="other">Something else</option></select></label>
+                <label>Message (optional)<textarea name="message" maxlength="3000" rows="4">{{ old('message') }}</textarea></label>
+                <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="primary-link" type="submit">Ask the school to follow up</button>
+            </form>
+        @endif
     </div>
 @endsection

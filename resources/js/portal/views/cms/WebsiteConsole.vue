@@ -11,8 +11,8 @@ import { CMS_BLOCK_TYPES, moveBlock, type CmsBlockDraft } from '../../modules/cm
 const auth = useAuthStore()
 const sections = [
   { key: 'pages', label: 'Pages', collection: 'pages', fields: ['title', 'slug', 'meta_description', 'status', 'scheduled_at', 'published_at'] },
-  { key: 'news', label: 'News', collection: 'news_posts', fields: ['title', 'slug', 'category', 'excerpt', 'body', 'cover_media', 'featured', 'status', 'scheduled_at', 'published_at'] },
-  { key: 'events', label: 'Events', collection: 'events', fields: ['name', 'kind', 'starts_on', 'ends_on', 'description', 'is_public'] },
+  { key: 'news', label: 'News', collection: 'news_posts', fields: ['title', 'slug', 'category', 'excerpt', 'body', 'cover_media', 'cover_consent_public', 'featured', 'status', 'scheduled_at', 'published_at'] },
+  { key: 'events', label: 'Events', collection: 'events', fields: ['name', 'kind', 'starts_on', 'ends_on', 'description', 'featured', 'is_public'] },
   { key: 'albums', label: 'Gallery', collection: 'albums', fields: ['title', 'slug', 'category', 'description', 'is_public'] },
   { key: 'album_photos', label: 'Photos', collection: 'album_photos', fields: ['album_id', 'image_url', 'caption', 'sort_order', 'is_public', 'consent_public'] },
   { key: 'downloads', label: 'Downloads', collection: 'downloads', fields: ['title', 'slug', 'category', 'description', 'file_url', 'is_public'] },
@@ -51,7 +51,7 @@ onBeforeUnmount(() => subscription?.unsubscribe())
 
 function resetForm() {
   editingId.value = null; revisions.value = []; blocks.value = []; error.value = ''; message.value = ''
-  form.value = Object.fromEntries(activeSection.value.fields.map(key => [key, key === 'status' ? 'draft' : key === 'is_public' ? true : key === 'consent_public' || key === 'featured' ? false : '']))
+  form.value = Object.fromEntries(activeSection.value.fields.map(key => [key, key === 'status' ? 'draft' : key === 'is_public' ? true : key === 'consent_public' || key === 'cover_consent_public' || key === 'featured' ? false : '']))
 }
 
 function edit(record: SyncRecord) {
@@ -68,8 +68,12 @@ function updateBlockData(event: Event, index: number) {
   try { const text = (event.target as HTMLTextAreaElement).value; blocks.value[index]!.data = text.trim() ? JSON.parse(text) as Record<string, unknown> : {}; error.value = '' }
   catch { error.value = 'Extra section details must be valid JSON.' }
 }
+function setConfirmationFlag(index: number, confirmed: boolean) {
+  const block = blocks.value[index]
+  if (block) block.data = { ...(block.data || {}), needs_school_confirmation: confirmed }
+}
 function label(field: string) { return field.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase()) }
-function inputType(field: string) { return ['scheduled_at', 'published_at'].includes(field) ? 'datetime-local' : field === 'closes_at' || field === 'starts_on' || field === 'ends_on' ? 'date' : field === 'is_public' || field === 'featured' || field === 'consent_public' ? 'checkbox' : ['description', 'body', 'excerpt', 'meta_description', 'subjects', 'qualifications', 'duties', 'terms', 'how_to_apply'].includes(field) ? 'textarea' : 'text' }
+function inputType(field: string) { return ['scheduled_at', 'published_at'].includes(field) ? 'datetime-local' : field === 'closes_at' || field === 'starts_on' || field === 'ends_on' ? 'date' : field === 'is_public' || field === 'featured' || field === 'consent_public' || field === 'cover_consent_public' ? 'checkbox' : ['description', 'body', 'excerpt', 'meta_description', 'subjects', 'qualifications', 'duties', 'terms', 'how_to_apply'].includes(field) ? 'textarea' : 'text' }
 
 async function uploadFiles(event: Event) {
   const input = event.target as HTMLInputElement
@@ -97,7 +101,7 @@ async function save() {
   saving.value = true; error.value = ''; message.value = ''
   try {
     const values = { ...form.value }
-    for (const field of ['featured', 'is_public', 'consent_public']) if (field in values) values[field] = Boolean(values[field])
+    for (const field of ['featured', 'is_public', 'consent_public', 'cover_consent_public']) if (field in values) values[field] = Boolean(values[field])
     for (const field of ['scheduled_at', 'published_at']) if (typeof values[field] === 'string' && values[field]) values[field] = new Date(String(values[field])).toISOString()
     if (values.status === 'published' && !values.published_at) values.published_at = values.scheduled_at || new Date().toISOString()
     if (typeof values.data === 'string' && values.data.trim()) { try { values.data = JSON.parse(values.data) } catch { throw new Error('Check the extra details. They must be valid JSON.') } }
@@ -206,7 +210,7 @@ function shareVacancy(record: SyncRecord) {
         </label>
         <label v-if="['album_photos', 'albums', 'downloads', 'vacancies', 'partners', 'staff_profiles'].includes(active)" class="field"><span>{{ active === 'downloads' ? 'Choose a file' : 'Add photo' }}</span><input type="file" :accept="active === 'downloads' ? '.pdf,.doc,.docx,.xls,.xlsx,image/*' : 'image/*'" :multiple="active === 'album_photos'" @change="uploadFiles"></label>
         <section v-if="active === 'pages'" class="block-editor"><h3>Page sections</h3><p>Choose a section, write its content, then move it into order.</p><label for="block-type">Add a section</label><div class="block-add"><select id="block-type" v-model="form._blockType"><option v-for="type in CMS_BLOCK_TYPES" :key="type" :value="type">{{ label(type) }}</option></select><button type="button" @click="addBlock(String(form._blockType || 'text') as CmsBlockDraft['type'])">Add section</button></div>
-          <article v-for="(block, index) in blocks" :key="block.id || index" class="block"><header><strong>{{ label(block.type) }}</strong><div><button type="button" :disabled="index === 0" :aria-label="`Move section ${index + 1} up`" @click="move(index, -1)">↑</button><button type="button" :disabled="index === blocks.length - 1" :aria-label="`Move section ${index + 1} down`" @click="move(index, 1)">↓</button><button type="button" :aria-label="`Remove section ${index + 1}`" @click="blocks.splice(index, 1)">Remove</button></div></header><label>Heading<input v-model="block.heading"></label><label>Content<textarea v-model="block.body" rows="3"></textarea></label><label>Section details (optional JSON)<textarea rows="2" :value="JSON.stringify(block.data || {})" @change="updateBlockData($event, index)"></textarea></label></article>
+          <article v-for="(block, index) in blocks" :key="block.id || index" class="block"><header><strong>{{ label(block.type) }}</strong><div><button type="button" :disabled="index === 0" :aria-label="`Move section ${index + 1} up`" @click="move(index, -1)">↑</button><button type="button" :disabled="index === blocks.length - 1" :aria-label="`Move section ${index + 1} down`" @click="move(index, 1)">↓</button><button type="button" :aria-label="`Remove section ${index + 1}`" @click="blocks.splice(index, 1)">Remove</button></div></header><label>Heading<input v-model="block.heading"></label><label>Content<textarea v-model="block.body" rows="3"></textarea></label><label class="confirmation-flag"><input type="checkbox" :checked="Boolean(block.data?.needs_school_confirmation)" @change="setConfirmationFlag(index, ($event.target as HTMLInputElement).checked)"><span>Needs school confirmation — editor reminder only</span></label><label>Section details (optional JSON)<textarea rows="2" :value="JSON.stringify(block.data || {})" @change="updateBlockData($event, index)"></textarea></label></article>
         </section>
         <p v-if="message" role="status" class="success">{{ message }}</p><p v-if="error" role="alert" class="error">{{ error }}</p>
         <button class="save-button" :disabled="saving">{{ saving ? 'Saving…' : 'Save on this phone' }}</button>
@@ -218,4 +222,8 @@ function shareVacancy(record: SyncRecord) {
 
 <style scoped>
 .lead{color:#59697a}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tabs button,.new-button,.block-add button,.block header button,.record button,.revisions button{min-height:42px;padding:8px 13px;border:1px solid #b7c2cc;border-radius:9px;background:white;color:#23405f;font:inherit;font-weight:650;white-space:nowrap}.tabs button[aria-pressed=true],.new-button,.save-button{background:#23405f;color:white;border-color:#23405f}.columns{display:grid;grid-template-columns:minmax(250px, .85fr) minmax(320px,1.15fr);gap:18px;align-items:start}.records,.editor{display:grid;gap:12px;padding:18px;background:white;border-radius:14px;box-shadow:0 4px 16px #23405f14}.record{display:flex;gap:7px;align-items:center;border-top:1px solid #e2e8ed;padding-top:12px}.record div{display:grid;gap:4px;flex:1;min-width:0}.record small{color:#59697a}.record .remove{color:#93283b}.field{display:grid;gap:6px;font-weight:650}.field input:not([type=checkbox]),.field textarea,.field select,.block input,.block textarea,.block-add select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #aab6c2;border-radius:9px;font:inherit}.field textarea,.block textarea{resize:vertical}.save-button{min-height:48px;border:0;border-radius:9px;font:700 15px inherit}.empty{color:#59697a}.success{color:#1d6834}.error{color:#a51e32}.block-editor{display:grid;gap:10px;padding-top:12px;border-top:1px solid #dce3e9}.block-editor h3,.block-editor p{margin:0}.block-add{display:grid;grid-template-columns:1fr auto;gap:8px}.block{display:grid;gap:8px;padding:12px;border:1px solid #dce3e9;border-radius:9px}.block header,.revisions div{display:flex;align-items:center;justify-content:space-between;gap:8px}.block header div{display:flex;gap:5px}.block header button{min-height:34px;padding:5px 9px}.block label{display:grid;gap:5px}.revisions{display:grid;gap:8px;border-top:1px solid #dce3e9;padding-top:12px}.revisions div{font-size:13px}@media(max-width:740px){.columns{grid-template-columns:1fr}.tabs{margin-inline:-4px}.records{order:2}.editor{order:1}.record{flex-wrap:wrap}.record div{flex-basis:100%}}
+</style>
+
+<style scoped>
+.block .confirmation-flag{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--kss-gold-tint);color:var(--kss-gold-text);font-size:14px}.block .confirmation-flag input{width:20px;min-height:20px;accent-color:var(--kss-crimson)}
 </style>

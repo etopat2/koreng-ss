@@ -9,7 +9,7 @@ import { queueUpload } from '../../core/sync/uploads'
 
 const route = useRoute(); const router = useRouter()
 const id = typeof route.params.id === 'string' ? route.params.id : ''
-const form = reactive({ title: '', slug: '', excerpt: '', body: '', cover_media: '', category: '', featured: false, scheduled_at: '', status: 'draft' })
+const form = reactive({ title: '', slug: '', excerpt: '', body: '', cover_media: '', cover_consent_public: false, category: '', featured: false, scheduled_at: '', status: 'draft' })
 const error = ref(''); const savedMessage = ref(''); const busy = ref(false)
 const schema = z.object({ title: z.string().trim().min(1), slug: z.string().trim().min(1), body: z.string().trim().min(1) })
 const draftKey = `news-editor:${id || 'new'}`
@@ -72,7 +72,7 @@ async function chooseCover(event: Event) {
       <label class="check-row" for="news-featured"><input id="news-featured" v-model="form.featured" type="checkbox"> Feature this story on the website</label>
       <label for="news-body">Story <span>Required</span></label><textarea id="news-body" v-model="form.body" class="kss-control" rows="10" required />
       <label for="news-schedule">Publish at (leave blank to publish now)</label><input id="news-schedule" v-model="form.scheduled_at" class="kss-control" type="datetime-local">
-      <label for="news-cover">Cover photo</label><input id="news-cover" type="file" accept="image/*" capture="environment" @change="chooseCover"><small v-if="form.cover_media">Photo is {{ savedMessage.includes('waiting') ? 'waiting to upload' : 'queued' }}.</small>
+      <label for="news-cover">Cover photo</label><input id="news-cover" type="file" accept="image/*" capture="environment" @change="chooseCover"><small v-if="form.cover_media">Photo is {{ savedMessage.includes('waiting') ? 'waiting to upload' : 'queued' }}.</small><label v-if="form.cover_media" class="check-row" for="news-photo-consent"><input id="news-photo-consent" v-model="form.cover_consent_public" type="checkbox">I confirm the school has permission to publish this photo</label>
       <p v-if="savedMessage" class="saved-message" role="status">{{ savedMessage }}</p><p v-if="error" class="editor-error" role="alert">{{ error }}</p>
       <div class="editor-actions"><RouterLink class="back-link" to="/news">Cancel</RouterLink><button v-if="id" class="kss-button kss-button--danger" type="button" :disabled="busy" @click="deleteStory">Delete story</button><button class="kss-button kss-button--secondary" type="submit" :disabled="busy">Save draft</button><button class="kss-button kss-button--primary" type="button" :disabled="busy" @click="save(true)">Publish news</button></div>
     </form>
