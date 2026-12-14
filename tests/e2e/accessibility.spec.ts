@@ -50,6 +50,7 @@ test('portal sync centre has no automated axe violations', async ({ page }) => {
   await page.getByLabel('Enter the PIN again').fill('7351')
   await page.getByRole('button', { name: 'Save PIN' }).click()
   await openSyncCentre(page)
+  await expect(page.getByRole('heading', { name: 'Sync Centre', exact: true })).toBeVisible({ timeout: 30_000 })
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(results.violations.map(({ id, impact, help, nodes }) => ({ id, impact, help, nodes: nodes.map(node => ({ target: node.target, summary: node.failureSummary })) }))).toEqual([])
 })

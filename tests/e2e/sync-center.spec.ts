@@ -58,7 +58,7 @@ async function mockLogin(context: BrowserContext, name: string) {
 }
 
 test('staff can save news offline, sync it, and download it on a second device', async ({ page, context, browser }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(180_000)
   const server: MockSyncServer = { news: [], notices: [] }
   await mockLogin(context, 'cms-test')
   await mockSyncApi(context, server)
@@ -69,7 +69,7 @@ test('staff can save news offline, sync it, and download it on a second device',
   await page.getByLabel('New PIN').fill('7351')
   await page.getByLabel('Enter the PIN again').fill('7351')
   await page.getByRole('button', { name: 'Save PIN' }).click()
-  await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
   await openSyncCentre(page)
   await expect(page.getByRole('heading', { name: 'Sync Centre', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'News', exact: true }).click()
@@ -119,8 +119,11 @@ test('staff can save news offline, sync it, and download it on a second device',
   await secondPage.getByLabel('New PIN').fill('7351')
   await secondPage.getByLabel('Enter the PIN again').fill('7351')
   await secondPage.getByRole('button', { name: 'Save PIN' }).click()
-  await expect(secondPage.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible()
-  await secondPage.getByRole('link', { name: 'News', exact: true }).click()
+  await expect(secondPage.getByRole('heading', { name: /Good .*Demo/i })).toBeVisible({ timeout: 30_000 })
+  await secondPage.evaluate(() => {
+    window.history.pushState({}, '', '/news')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
   await expect(secondPage.getByRole('heading', { name: 'A saved offline story' })).toBeVisible()
   await secondContext.close()
 

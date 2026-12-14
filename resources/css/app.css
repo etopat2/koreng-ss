@@ -24,6 +24,52 @@
     src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2');
 }
 
+:root[data-theme='dark'] .workspace-content .editor,
+:root[data-theme='dark'] .workspace-content .notice-form,
+:root[data-theme='dark'] .workspace-content .summary,
+:root[data-theme='dark'] .workspace-content .panel {
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme='dark'] .workspace-content .editor label span,
+:root[data-theme='dark'] .workspace-content .editor small,
+:root[data-theme='dark'] .workspace-content .notice-form>label span,
+:root[data-theme='dark'] .workspace-content .summary span,
+:root[data-theme='dark'] .workspace-content .panel>p {
+    color: var(--text-secondary);
+}
+
+:root[data-theme='dark'] .workspace-content .kss-control,
+:root[data-theme='dark'] .workspace-content .secondary,
+:root[data-theme='dark'] .workspace-content .panel button,
+:root[data-theme='dark'] .workspace-content .panel li button {
+    color: var(--text-primary);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+}
+
+:root[data-theme='dark'] .workspace-content .editor .back-link,
+:root[data-theme='dark'] .workspace-content .notice-form .form-actions a {
+    color: var(--text-link);
+}
+
+:root[data-theme='dark'] .workspace-content .panel li,
+:root[data-theme='dark'] .workspace-content .group,
+:root[data-theme='dark'] .workspace-content .conflict {
+    border-color: var(--border-subtle);
+}
+
+:root[data-theme='high-contrast'] .workspace-content .editor,
+:root[data-theme='high-contrast'] .workspace-content .notice-form,
+:root[data-theme='high-contrast'] .workspace-content .summary,
+:root[data-theme='high-contrast'] .workspace-content .panel {
+    border: 2px solid currentColor;
+    box-shadow: none;
+}
+
 @font-face {
     font-family: Poppins;
     font-style: normal;

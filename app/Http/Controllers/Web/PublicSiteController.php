@@ -213,7 +213,12 @@ class PublicSiteController
         return md5($stamp);
     }
 
-    /** @param \Closure(): EloquentCollection<int, mixed> $query @return EloquentCollection<int, mixed> */
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  \Closure(): EloquentCollection<int, TModel>  $query
+     * @return EloquentCollection<int, TModel>
+     */
     private function cachedModelCollection(string $key, \Closure $query): EloquentCollection
     {
         $store = $this->cache->store();

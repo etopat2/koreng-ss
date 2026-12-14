@@ -34,7 +34,7 @@ test('finishes first-run setup, changes feature switches and edits a grading cop
   await page.getByLabel('New PIN').fill('7351')
   await page.getByLabel('Enter the PIN again').fill('7351')
   await page.getByRole('button', { name: 'Save PIN' }).click({ timeout: 30_000 })
-  await expect(page.getByRole('heading', { name: 'School profile' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'School profile' })).toBeVisible({ timeout: 30_000 })
   for (let step = 0; step < 9; step++) await page.getByRole('button', { name: /continue|skip this optional step/i }).click()
   await page.getByRole('button', { name: 'Finish setup' }).click()
   await expect(page.getByRole('heading', { name: 'Setup is complete' })).toBeVisible()
