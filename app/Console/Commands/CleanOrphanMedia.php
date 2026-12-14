@@ -29,6 +29,14 @@ class CleanOrphanMedia extends Command
                 }
             }
         }
+        if (Schema::hasTable('settings')) {
+            foreach (DB::table('settings')->where('group', 'brand')->whereIn('key', ['logo.crest', 'logo.horizontal', 'logo.mark', 'signature_image', 'stamp_image'])->pluck('value') as $storedValue) {
+                $value = json_decode((string) $storedValue, true);
+                if (is_string($value) && preg_match('/([0-9A-HJKMNP-TV-Z]{26})$/', $value, $matches) === 1) {
+                    $references->push($matches[1]);
+                }
+            }
+        }
         $orphans = DB::table('sync_uploads')->where('created_at', '<', now()->subDays($keepDays))
             ->when($references->isNotEmpty(), fn ($query) => $query->whereNotIn('id', $references->filter(fn ($value) => is_string($value) && strlen($value) === 26)->unique()->values()))
             ->get();

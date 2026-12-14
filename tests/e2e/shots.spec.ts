@@ -128,7 +128,7 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
 
   for (const [name, route, heading] of routes) {
     await navigateSpa(page, route)
-    await expect(page.locator('h1').first()).toHaveText(heading)
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
     if (name === 'settings-calendar') await expect(page.getByRole('alert')).toHaveCount(0)
     await capture(page, name, viewport.name, theme)
     if (name === 'settings-structure') {

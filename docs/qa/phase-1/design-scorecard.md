@@ -32,7 +32,7 @@ The after set contains 66 captures (11 screens Ã— 3 viewport widths Ã— 2 b
 | Lock screen | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add clearer lock-state illustration; refine keypad feedback; validate low-end phone timing. |
 | Home | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 3.9 | Improve empty-state text/illustration spacing; finish calendar onboarding; verify the fixed mobile bar never obscures actions. |
 | Settings overview | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 3 | 3 | 4 | 2.9 | Move into the shared portal shell; reduce navigation density on phones; add clear save/preview states. |
-| Settings brand | 3 | 3 | 4 | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 2.9 | Rework long mobile form into sections; keep all controls within the viewport; add a sticky save bar. |
+| Settings brand | 3 | 3 | 4 | 3 | 2 | 3 | 3 | 4 | 4 | 4 | 3.3 | Reduce remaining mobile form density; generate light/dark, favicon/PWA and social variants; use the saved logo variants in document previews. |
 | Settings calendar | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 3 | 3 | 3 | 2.8 | Present dates as a usable timeline; add sample-backed after captures; refine mobile record editing. |
 | News editor | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 3.7 | Add distraction-free writing mode; improve editor spacing and title hierarchy; replace broken brand mark in the shell header. |
 | Notice editor | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add distraction-free writing mode; group audience and date controls; improve save confirmation feedback. |
@@ -40,7 +40,7 @@ The after set contains 66 captures (11 screens Ã— 3 viewport widths Ã— 2 b
 | Style guide | 4 | 3 | 4 | 4 | 2 | 3 | 4 | 4 | 4 | 3 | 3.5 | Break the long catalogue into navigable sections; improve mobile preview density; add a reduced-data preview control. |
 | Public home | 4 | 3 | 4 | 3 | 3 | 3 | 3 | 3 | 4 | 4 | 3.4 | Continue under Prompt 1.15; replace placeholder school imagery; refine mobile header and section rhythm. |
 
-After captures: [`shots/after/`](shots/after/). The home dashboard and login are the strongest reviewed screens. Settings brand and calendar are weakest, followed by the long mobile style guide. These are candid scores; the 4/5-per-dimension acceptance bar is not yet met across this broad screen set.
+After captures: [`shots/after/`](shots/after/). The home dashboard and login are the strongest reviewed screens. Settings calendar and audit are weakest, followed by the long mobile style guide. Brand uploads now support a center crop with zoom, but the long settings form still keeps this screen below 4/5. These are candid scores; the 4/5-per-dimension acceptance bar is not yet met across this broad screen set.
 
 ## Prompt 1.15 public screens (2026-12-14)
 

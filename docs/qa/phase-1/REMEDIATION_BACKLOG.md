@@ -19,7 +19,7 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 
 ## Settings (FR-SET)
 - [~] SET-01 Setup wizard fully guided and validated; fees step links to 2.03 with clear "later" state (1.16)
-- [ ] SET-02 Branding media: upload, crop, resize, light/dark variants, favicon/app icon generation, signature/stamp (1.16)
+- [~] SET-02 Branding media: crop/zoom upload, processed WebP variants, selected public logos, private signatures/stamps; generated light/dark, favicon/PWA and social variants remain (1.16)
 - [~] SET-03 School profile completeness: socials, map, contacts, statements; mark items needing school confirmation (1.16, 1.19)
 - [~] SET-04 Calendar: holidays, exam windows, results-release dates, events feeding website/ICS (1.16)
 - [~] SET-05 Academic structure: subject papers, pass marks, class records, class colours; teacher assignments `[D] -> 3.01` (1.16)
@@ -80,4 +80,4 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [ ] N-07 Clean committed release `v0.1.1`, rerun all suites, update coverage/summary docs (1.19)
 - [ ] N-08 Content verification checklist for school leadership (facts, policies, contacts, roles, grading defaults, privacy) (1.19)
 
-Prompt 1.16 implementation status on 2026-12-14: [~] SET-01, SET-03..06, SET-08, SET-11, SET-13..15 and A-04 have implementation foundations but still need the remaining items and/or the 4/5 visual acceptance bar. SET-02 branding upload/variant generation is not implemented. SET-07 is deferred to Phase 2.03 as required. SET-12 module-wide server-side feature gating remains open. A mobile CMS E2E path now covers local scheduled save and mocked revision restore; live publish/restore integration and the 4/5 UI bar remain open. See the Prompt 1.16 entry in REMEDIATION_LOG.md for evidence and limits.
+Prompt 1.16 implementation status on 2026-12-14: [~] SET-01..06, SET-08, SET-11, SET-13..15 and A-04 have implementation foundations but still need the remaining items and/or the 4/5 visual acceptance bar. SET-02 now has crop/zoom upload, processed WebP variants, and public/private asset routes; generated light/dark, favicon/PWA and social variants remain. SET-07 is deferred to Phase 2.03 as required. SET-12 module-wide server-side feature gating remains open. A mobile CMS E2E path covers local scheduled save and mocked revision restore; live publish/restore integration and the 4/5 UI bar remain open. See the Prompt 1.16 entry in REMEDIATION_LOG.md for evidence and limits.

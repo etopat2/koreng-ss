@@ -13,6 +13,7 @@ test('brand colour and tagline update the portal without a rebuild', async ({ pa
       await route.fulfill({ json: { data: { token: 'settings-test-token', user: { id: 'admin-1', name: 'School Admin' }, roles: ['System Administrator'], permissions: ['settings.view', 'settings.manage'], settings: {} } } }); return
     }
     if (url.pathname.endsWith('/settings/public')) { await route.fulfill({ json: { data: { brand } } }); return }
+    if (url.pathname.endsWith('/settings/brand/media') && route.request().method() === 'POST') { await route.fulfill({ status: 201, json: { data: { id: '01J1KORENGBRANDASSET000001', purpose: 'crest', setting_value: '/brand-media/01J1KORENGBRANDASSET000001', widths: [480, 960], image_ready: true }, meta: {} } }); return }
     if (url.pathname.endsWith('/settings/brand') && route.request().method() === 'GET') { await route.fulfill({ json: { data: brand } }); return }
     if (url.pathname.endsWith('/settings/brand') && route.request().method() === 'PUT') {
       brand = route.request().postDataJSON().data as Record<string, unknown>
@@ -31,6 +32,10 @@ test('brand colour and tagline update the portal without a rebuild', async ({ pa
   await page.getByRole('link', { name: 'Settings' }).last().click()
   await page.getByRole('link', { name: 'Brand', exact: true }).click()
   await page.getByLabel('Tagline').fill('Learning opens new doors')
+  await page.getByLabel('Crop zoom for the next image').fill('1.4')
+  await page.getByLabel('Upload Crest image URL').setInputFiles('public/brand/koreng-crest-512.png')
+  await expect(page.getByText('Cropped image ready. Save settings to use it across the school.')).toBeVisible()
+  await expect(page.getByRole('complementary').getByRole('img', { name: 'Crest on dark background' })).toHaveAttribute('src', /^blob:/)
   await page.getByLabel('crimson', { exact: true }).evaluate(element => {
     const input = element as HTMLInputElement
     input.value = '#23405F'

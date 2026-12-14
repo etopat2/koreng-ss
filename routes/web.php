@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\BrandMediaController;
 use App\Http\Controllers\Web\PublicDownloadController;
 use App\Http\Controllers\Web\PublicFormsController;
 use App\Http\Controllers\Web\PublicMediaController;
@@ -25,6 +26,7 @@ Route::get('/vacancies', fn (PublicSiteController $site) => $site->listing('vaca
 Route::get('/vacancies/{slug}', fn (string $slug, PublicSiteController $site) => $site->detail('vacancies', $slug))->name('public.vacancies.show');
 Route::get('/events.ics', [PublicSiteController::class, 'calendarFeed'])->name('public.events.ics');
 Route::get('/media/{id}/{width?}', [PublicMediaController::class, 'image'])->whereUlid('id')->whereNumber('width')->name('public.media.image');
+Route::get('/brand-media/{id}', [BrandMediaController::class, 'publicImage'])->whereUlid('id')->name('public.brand-media.image');
 Route::get('/downloads/{slug}/file', [PublicDownloadController::class, 'download'])->name('public.downloads.file');
 foreach (['events', 'gallery', 'downloads', 'staff', 'leadership'] as $publicList) {
     Route::get('/'.$publicList, fn (PublicSiteController $site) => $site->listing($publicList))->name('public.'.$publicList);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { apiFetch } from '../../core/api'
 import { portalDb } from '../../core/db'
@@ -35,6 +35,10 @@ const notice = ref('')
 const loading = ref(false)
 const alevelEnabled = ref(false)
 const strictClassColours = ref(false)
+const brandZoom = ref(1)
+const brandUploading = ref('')
+const brandPreviews = reactive<Record<string, string>>({})
+const brandAssetKeys = ['logo.crest', 'logo.horizontal', 'logo.mark', 'signature_image', 'stamp_image']
 const canManage = computed(() => connectivity.state === 'online' && auth.can('settings.manage'))
 const defaults: Record<string, Record<string, unknown>> = {
   brand: { 'logo.crest': '/brand/koreng-crest.svg', 'logo.horizontal': '/brand/koreng-logo-horizontal.svg', 'logo.mark': '/brand/koreng-mark.svg', tagline: 'Unity Fosters Change', strapline: '', 'colors.crimson': '#C8203F', 'colors.crimson-700': '#A91834', 'colors.ribbon': '#EB2351', 'colors.navy': '#23405F', 'colors.navy-900': '#15293F', 'colors.navy-100': '#E3EAF2', 'colors.green': '#1E7A3C', 'colors.green-bright': '#00A04A', 'colors.green-tint': '#E3F4E9', 'colors.sky': '#3F99CB', 'colors.sky-text': '#1F6F9F', 'colors.sky-tint': '#E6F2F9', 'colors.gold': '#F4B01E', 'colors.gold-tint': '#FEF3D6', 'colors.coral': '#EB4342', 'colors.ink': '#14202B', 'colors.slate': '#5B6B7A', 'colors.line': '#DCE4EC', 'colors.mist': '#F4F7FA', font: 'source-sans-3', letterhead_lines: [], signature_image: '', stamp_image: '' },
@@ -47,7 +51,8 @@ const defaults: Record<string, Record<string, unknown>> = {
 }
 const fieldLabels: Record<string, string> = { 'logo.crest': 'Crest image URL', 'logo.horizontal': 'Horizontal logo URL', 'logo.mark': 'Favicon or app mark URL', tagline: 'Tagline', strapline: 'Strapline', font: 'Approved font', letterhead_lines: 'Letterhead lines', signature_image: 'Signature image URL', stamp_image: 'Stamp image URL', name: 'Official school name', short_name: 'Short school name', motto: 'Motto', established_year: 'Established year', village: 'Village', parish: 'Parish', sub_county: 'Sub-county', district: 'District', country: 'Country', address: 'Address', phone: 'Phone', alternate_phone: 'Alternate phone', email: 'Email', secretary_email: 'Secretary email for website enquiries', map_pin: 'Map pin (latitude, longitude)', centre_number: 'UNEB centre number', emis_number: 'EMIS number', confirmation_items: 'Needs school confirmation (comma separated reminders)', hours: 'Opening hours (day = hours, separated by semicolons)', vision: 'Vision', mission: 'Mission', values: 'Core values (comma separated)', history: 'School history', social_links: 'Social links (comma separated URLs)', website_domain: 'Website domain', hero_heading: 'Homepage headline', hero_intro: 'Homepage introduction', hero_photo_url: 'Approved homepage photo URL or media ID', hero_photo_alt: 'Homepage photo description', hero_photo_caption: 'Homepage photo caption', hero_primary_label: 'Main button label', hero_secondary_label: 'Second button label', show_figures: 'Show school figures', show_story: 'Show story teaser', show_values: 'Show Why Koreng cards', show_events: 'Show upcoming events', show_news: 'Show latest news', show_vacancies: 'Show vacancies', show_gallery: 'Show gallery teaser', show_partners: 'Show partners', show_cta: 'Show contact banner', news_count: 'Number of news cards', vacancy_count: 'Number of vacancies', section_order: 'Homepage section order (comma separated keys)', cookie_notice: 'Cookie choice message', policy_version: 'Privacy notice version', student_retention_years: 'Student record retention (years)', public_photo_default: 'Allow public photos by default' }
 const objectValue = (key: string) => values[key]
-const inputs = computed(() => Object.keys(defaults[group.value] || {}))
+const inputs = computed(() => Object.keys(defaults[group.value] || {}).filter(key => group.value !== 'brand' || !key.startsWith('colors.')))
+const brandColourInputs = computed(() => Object.keys(defaults.brand).filter(key => key.startsWith('colors.')))
 const assessmentSummary = computed(() => {
   const config = values.configuration as { types?: Array<{ name?: string; weight?: number }>; aggregation?: string; scales?: string[] } | undefined
   if (!config || !Array.isArray(config.types)) return 'Add assessment types and their weights. These settings describe the plan; the marks engine is scheduled for Phase 3.'
@@ -82,6 +87,7 @@ async function loadGroup() {
     if (!response.ok) throw new Error(response.status === 403 ? 'Your account can view these settings but cannot open this editor.' : 'We could not load these settings.')
     const body = await response.json() as { data: Record<string, unknown> }
     Object.assign(values, body.data)
+    if (group.value === 'brand') await loadPrivateBrandPreviews()
     await portalDb.cache.put({ id: cacheId, value: body.data })
   } catch (problem) {
     const cached = await portalDb.cache.get(cacheId)
@@ -89,6 +95,53 @@ async function loadGroup() {
     else Object.assign(values, defaults[group.value])
     if (connectivity.state === 'online') error.value = problem instanceof Error ? problem.message : 'We could not load these settings.'
   } finally { loading.value = false }
+}
+async function loadPrivateBrandPreviews() {
+  for (const key of ['signature_image', 'stamp_image']) {
+    const path = String(values[key] || '')
+    if (!/^\/api\/v1\/settings\/brand\/media\/[0-9A-HJKMNP-TV-Z]{26}$/.test(path)) continue
+    const response = await apiFetch(path)
+    if (!response.ok) continue
+    const old = brandPreviews[key]
+    if (old?.startsWith('blob:')) URL.revokeObjectURL(old)
+    brandPreviews[key] = URL.createObjectURL(await response.blob())
+  }
+}
+async function uploadBrandAsset(event: Event, key: string) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!file.type.startsWith('image/')) { error.value = 'Choose an image file for this school asset.'; return }
+  if (!canManage.value) { error.value = 'Connect to the internet and sign in as a settings administrator to upload images.'; return }
+  brandUploading.value = key; error.value = ''; notice.value = ''
+  try {
+    const bitmap = await createImageBitmap(file)
+    const aspect = ['logo.horizontal', 'signature_image'].includes(key) ? 3 : 1
+    const cropWidth = Math.min(bitmap.width, bitmap.height * aspect) / brandZoom.value
+    const cropHeight = cropWidth / aspect
+    const canvas = document.createElement('canvas')
+    canvas.width = aspect === 1 ? 1024 : 1536
+    canvas.height = Math.round(canvas.width / aspect)
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Image crop is not available on this device.')
+    context.drawImage(bitmap, (bitmap.width - cropWidth) / 2, (bitmap.height - cropHeight) / 2, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('This image could not be prepared.')), 'image/webp', 0.9))
+    const upload = new FormData()
+    upload.append('file', new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.webp`, { type: blob.type || 'image/webp' }))
+    upload.append('purpose', key === 'logo.crest' ? 'crest' : key === 'logo.horizontal' ? 'horizontal' : key === 'logo.mark' ? 'mark' : key)
+    const response = await apiFetch('/api/v1/settings/brand/media', { method: 'POST', body: upload })
+    const body = await response.json().catch(() => ({})) as { data?: { setting_value?: string }; message?: string }
+    if (!response.ok || !body.data?.setting_value) throw new Error(body.message || 'This image could not be uploaded. Please try again.')
+    const previous = brandPreviews[key]
+    if (previous?.startsWith('blob:')) URL.revokeObjectURL(previous)
+    values[key] = body.data.setting_value
+    brandPreviews[key] = URL.createObjectURL(blob)
+    notice.value = 'Cropped image ready. Save settings to use it across the school.'
+  } catch (problem) {
+    error.value = problem instanceof Error ? problem.message : 'This image could not be uploaded. Please try again.'
+  } finally { brandUploading.value = '' }
 }
 async function saveGroup() {
   notice.value = ''; error.value = ''
@@ -199,6 +252,7 @@ async function saveClassColourRule() {
 function printClassColours() { window.print() }
 watch(page, async value => { rows.value = []; audit.value = []; if (group.value) await loadGroup(); else if (value === 'calendar') await loadCollection('years'); else if (value === 'structure') { await loadCollection('levels'); await loadAcademicFeatures() } else if (value === 'audit') await loadAudit() }, { immediate: true })
 onMounted(() => { void settings.load() })
+onBeforeUnmount(() => { for (const url of Object.values(brandPreviews)) if (url.startsWith('blob:')) URL.revokeObjectURL(url) })
 </script>
 
 <template>
@@ -208,18 +262,21 @@ onMounted(() => { void settings.load() })
       <section v-if="!page" class="settings-cards" aria-label="Settings groups"><RouterLink v-for="item in [['Brand','Set the school logo, colours and document style.','/settings/brand'],['School profile','Keep school contact and location details up to date.','/settings/school'],['Academic calendar','Set school years, terms and key dates.','/settings/calendar'],['Academic structure','Manage levels, streams, subjects and classes.','/settings/structure'],['Assessment setup','Configure assessment weights and scales.','/settings/assessment'],['Document templates','Build letters, receipts, certificates and IDs.','/settings/templates'],['Workflow settings','Set approvals, application forms and rubrics.','/settings/workflows'],['School labels and formats','Edit school terms, dates and number formats.','/settings/localisation'],['Settings audit','Review and restore non-private values.','/settings/audit']]" :key="item[0]" class="settings-card" :to="item[2]"><span class="settings-card-icon" aria-hidden="true">✦</span><strong>{{ item[0] }}</strong><span>{{ item[1] }}</span><b>Open settings →</b></RouterLink></section>
       <template v-else-if="group">
         <div v-if="loading" class="settings-card" role="status">Loading saved settings…</div>
-        <div v-else class="settings-editor" :class="{ 'brand-editor': group === 'brand' }"><section class="settings-form" aria-label="Settings form"><HelpTip text="Saved changes update the school settings for everyone. You can still review the last saved copy when offline." /><p v-if="group === 'school'" class="settings-warning">Needs school confirmation: {{ Array.isArray(values.confirmation_items) ? values.confirmation_items.join(', ') : '' }}</p>
+        <div v-else class="settings-editor" :class="{ 'brand-editor': group === 'brand' }"><section class="settings-form" :class="{ 'brand-form': group === 'brand' }" aria-label="Settings form"><HelpTip text="Saved changes update the school settings for everyone. You can still review the last saved copy when offline." /><p v-if="group === 'school'" class="settings-warning">Needs school confirmation: {{ Array.isArray(values.confirmation_items) ? values.confirmation_items.join(', ') : '' }}</p>
+          <label v-if="group === 'brand'" class="settings-field crop-control">Crop zoom for the next image <input v-model.number="brandZoom" type="range" min="1" max="2.5" step="0.1"><span>{{ brandZoom.toFixed(1) }}× · centered crop</span></label>
           <label v-for="key in inputs" :key="key" class="settings-field"><span>{{ fieldLabels[key] || key }}</span>
             <select v-if="key === 'font'" :value="String(values[key] || '')" @change="setValue(key, ($event.target as HTMLSelectElement).value)"><option value="poppins">Poppins</option><option value="source-sans-3">Source Sans 3</option><option value="source-serif-4">Source Serif 4</option><option value="system">System font</option></select>
             <input v-else-if="key.startsWith('colors.')" type="color" :aria-label="fieldLabels[key] || key.replace('colors.','')" :value="String(values[key] || '#FFFFFF')" @input="setValue(key, ($event.target as HTMLInputElement).value)">
             <input v-else-if="key.startsWith('show_') || key === 'public_photo_default'" type="checkbox" :checked="Boolean(values[key])" @change="values[key] = ($event.target as HTMLInputElement).checked">
             <textarea v-else-if="['vision','mission','history','letterhead_lines','hours','hero_intro','configuration','approvals','student_application_form','staff_application_form','interview_rubric','labels'].includes(key)" :value="parseSetting(key, objectValue(key))" rows="3" @input="setValue(key, ($event.target as HTMLTextAreaElement).value)"></textarea>
             <input v-else :type="key.includes('email') ? 'email' : ['established_year','news_count','vacancy_count','student_retention_years'].includes(key) ? 'number' : 'text'" :value="parseSetting(key, objectValue(key))" @input="setValue(key, ($event.target as HTMLInputElement).value)">
+            <div v-if="group === 'brand' && brandAssetKeys.includes(key)" class="brand-upload"><input type="file" accept="image/jpeg,image/png,image/webp" :aria-label="`Upload ${fieldLabels[key] || key}`" :disabled="!canManage || Boolean(brandUploading)" @change="uploadBrandAsset($event, key)"><small>{{ brandUploading === key ? 'Preparing and uploading image…' : ['signature_image','stamp_image'].includes(key) ? 'Private asset. Only settings administrators can view it.' : 'Public logo. The processed WebP version is served after saving.' }}</small></div>
           </label>
+          <details v-if="group === 'brand'" class="brand-colour-settings"><summary>School brand colours <span>{{ brandColourInputs.length }} colour tokens</span></summary><p>These colours are shared by the portal, public website and school documents.</p><label v-for="key in brandColourInputs" :key="key" class="settings-field"><span>{{ fieldLabels[key] || key.replace('colors.','') }}</span><input type="color" :aria-label="key.replace('colors.','')" :value="String(values[key] || '#FFFFFF')" @input="setValue(key, ($event.target as HTMLInputElement).value)"></label></details>
           <p v-if="group === 'brand' && colorWarning" class="settings-warning" role="status">This colour has {{ colorRatio.toFixed(1) }}:1 contrast on white. Choose a darker shade for small text.</p>
           <p v-if="page === 'assessment'" class="settings-hint">{{ assessmentSummary }}</p><div class="settings-actions"><button class="settings-button secondary" :disabled="!canManage" @click="resetGroup">Reset to Koreng defaults</button><button class="settings-button" :disabled="!canManage" @click="saveGroup">Save settings</button></div>
         </section>
-        <aside v-if="group === 'brand'" class="brand-preview"><h2>Live preview</h2><div class="preview-plate"><img :src="String(values['logo.horizontal'] || '/brand/koreng-logo-horizontal.svg')" alt="School logo preview"><strong>{{ values.tagline }}</strong></div><div class="preview-dark"><img :src="String(values['logo.crest'] || '/brand/koreng-crest.svg')" alt="Crest on dark background"></div><button class="preview-button" :style="{ background: String(values['colors.crimson'] || '#C8203F') }">Example button</button><article><b>Report card header</b><p>{{ values.tagline }}</p><hr>Student name · Class · Term</article><article><b>Receipt header</b><p>{{ values.school_name || 'Koreng Secondary School' }}</p>Payment received</article></aside>
+        <aside v-if="group === 'brand'" class="brand-preview"><h2>Live preview</h2><div class="preview-plate"><img :src="brandPreviews['logo.horizontal'] || String(values['logo.horizontal'] || '/brand/koreng-logo-horizontal.svg')" alt="School logo preview"><strong>{{ values.tagline }}</strong></div><div class="preview-dark"><img :src="brandPreviews['logo.crest'] || String(values['logo.crest'] || '/brand/koreng-crest.svg')" alt="Crest on dark background"></div><button class="preview-button" :style="{ background: String(values['colors.crimson'] || '#C8203F') }">Example button</button><article><b>Report card header</b><p>{{ values.tagline }}</p><img v-if="brandPreviews.signature_image" class="private-brand-preview" :src="brandPreviews.signature_image" alt="Head signature preview"><hr>Student name · Class · Term</article><article><b>Receipt header</b><p>{{ values.school_name || 'Koreng Secondary School' }}</p><img v-if="brandPreviews.stamp_image" class="private-brand-preview" :src="brandPreviews.stamp_image" alt="School stamp preview">Payment received</article></aside>
         <aside v-else-if="group === 'website'" class="brand-preview website-preview"><h2>Homepage preview</h2><div class="preview-plate"><img src="/brand/koreng-mark.svg" alt=""><div><small>Koreng Village · Bukedea</small><strong>{{ values.hero_heading || 'Unity Fosters Change' }}</strong><p>{{ values.hero_intro }}</p></div></div><p>{{ values.show_events ? 'Upcoming events shown' : 'Upcoming events hidden' }} · {{ values.show_gallery ? 'Gallery shown' : 'Gallery hidden' }}</p><a class="preview-button" href="/" target="_blank" rel="noopener">Open public preview</a></aside></div>
       </template>
       <template v-else-if="page === 'calendar'"><div class="settings-toolbar"><button class="settings-button" :disabled="!canManage" @click="loadCollection('years')">Academic years</button><button class="settings-button secondary" :disabled="!canManage" @click="addRecord('years')">Add year</button><button class="settings-button secondary" :disabled="!canManage" @click="loadCollection('terms')">Terms</button><button class="settings-button secondary" :disabled="!canManage" @click="addRecord('terms')">Add term</button><button class="settings-button secondary" :disabled="!canManage" @click="loadCollection('events')">Holidays and events</button><button class="settings-button secondary" :disabled="!canManage" @click="addRecord('events')">Add event</button></div><section class="calendar-timeline"><h2>{{ collection === 'terms' ? 'School terms' : collection === 'events' ? 'Holidays and events' : 'Academic years' }}</h2><div class="timeline-track" aria-label="School year months"><span v-for="month in ['Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']" :key="month">{{ month }}</span></div><article v-for="row in rows" :key="String(row.id)" class="calendar-year"><input v-model="row.name" aria-label="Calendar entry name"><input v-if="collection === 'terms'" v-model.number="row.number" type="number" min="1" max="4" aria-label="Term number"><select v-if="row.kind" v-model="row.kind" aria-label="Calendar event type"><option value="holiday">Holiday</option><option value="exam_window">Exam window</option><option value="results_release">Results release</option><option value="event">School event</option></select><input v-if="row.kind" v-model="row.description" aria-label="Event notes" placeholder="Notes for staff"><label>Starts <input v-model="row.starts_on" type="date" aria-label="Start date"></label><label>Ends <input v-model="row.ends_on" type="date" aria-label="End date"></label><span v-if="row.active">Current year</span><button v-if="row.active === false" :disabled="!canManage" @click="row.active = true; saveRecord(row)">Make current</button><button class="settings-button secondary" :disabled="!canManage" @click="saveRecord(row)">Save dates</button></article><p v-if="!rows.length" class="settings-empty">Nothing has been added here yet. Add an academic year or calendar event.</p></section></template>
@@ -247,5 +304,7 @@ onMounted(() => { void settings.load() })
 :root .settings-page{width:100%;box-sizing:border-box;overflow-x:clip}
 :root .settings-head{width:100%;min-width:0;box-sizing:border-box}
 :root .settings-head nav{width:100%;max-width:100%;min-width:0;overscroll-behavior-x:contain;scrollbar-width:thin}
+.brand-upload{display:grid;gap:4px;padding:10px 12px;border:1px dashed var(--border-strong,#8393a3);border-radius:10px;background:var(--surface-2,#f4f7fa)}.brand-upload input{min-height:40px!important;padding:6px!important}.brand-upload small,.crop-control span{font-size:13px;color:var(--text-secondary,#5b6b7a)}.crop-control input[type=range]{width:100%;accent-color:var(--kss-crimson,#c8203f)}.private-brand-preview{display:block;max-width:220px;max-height:72px;object-fit:contain;margin:8px 0}
+.brand-colour-settings{padding:12px;border:1px solid var(--border-subtle,#dce4ec);border-radius:12px;background:var(--surface-2,#f4f7fa)}.brand-colour-settings summary{cursor:pointer;font-weight:750}.brand-colour-settings summary span{float:right;color:var(--text-secondary,#5b6b7a);font-size:13px;font-weight:500}.brand-colour-settings>p{color:var(--text-secondary,#5b6b7a);font-size:14px}.brand-form .settings-actions{position:sticky;bottom:8px;z-index:3;padding:10px;background:var(--surface-1,#fff);border:1px solid var(--border-subtle,#dce4ec);border-radius:12px;box-shadow:0 4px 14px #14202b24}
 .class-colour{display:flex;align-items:center;gap:6px}.class-colour i{width:22px;height:22px;border:1px solid currentColor;border-radius:50%}@media print{.print-hide,.settings-head,.settings-toolbar button{display:none!important}}
 </style>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AcademicSettingsController;
 use App\Http\Controllers\Api\V1\AdvancedSettingsController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BrandMediaController;
 use App\Http\Controllers\Api\V1\CmsRevisionController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DocumentTemplateController;
@@ -29,10 +30,13 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
     ]))->name('api.v1.health');
 
     Route::get('/settings/public', [SettingsController::class, 'public'])->name('api.v1.settings.public');
+    Route::get('/brand-media/{id}', [BrandMediaController::class, 'publicImage'])->whereUlid('id')->name('api.v1.brand-media.public');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('api.v1.auth.login');
     Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:login')->name('api.v1.auth.password.forgot');
     Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:login')->name('api.v1.auth.password.reset');
     Route::middleware(['auth:sanctum', 'device.active'])->group(function (): void {
+        Route::post('/settings/brand/media', [BrandMediaController::class, 'store'])->name('api.v1.settings.brand-media.store');
+        Route::get('/settings/brand/media/{id}', [BrandMediaController::class, 'privateImage'])->whereUlid('id')->name('api.v1.settings.brand-media.private');
         Route::post('/uploads', [UploadController::class, 'store'])->name('api.v1.uploads.store');
         Route::get('/cms/downloads/{id}/signed-link', [PublicDownloadController::class, 'signedUrl'])->whereUlid('id')->name('api.v1.cms.downloads.signed-link');
         Route::get('/website/enquiries', [PublicInboxController::class, 'enquiries'])->name('api.v1.website.enquiries.index');
