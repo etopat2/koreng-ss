@@ -8,6 +8,7 @@ use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\User;
+use App\Support\Settings\SettingStore;
 use Database\Seeders\SchoolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
@@ -65,6 +66,11 @@ it('keeps A-Level combinations and active A-Level levels behind the feature swit
         ->assertUnprocessable()->assertJsonValidationErrors(['active']);
     $this->postJson('/api/v1/academics/combinations', ['code' => 'PCM', 'name' => 'Physics, Chemistry, Mathematics', 'subjects' => ['PHY', 'CHE', 'MTC']])
         ->assertNotFound();
+
+    app(SettingStore::class)->update('features', ['alevel.enabled' => true]);
+    $this->getJson('/api/v1/academics/combinations')->assertOk();
+    $this->putJson('/api/v1/academics/levels/'.$level->id, ['code' => 'S5', 'name' => 'Senior 5', 'stage' => 'A', 'active' => true])
+        ->assertOk()->assertJsonPath('data.active', true);
 });
 
 it('stores school classes with scoped academic links and warns about duplicate colours', function (): void {
