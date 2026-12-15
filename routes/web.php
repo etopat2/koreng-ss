@@ -8,8 +8,26 @@ use App\Http\Controllers\Web\PublicFormsController;
 use App\Http\Controllers\Web\PublicMediaController;
 use App\Http\Controllers\Web\PublicSiteController;
 use App\Support\Brand\Contrast;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+Route::get('/manifest.webmanifest', function () {
+    $manifestPath = public_path('build/manifest.webmanifest');
+    abort_unless(is_file($manifestPath), 404);
+
+    return response()->file($manifestPath, ['Content-Type' => 'application/manifest+json; charset=utf-8', 'Cache-Control' => 'no-cache']);
+});
+Route::get('/build/fonts/{font}', function (string $font) {
+    abort_unless(preg_match('/^[A-Za-z0-9_-]+\.woff2$/', $font) === 1, 404);
+    $fontPath = public_path('fonts/'.$font);
+    abort_unless(is_file($fontPath), 404);
+
+    return response()->file($fontPath, ['Cache-Control' => 'public, max-age=31536000, immutable']);
+})->where('font', '[A-Za-z0-9_.-]+');
 Route::get('/', [PublicSiteController::class, 'home'])->name('public.home');
 Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('public.sitemap');
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('public.robots');
@@ -38,18 +56,27 @@ foreach (['about', 'history', 'academics', 'admissions', 'fees', 'student-life',
 
 require __DIR__.'/styleguide.php';
 
-Route::view('/portal/{path?}', 'portal')->where('path', '.*')->name('portal');
+Route::get('/portal/{path?}', fn () => response()->view('portal')->header('Cache-Control', 'public, max-age=0, must-revalidate'))
+    ->withoutMiddleware([AddQueuedCookiesToResponse::class, EncryptCookies::class, PreventRequestForgery::class, ShareErrorsFromSession::class, StartSession::class])
+    ->where('path', '.*')->name('portal');
 Route::get('/sw.js', function () {
-    abort_unless(is_file(public_path('portal-sw.js')), 404);
-    $contents = file_get_contents(public_path('portal-sw.js'));
-    abort_if($contents === false, 404);
+    $workerPath = public_path('build/sw.js');
+    abort_unless(is_file($workerPath), 404);
 
-    return response($contents, 200, [
-        'Content-Type' => 'application/javascript; charset=utf-8',
+    return response()->file($workerPath, [
         'Service-Worker-Allowed' => '/',
         'Cache-Control' => 'no-cache',
     ]);
 });
+Route::get('/workbox-{workboxFile}.js', function (string $workboxFile) {
+    $runtimePath = public_path('build/workbox-'.$workboxFile.'.js');
+    abort_unless(preg_match('/^[A-Za-z0-9_-]+$/', $workboxFile) === 1 && is_file($runtimePath), 404);
+
+    return response()->file($runtimePath, [
+        'Content-Type' => 'application/javascript; charset=utf-8',
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
+})->where('workboxFile', '[A-Za-z0-9_-]+');
 
 Route::get('/password/reset/{token}', fn (string $token) => view('identity.password-reset', [
     'token' => $token,

@@ -34,6 +34,7 @@ const searchQuery = ref('')
 const searchInput = ref<HTMLInputElement | null>(null)
 const installEvent = ref<Event | null>(null)
 const updateReady = ref(false)
+const revocationPending = computed(() => auth.revocationPending)
 const homeAnnouncements = ref<SyncRecord[]>([])
 const homeEvents = ref<Array<{ id: string; title: string; date: string; detail: string }>>([])
 const termProgress = ref<{ value: number; label: string; detail: string } | null>(null)
@@ -121,6 +122,7 @@ async function applyUpdate() {
   navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
   registration.waiting.postMessage({ type: 'SKIP_WAITING' })
 }
+async function eraseRevokedDevice() { await auth.confirmRevocationWipe(); await router.replace('/login') }
 </script>
 
 <template>
@@ -138,6 +140,13 @@ async function applyUpdate() {
       <p v-if="connectivity.state !== 'online'" class="portal-notice">You need an internet connection for password sign-in.</p>
     </section>
   </main>
+  <div v-if="revocationPending" class="portal-revocation-backdrop">
+    <section class="portal-revocation-card" role="alertdialog" aria-modal="true" aria-labelledby="revocation-title">
+      <h2 id="revocation-title">This device has been signed out</h2>
+      <p>We tried to send pending work before signing out. Anything still waiting stays on this phone until you erase it.</p>
+      <button class="portal-primary" @click="eraseRevokedDevice">Erase school data from this phone</button>
+    </section>
+  </div>
   <main v-else-if="pageType === 'setup-pin' || pageType === 'unlock'" class="portal-auth-page">
     <section class="portal-auth-card" aria-labelledby="pin-title">
       <img class="portal-crest" :src="crestLogo" alt="Koreng Secondary School crest">
@@ -173,4 +182,5 @@ async function applyUpdate() {
 
 <style>
 @import '../portal.css';
+.portal-revocation-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:#0c1826b8}.portal-revocation-card{width:min(100%,480px);display:grid;gap:14px;padding:24px;border-radius:24px;background:var(--surface-1,#fff);color:var(--text-primary,#14202b);box-shadow:0 24px 80px #0004}.portal-revocation-card h2,.portal-revocation-card p{margin:0}
 </style>

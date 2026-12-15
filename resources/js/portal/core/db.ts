@@ -89,3 +89,9 @@ export async function resetSyncData(): Promise<void> {
     await Promise.all([portalDb.meta.clear(), portalDb.outbox.clear(), portalDb.conflicts.clear(), portalDb.uploads.clear(), ...collectionNames.map(name => portalDb.table(name).clear())])
   })
 }
+
+export async function wipeDeviceData(): Promise<void> {
+  await portalDb.transaction('rw', portalDb.tables, async () => {
+    await Promise.all(portalDb.tables.map(table => table.clear()))
+  })
+}

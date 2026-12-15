@@ -4,6 +4,7 @@ import { useAuthStore } from '../auth'
 import { collectionNames, portalDb, type OutboxItem, type SyncConflict } from '../db'
 import { syncRegistry, type SyncCollection } from './registry.generated'
 import { applyServerEnvelope, type ServerEnvelope } from './repository'
+import { recordSessionTransfer, requiresTransferApproval } from '../data-usage'
 
 export type SyncSnapshot = {
   state: 'offline' | 'syncing' | 'synced' | 'attention'
@@ -109,7 +110,6 @@ export class SyncEngine {
     const response = await this.transport('/api/v1/sync/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_id: localDeviceId(), client_time: new Date().toISOString(), mutations }) })
     const body = await response.json().catch(() => ({})) as PushResponse & { code?: string }
     if (response.status === 401 && body.code === 'device_revoked') {
-      window.dispatchEvent(new CustomEvent('kss-device-revoked'))
       throw new Error('This device has been signed out. Your saved changes remain on this device.')
     }
     if (!response.ok) throw new Error('Changes could not sync yet. They are still saved on this device.')
@@ -241,12 +241,16 @@ export class SyncEngine {
   async uploadNow(id: string): Promise<void> {
     const upload = await portalDb.uploads.get(id)
     if (!upload) return
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; type?: string; effectiveType?: string } }).connection
-    if ((connection?.saveData || connection?.type === 'cellular') && upload.size > 1_000_000 && !upload.metered_override) return
+    if (requiresTransferApproval(upload.size, upload.metered_override)) {
+      await portalDb.uploads.update(id, { last_error: 'Waiting for Wi-Fi or your one-time approval to use mobile data.' })
+      await this.refreshCounts()
+      return
+    }
     try {
       const form = new FormData(); form.append('file', upload.blob, upload.name); form.append('upload_id', upload.id); if (upload.record_id) form.append('record_id', upload.record_id)
       const response = await this.transport('/api/v1/uploads', { method: 'POST', body: form })
       if (!response.ok) throw new Error('This file is waiting for the upload service.')
+      recordSessionTransfer(upload.size)
       await portalDb.uploads.update(id, { status: 'uploaded', last_error: null })
       await this.refreshCounts()
     } catch (error) {

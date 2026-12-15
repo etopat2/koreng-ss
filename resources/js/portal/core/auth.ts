@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { portalDb } from './db'
+import { portalDb, wipeDeviceData } from './db'
 import { decryptVault, encryptVault } from './vault'
 import { disableSensitiveStorage, enableSensitiveStorage } from './sync/crypto'
 import { readAuthResponse } from './auth-response'
@@ -21,6 +21,7 @@ export const useAuthStore = defineStore('auth', () => {
   const hasVault = ref(false)
   const requiresOnlineLogin = ref(false)
   const message = ref('')
+  const revocationPending = ref(false)
   const isAuthenticated = computed(() => session.value !== null)
   const can = (permission: string) => session.value?.permissions.includes(permission) ?? false
 
@@ -28,6 +29,7 @@ export const useAuthStore = defineStore('auth', () => {
     const stored = await portalDb.vault.get('auth')
     hasVault.value = Boolean(stored?.payload)
     if (stored?.lockedOut) { requiresOnlineLogin.value = true; hasVault.value = false }
+    revocationPending.value = Boolean((await portalDb.meta.get('revocation_pending'))?.value)
   }
   async function login(loginName: string, password: string, deviceName: string) {
     let response: Response
@@ -92,10 +94,20 @@ export const useAuthStore = defineStore('auth', () => {
     session.value = null; pendingPinSession.value = null; hasVault.value = false; requiresOnlineLogin.value = false
   }
   async function handleDeviceRevoked() {
+    try {
+      const { syncEngine } = await import('./sync/engine')
+      await syncEngine.syncNow()
+    } catch { /* The revoked server token may prevent the final push. */ }
     await portalDb.vault.delete('auth')
+    await portalDb.meta.put({ id: 'revocation_pending', value: true })
     disableSensitiveStorage()
-    session.value = null; pendingPinSession.value = null; hasVault.value = false; requiresOnlineLogin.value = true
-    message.value = 'This device no longer has access. Sign in again while online.'
+    session.value = null; pendingPinSession.value = null; hasVault.value = false; requiresOnlineLogin.value = true; revocationPending.value = true
+    message.value = 'This device no longer has access. Pending work stays on this phone until you erase it.'
   }
-  return { session, pendingPinSession, hasVault, requiresOnlineLogin, message, isAuthenticated, can, boot, login, setPin, unlock, lock, logout, handleDeviceRevoked }
+  async function confirmRevocationWipe() {
+    await wipeDeviceData()
+    revocationPending.value = false
+    message.value = 'School data was erased from this device. Sign in again while online.'
+  }
+  return { session, pendingPinSession, hasVault, requiresOnlineLogin, message, revocationPending, isAuthenticated, can, boot, login, setPin, unlock, lock, logout, handleDeviceRevoked, confirmRevocationWipe }
 })

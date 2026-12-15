@@ -4,6 +4,7 @@ import { portalDb, resetSyncData, type OutboxItem, type SyncConflict, type Queue
 import { collectionNames } from '../../core/db'
 import { syncEngine, useSyncStore } from '../../core/sync/engine'
 import { apiFetch } from '../../core/api'
+import { sessionTransferBudgetBytes, sessionTransferBytes } from '../../core/data-usage'
 import PortalWorkspace from '../PortalWorkspace.vue'
 import { ConflictCard } from '../../ui'
 
@@ -13,6 +14,7 @@ const conflicts = ref<SyncConflict[]>([])
 const uploads = ref<QueuedUpload[]>([])
 const storage = ref({ used: 0, quota: 0 })
 const storageLow = computed(() => storage.value.quota > 0 && (storage.value.quota - storage.value.used < 100 * 1024 * 1024 || storage.value.used / storage.value.quota >= 0.9))
+const transferUsage = ref(sessionTransferBytes())
 const busy = ref(false)
 const message = ref('')
 const deviceLabel = /Android/i.test(navigator.userAgent) ? 'Android phone or tablet' : 'This browser'
@@ -26,6 +28,7 @@ async function refresh() {
   const estimate = await navigator.storage?.estimate?.()
   storage.value = { used: estimate?.usage || 0, quota: estimate?.quota || 0 }
   await sync.refresh()
+  transferUsage.value = sessionTransferBytes()
 }
 onMounted(() => { void refresh(); timer = window.setInterval(() => void refresh(), 2500) })
 onBeforeUnmount(() => window.clearInterval(timer))
@@ -47,6 +50,7 @@ async function resetLocal() {
 }
 function formatBytes(bytes: number) { return bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB` }
 function collectionLabel(name: string) { return name === 'news_posts' ? 'News stories' : name === 'notices' ? 'Notices' : name }
+async function allowMobileUpload(file: QueuedUpload) { await portalDb.uploads.update(file.id, { metered_override: true }); await syncEngine.uploadNow(file.id); await refresh() }
 </script>
 
 <template>
@@ -59,6 +63,7 @@ function collectionLabel(name: string) { return name === 'news_posts' ? 'News st
     </section>
     <p v-if="sync.snapshot.value.clockWarning" class="notice" role="status">This device clock is far from the school server clock. Sync can still continue.</p>
     <p v-if="storageLow" class="notice" role="status">This device is running low on storage. Sync important work and remove downloads you no longer need.</p>
+    <p class="notice" role="status">This session used {{ formatBytes(transferUsage) }} of {{ formatBytes(sessionTransferBudgetBytes) }} for large uploads. Large files wait for Wi-Fi or a one-time mobile-data approval.</p>
     <p v-if="sync.snapshot.value.bootstrap" class="notice" role="status">Downloading {{ sync.snapshot.value.bootstrap.collection }}: {{ sync.snapshot.value.bootstrap.downloaded }} of {{ sync.snapshot.value.bootstrap.total }}.</p>
     <p v-if="message" role="status" class="message">{{ message }}</p>
 
@@ -66,7 +71,7 @@ function collectionLabel(name: string) { return name === 'news_posts' ? 'News st
       <div v-for="group in groups" :key="group.collection" class="group"><h3>{{ collectionLabel(group.collection) }} ({{ group.items.length }})</h3><ul><li v-for="item in group.items" :key="item.mid"><span>{{ item.last_error || (item.status === 'stuck' ? 'This item needs help before it can sync.' : 'Saved on this device.') }}</span><div><button v-if="item.status === 'stuck'" @click="sync.retryItem(item.mid)">Try again</button><button @click="sync.discardItem(item.mid)">Discard</button></div></li></ul></div>
     </section>
 
-    <section class="panel"><h2>Photos waiting to upload</h2><p v-if="!uploads.length">No photos are waiting.</p><ul><li v-for="file in uploads" :key="file.id"><span>{{ file.name }} · {{ formatBytes(file.size) }} · {{ file.status === 'uploaded' ? 'Uploaded' : file.status === 'stuck' ? 'Needs help' : 'Waiting' }}</span><div><button v-if="file.status !== 'uploaded'" @click="syncEngine.uploadNow(file.id)">Upload now</button><button v-if="file.status !== 'uploaded'" @click="portalDb.uploads.delete(file.id).then(refresh)">Discard</button></div></li></ul></section>
+    <section class="panel"><h2>Photos waiting to upload</h2><p v-if="!uploads.length">No photos are waiting.</p><ul><li v-for="file in uploads" :key="file.id"><span>{{ file.name }} · {{ formatBytes(file.size) }} · {{ file.status === 'uploaded' ? 'Uploaded' : file.status === 'stuck' ? 'Needs help' : file.last_error || 'Waiting' }}</span><div><button v-if="file.status !== 'uploaded'" @click="syncEngine.uploadNow(file.id)">Upload now on Wi-Fi</button><button v-if="file.status !== 'uploaded' && file.size > 1000000" @click="allowMobileUpload(file)">Use mobile data once</button><button v-if="file.status !== 'uploaded'" @click="portalDb.uploads.delete(file.id).then(refresh)">Discard</button></div></li></ul></section>
 
     <section class="panel"><h2>Conflict inbox</h2><p v-if="!conflicts.length">No conflicting changes.</p><div v-for="conflict in conflicts" :key="conflict.id" class="conflict"><h3>{{ collectionLabel(conflict.collection) }} · {{ conflict.field || 'record' }}</h3><ConflictCard :detail="conflict.reason" @keep-mine="chooseConflict(conflict, 'mine')" @use-latest="chooseConflict(conflict, 'latest')"/><dl><dt>My version</dt><dd>{{ conflict.client_value ?? 'No value' }}</dd><dt>Latest version</dt><dd>{{ conflict.server_value ?? 'No value' }}</dd></dl></div></section>
 

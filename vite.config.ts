@@ -38,6 +38,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallback: null,
         clientsClaim: true,
         modifyURLPrefix: {
           'assets/': '/build/assets/',
@@ -47,7 +48,8 @@ export default defineConfig({
         },
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}'],
         runtimeCaching: [
-          { urlPattern: ({ request, url }) => request.mode === 'navigate' && url.pathname.startsWith('/portal/'), handler: 'NetworkFirst', options: { cacheName: 'portal-shell', networkTimeoutSeconds: 3 } },
+          { urlPattern: ({ request, url }) => request.mode === 'navigate' && url.pathname.startsWith('/portal/'), handler: 'NetworkFirst', options: { cacheName: 'portal-shell', networkTimeoutSeconds: 3, plugins: [{ handlerDidError: async () => (await caches.match('/offline.html')) || Response.error() }] } },
+          { urlPattern: ({ request, url }) => request.method === 'GET' && url.pathname === '/theme.css', handler: 'StaleWhileRevalidate', options: { cacheName: 'portal-theme' } },
           { urlPattern: ({ request }) => request.destination === 'image', handler: 'CacheFirst', options: { cacheName: 'school-images', expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 } } },
           { urlPattern: ({ url, request }) => request.method === 'GET' && url.pathname.startsWith('/api/v1/settings/public'), handler: 'StaleWhileRevalidate', options: { cacheName: 'public-settings' } },
           { urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/portal/'), handler: 'NetworkFirst', options: { cacheName: 'public-pages', networkTimeoutSeconds: 3, plugins: [{ handlerDidError: async () => (await caches.match('/offline.html')) || Response.error() }] } },

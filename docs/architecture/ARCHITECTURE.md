@@ -47,6 +47,7 @@ Phone/PC browser                                  Laravel server
 - **Print/PDF**: report cards, receipts and lists render as print-optimised HTML (`@media print`, A4 and thermal 80 mm) so they print offline; server DomPDF is used for batch/email.
 
 ## 5. Service worker and caching
+- The generated `vite-plugin-pwa` Workbox worker is the single service-worker strategy. It is built at `public/build/sw.js`; Laravel serves that generated artifact at `/sw.js` with root scope and aliases its hashed Workbox runtime, manifest and bundled fonts so the precache URLs resolve. The portal shell response is stateless/cacheable. `public/portal-sw.js` is retired; do not add a second handwritten worker. The generated worker precaches the production shell, applies the navigation and image/settings runtime rules below with an offline document fallback, and uses prompt-style updates so edits are not interrupted.
 - Precache app shell, fonts, icons, design CSS/JS. Runtime cache: public pages (stale-while-revalidate), images (cache-first with limit), API GETs for settings (stale-while-revalidate).
 - `navigateFallback` to the portal shell for `/portal/*` and an offline page for public routes.
 - Background sync is best-effort (Safari lacks it): the engine also syncs on `online`, on app focus, on a timer, and by manual "Sync now".
