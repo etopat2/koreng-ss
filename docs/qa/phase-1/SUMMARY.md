@@ -1,5 +1,9 @@
 # Phase 1 QA summary
 
+## Prompt 1.19 re-audit (15 December 2026)
+
+This is a document/code re-audit, not a production acceptance. The tree includes daily local backup scheduling, a production HTTP runbook, and a three-staff usability script. The release remains **not ready**: full check suites and screenshots did not complete in this session; no current multi-route Lighthouse set, full theme/viewport axe matrix, separate-MySQL restore rehearsal, staff sessions, owner content/privacy approvals, or production-domain validation is available. `npm audit --omit=dev` reports four moderate transitive `glob`/`minimatch` advisories via the PWA build chain. Do not create the v0.1.1 release tag until these gates are resolved or explicitly accepted by the owner. See the latest remediation log entry for evidence and limits.
+
 Review date: 13 December 2026. This is a code and local-browser review. It is not production release approval.
 
 ## Acceptance criteria

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1 — release candidate work (not tagged)
+
+- Schedule the local database and storage backup command daily at 02:30 in the configured application timezone; document off-site-copy setup and a witnessed isolated MySQL restore procedure.
+- Add production HTTP/proxy/CORS/CSP deployment checklist and a three-staff usability session script.
+- Re-audit documents and record NFR items that remain partial. This is not a release-ready tag: required full verification, production checks, owner review and the clean release gate remain outstanding.
+
 ## v0.1.0 — Phase 1 foundations
 
 This release brings the Koreng Secondary School website and initial staff portal foundations together:

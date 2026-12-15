@@ -1,6 +1,6 @@
 # Phase 1 requirements coverage
 
-Status reflects the checked repository state on 13 December 2026. “Done” means the Phase 1 foundation is present and exercised locally; it does not mean the school has accepted the workflow in a live pilot.
+Status reflects code/document checks through 15 December 2026. “Done” means the Phase 1 foundation is present and exercised locally; it does not mean the school has accepted the workflow in a live pilot. Prompt 1.19 did not close the NFR set: see `REMEDIATION_BACKLOG.md` and the latest `REMEDIATION_LOG.md` entry for concrete limits. No separate `GAP_AUDIT.md` was present during this review.
 
 ## Settings (FR-SET)
 
@@ -77,17 +77,17 @@ Status reflects the checked repository state on 13 December 2026. “Done” mea
 
 | ID | Status | Evidence / remaining work |
 |---|---|---|
-| NFR-PERF-01 | partial | Existing `lighthouse-public.json` is a prior homepage-only run. Capture current portal first and repeat-load timings on throttled mobile. |
+| NFR-PERF-01 | partial | `lighthouse-public.json` is a prior homepage-only run; no current four-route throttled report set or portal home report was produced in this review. |
 | NFR-PERF-02 | partial | IndexedDB-based local lists exist for CMS; benchmark 2,000 records and 80-learner marks grid after that module exists. |
 | NFR-PERF-03 | deferred | Typical 100–500 record school-day sync is not measurable until those domain modules exist. |
 | NFR-PERF-04 | deferred | Term-wide data budget needs real device/network measurement. |
 | NFR-PERF-05 | deferred | Report generation belongs to reporting phase. |
-| NFR-ACC-01 | partial | Components and public pages include keyboard/label patterns; run axe across the complete route set and manual keyboard/contrast checks before pilot. |
+| NFR-ACC-01 | partial | Existing axe artifact covers 19 public routes, portal login and Sync Centre, but not the requested light/dark × 360/1280 matrix or all portal routes. Keyboard, token contrast and 44 px target audits remain. |
 | NFR-ACC-02 | partial | Large text and reduced-motion styling are present in part; verify with assistive technology on supported phones. |
-| NFR-SEC-01 | partial | Password hashing, throttles and lockouts exist. Production HTTPS and reverse-proxy configuration are deployment requirements. |
+| NFR-SEC-01 | partial | Password hashing, throttles and lockouts exist; `docs/runbooks/PRODUCTION_HTTP.md` documents HTTPS/proxy/CORS/CSP review. CSP still allows inline scripts/styles; production configuration is unverified. |
 | NFR-SEC-02 | partial | API uses Sanctum and per-action permission checks. Class/child row scopes are not yet possible. |
 | NFR-SEC-03 | partial | Device PIN lock and server revoke exist; real-device encrypted storage and next-sync wipe need confirmation. |
-| NFR-SEC-04 | partial | Request validation, output escaping, upload MIME/size limits and response headers exist; malware scanning and full OWASP review remain. |
+| NFR-SEC-04 | partial | Request validation, output escaping, upload MIME/extension/size checks, image re-encoding and baseline response headers exist; optional malware scanning, secrets scan and full OWASP review remain. |
 | NFR-SEC-05 | partial | Activity log and authorised read API exist; alerts and all later module events remain. |
 | NFR-SEC-06 | deferred | Second factor is not connected. |
 | NFR-SEC-07 | partial | Sensitive settings are encrypted and write-only; verify every future integration setting follows the same rule. |

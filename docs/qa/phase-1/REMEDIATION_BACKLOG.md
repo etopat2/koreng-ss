@@ -15,12 +15,12 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [~] A-02 SMS complete: Africa's Talking adapter, simulation outbox, delivery webhook, test send, readiness, admin password re-entry, quiet hours, templates/triggers (1.17); recipient/audience builder, automatic event dispatch, retry worker and provider callback contract remain
 - [ ] A-03 Boarding: keep switch; domain `[D] -> 2.07`; verify server-side gating (1.16)
 - [~] A-04 Class T-shirt colours: create `school_classes` (level+stream+year), class colour assignment + duplicate warning + colour chart (1.16)
-- [ ] A-05 Domain/SEO validation settings and production checks (1.19)
+- [~] A-05 Configured-domain canonical/meta, sitemap and structured data are implemented; domain ownership, deployed crawler output and production origin remain unverified (1.19)
 
 ## Settings (FR-SET)
 - [~] SET-01 Setup wizard fully guided and validated; fees step links to 2.03 with clear "later" state (1.16)
 - [~] SET-02 Branding media: crop/zoom upload, processed WebP variants, selected public logos, private signatures/stamps; generated light/dark, favicon/PWA and social variants remain (1.16)
-- [~] SET-03 School profile completeness: socials, map, contacts, statements; mark items needing school confirmation (1.16, 1.19)
+- [~] SET-03 Profile fields and school-confirmation checklist exist; official contacts, registered domain, map pin and statements still require leadership verification (1.16, 1.19)
 - [~] SET-04 Calendar: holidays, exam windows, results-release dates, events feeding website/ICS (1.16)
 - [~] SET-05 Academic structure: subject papers, pass marks, class records, class colours; teacher assignments `[D] -> 3.01` (1.16)
 - [~] SET-06 Assessment types, weightings, competency scales, aggregation config data model + UI (engine `[D] -> 3.03`) (1.16)
@@ -44,7 +44,7 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [~] WEB-07 Partner records display from CMS; owner confirmation and full logo picker workflow remain (1.15 follow-up)
 - [~] WEB-08 Pledge submission and admin CSV follow-up are present; impact-report generation/download and payment handling remain (1.15 follow-up)
 - [~] WEB-09 Configured-domain canonical/meta, social cards, sitemap and School/JobPosting/Event JSON-LD are present; deployed-domain and crawler validation remain for 1.19
-- [ ] WEB-10 Lighthouse on /, /news, /vacancies, /portal/login with budgets (1.19)
+- [~] WEB-10 Prior homepage Lighthouse JSON exists; this run did not establish fresh reports for all four routes or portal home under throttled mobile (1.19; rerun on production-like host)
 - [~] WEB-11 Enquiry inbox, status/assignee/notes, reply links and newsletter double opt-in are present; enabled-SMS alerts and outbound delivery verification remain (1.15 follow-up)
 - [ ] WEB-12 Alumni `[D] -> 5.03`
 - [~] WEB-13 Editable cookie text and recorded consent choices are present; retention automation and owner approval remain for 1.19
@@ -71,14 +71,14 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [D] OFF-03/07/08/12/13 -> Phases 2-5 per roadmap
 
 ## Non-functional and operations
-- [ ] N-01 Accessibility: axe on all public and portal routes in light and dark, keyboard/contrast pass (1.19)
-- [ ] N-02 Security: CSP tightening, CORS/proxy/HTTPS config docs, upload malware/format checks (re-encode images, MIME sniff, optional ClamAV hook), OWASP pass (1.19)
-- [ ] N-03 Privacy: consent records, retention jobs, data-subject export/correct tools (1.19)
-- [ ] N-04 Reliability: scheduled daily backups, offsite copy option, full export download, witnessed restore test against a separate MySQL DB (1.19)
-- [ ] N-05 Observability: error tracking hook, uptime endpoint, sync/queue alerts (1.19)
-- [ ] N-06 Usability: task script (timed, tap-count) for 5 core tasks for the owner to run with 3 staff (1.19)
-- [ ] N-07 Clean committed release `v0.1.1`, rerun all suites, update coverage/summary docs (1.19)
-- [ ] N-08 Content verification checklist for school leadership (facts, policies, contacts, roles, grading defaults, privacy) (1.19)
+- [~] N-01 Axe coverage exists for 19 public routes, login and Sync Centre; it is not a full light/dark × 360/1280 route matrix, keyboard walkthrough, token-pair contrast audit or 44 px target audit (1.19 follow-up)
+- [~] N-02 Upload MIME/extension and size validation, image re-encoding and baseline headers exist; production HTTP runbook added. CSP still permits unsafe-inline, ClamAV hook, secrets scan and OWASP review are outstanding (1.19 follow-up)
+- [~] N-03 Public consent choices are recorded; retention automation and user/enquiry data export/correction tools are not implemented; final privacy/cookie wording awaits owner approval (1.19 follow-up)
+- [~] N-04 Daily local backup is scheduled; off-site copy is documented as host procedure. Full export, isolated MySQL restore-test command and witnessed MySQL rehearsal remain (1.19 follow-up)
+- [~] N-05 Public health endpoint exists; optional error tracking, sync/queue/backup alert delivery to administrators and operational monitoring remain (1.19 follow-up)
+- [~] N-06 Three-staff timed task and tap-count observer sheet added; no staff sessions have been run (1.19 owner session)
+- [~] N-07 Release documentation and remediation commits exist; required full suites, clean release state and owner-applied tag remain (1.19 follow-up)
+- [~] N-08 Leadership content verification checklist exists; facts, policies, contacts, roles, grading defaults and privacy still need signatures (1.19 owner review)
 
 Prompt 1.16 implementation status on 2026-12-14: [~] SET-01..06, SET-08, SET-11, SET-13..15 and A-04 have implementation foundations but still need the remaining items and/or the 4/5 visual acceptance bar. SET-02 now has crop/zoom upload, processed WebP variants, and public/private asset routes; generated light/dark, favicon/PWA and social variants remain. SET-07 is deferred to Phase 2.03 as required. SET-12 module-wide server-side feature gating remains open. A mobile CMS E2E path covers local scheduled save and mocked revision restore; live publish/restore integration and the 4/5 UI bar remain open. See the Prompt 1.16 entry in REMEDIATION_LOG.md for evidence and limits.
 
