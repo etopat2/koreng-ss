@@ -37,6 +37,7 @@ export class SyncEngine {
   private running = false
   private started = false
   private timer?: number
+  private lastDeviceReportAt = 0
   private transport: SyncTransport
 
   constructor(transport: SyncTransport = apiFetch) { this.transport = transport }
@@ -80,6 +81,7 @@ export class SyncEngine {
       }
       await this.refreshCounts()
       syncSnapshot.value = { ...syncSnapshot.value, state: syncSnapshot.value.needsHelp ? 'attention' : 'synced', lastSynced: new Date().toISOString(), bootstrap: null }
+      await this.reportDeviceHealth()
     } catch (error) {
       if (!navigator.onLine) syncSnapshot.value = { ...syncSnapshot.value, state: 'offline' }
       else syncSnapshot.value = { ...syncSnapshot.value, state: 'attention' }
@@ -96,6 +98,29 @@ export class SyncEngine {
       portalDb.meta.get('last_synced_at'), portalDb.meta.get('clock_warning'),
     ])
     syncSnapshot.value = { ...syncSnapshot.value, waiting: outboxWaiting + uploadWaiting, needsHelp: outboxStuck + uploadStuck, lastSynced: (lastSynced?.value as string | undefined), clockWarning: Boolean(clockWarning?.value) }
+  }
+
+  private async reportDeviceHealth(): Promise<void> {
+    const auth = useAuthStore()
+    if (!auth.session?.token || Date.now() - this.lastDeviceReportAt < 5 * 60_000) return
+    this.lastDeviceReportAt = Date.now()
+    const [queuedMutations, queuedUploads, storage] = await Promise.all([
+      portalDb.outbox.where('status').equals('pending').count(),
+      portalDb.uploads.where('status').equals('pending').count(),
+      navigator.storage?.estimate?.().catch(() => undefined),
+    ])
+    try {
+      await this.transport('/api/v1/devices/health', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          app_version: document.querySelector<HTMLMetaElement>('meta[name="app-version"]')?.content || 'unknown',
+          storage_used_bytes: storage?.usage ?? null,
+          storage_quota_bytes: storage?.quota ?? null,
+          queued_mutations: queuedMutations,
+          queued_uploads: queuedUploads,
+        }),
+      })
+    } catch { /* Device health must never block a staff sync. */ }
   }
 
   private async pushPending(): Promise<void> {

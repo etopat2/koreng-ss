@@ -83,3 +83,5 @@ Legacy SMS settings were captured before changes and the new SMS and SchoolPay s
 ## Prompt 1.18 offline UI review (2026-12-15)
 
 The Sync Centre after matrix was refreshed for this prompt (360/768/1280, light/dark). The 360 px screen scores **3.6/5**: transfer budget status is legible (hierarchy 4, colour 4, typography 4, accessibility 4), while content density and panel overlap with the floating navigation score 2; shell logo rendering and lower-panel spacing score 3. Performance is 4. Fix the navigation overlap and logo before claiming the 4/5 bar. The revocation dialog is not represented by a screenshot in this matrix and has no visual score yet.
+
+The Users and devices screen now has before/after captures at all three widths and both themes. The 360 px light review scores **2.8/5** (H 3, S 3, C 3, T 3, D 2, M 2, L 2, K 3, A 4, P 4): the device recovery guidance is readable, but the legacy account creation/import form dominates the page and device telemetry is buried near the bottom. Split account management from device health and make the recovery state compact before claiming the 4/5 bar.

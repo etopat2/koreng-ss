@@ -65,6 +65,28 @@ it('logs out one token and returns a device revoked response after remote sign-o
     $this->withToken($tokenResponse->json('data.token'))->getJson('/api/v1/me')->assertUnauthorized()->assertJsonPath('code', 'device_revoked');
 });
 
+it('records per-device sync health without storing workstation data outside the device row', function (): void {
+    $user = User::factory()->create();
+    $user->assignRole('System Administrator');
+    $login = identityLogin($this, $user);
+    $token = $login->json('data.token');
+
+    $this->withToken($token)->postJson('/api/v1/devices/health', [
+        'app_version' => '0.1.1', 'storage_used_bytes' => 900_000_000, 'storage_quota_bytes' => 1_000_000_000,
+        'queued_mutations' => 8, 'queued_uploads' => 2,
+    ])->assertOk()->assertJsonPath('data.reported', true);
+
+    $device = Device::query()->firstOrFail();
+    expect($device->app_version)->toBe('0.1.1')
+        ->and($device->storage_used_bytes)->toBe(900_000_000)
+        ->and($device->queued_mutations)->toBe(8)
+        ->and($device->queued_uploads)->toBe(2)
+        ->and($device->last_reported_at)->not->toBeNull();
+    $this->withToken($token)->getJson('/api/v1/devices')->assertOk()
+        ->assertJsonPath('data.0.app_version', '0.1.1')
+        ->assertJsonPath('data.0.queued_mutations', 8);
+});
+
 it('throttles repeated login attempts', function (): void {
     $payload = ['login' => 'nobody', 'password' => 'nope', 'device_id' => 'd', 'device_name' => 'Phone'];
     foreach (range(1, 5) as $_) {

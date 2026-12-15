@@ -16,11 +16,11 @@ class Device extends Model
 {
     use BelongsToSchool, HasUlids;
 
-    protected $fillable = ['school_id', 'user_id', 'client_device_id', 'name', 'platform', 'last_seen_at', 'revoked_at'];
+    protected $fillable = ['school_id', 'user_id', 'client_device_id', 'name', 'platform', 'last_seen_at', 'revoked_at', 'app_version', 'storage_used_bytes', 'storage_quota_bytes', 'queued_mutations', 'queued_uploads', 'last_reported_at'];
 
     protected function casts(): array
     {
-        return ['last_seen_at' => 'datetime', 'revoked_at' => 'datetime'];
+        return ['last_seen_at' => 'datetime', 'revoked_at' => 'datetime', 'last_reported_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */

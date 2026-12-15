@@ -64,6 +64,19 @@ async function installPortalMocks(page: Page) {
       return
     }
 
+    if (url.pathname.endsWith('/users')) {
+      await route.fulfill({ json: { data: [{ id: 'shots-user', name: 'Demo Administrator', username: 'demo.admin', phone: '+256700000000', status: 'active', roles: [{ id: 'admin-role', name: 'System Administrator' }] }], meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/devices')) {
+      await route.fulfill({ json: { data: [{ id: 'shots-device', name: 'Office Android', platform: 'Android', last_seen_at: '2026-12-15T08:00:00Z', revoked_at: null, app_version: '0.1.1', storage_used_bytes: 950_000_000, storage_quota_bytes: 1_000_000_000, queued_mutations: 8, queued_uploads: 2, last_reported_at: '2026-12-15T08:00:00Z', sync_last_at: '2026-12-15T07:55:00Z', user: { name: 'Demo Administrator' } }], meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/roles')) {
+      await route.fulfill({ json: { data: { roles: [], registry: {} }, meta: {} } })
+      return
+    }
+
     if (url.pathname.endsWith('/integrations/sms')) {
       await route.fulfill({ json: { data: { enabled: true, live_enabled: false, username: { configured: true }, api_key: { configured: true }, delivery_report_secret: { configured: false }, last_test_at: null, status: 'simulation' }, meta: {} } })
       return
@@ -147,6 +160,7 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
     ['settings-integrations', '/portal/settings/integrations', 'Integrations'],
     ['settings-integrations-sms', '/portal/settings/integrations/sms', 'SMS messaging'],
     ['settings-integrations-schoolpay', '/portal/settings/integrations/schoolpay', 'SchoolPay'],
+    ['settings-users', '/portal/settings/users', 'Users and devices'],
     ['news-editor', '/portal/news/new', 'News'],
     ['notice-editor', '/portal/notices/new', 'Notices'],
     ['sync-centre', '/portal/sync', 'Sync Centre'],

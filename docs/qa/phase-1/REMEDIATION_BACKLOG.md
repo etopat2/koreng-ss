@@ -67,7 +67,7 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [~] OFF-11 Network Information/saveData checks, per-session transfer budget and one-time override implemented; session-only accounting and actual-device validation remain (1.18)
 - [~] OFF-14 Device revocation prompts for a final sync attempt and explicit wipe; sensitive IndexedDB collection registry and PIN key rotation are not implemented (1.18)
 - [ ] OFF-15 Graceful fallback messages for live-only features (1.18)
-- [ ] OFF-16 Admin sync health: device inventory, storage pressure, guided recovery (1.18)
+- [~] OFF-16 Device inventory now receives version, storage, pending-change/upload and sync-time reports, with admin recovery guidance in Settings > Users. Alerts, device history and full visual acceptance remain (1.18)
 - [D] OFF-03/07/08/12/13 -> Phases 2-5 per roadmap
 
 ## Non-functional and operations

@@ -96,6 +96,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('api.v1.users.destroy');
         Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('api.v1.users.reset-password');
         Route::get('/devices', [DeviceController::class, 'index'])->name('api.v1.devices.index');
+        Route::post('/devices/health', [DeviceController::class, 'report'])->name('api.v1.devices.health');
         Route::post('/devices/{device}/revoke', [DeviceController::class, 'revoke'])->name('api.v1.devices.revoke');
         Route::middleware('throttle:sync')->prefix('sync')->group(function (): void {
             Route::post('/push', [SyncController::class, 'push'])->name('api.v1.sync.push');
