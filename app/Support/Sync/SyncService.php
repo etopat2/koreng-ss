@@ -94,6 +94,10 @@ final class SyncService
         }
         $locked = $record && in_array($record->getAttribute('status'), ['approved', 'locked'], true);
         $versionChanged = $record && (int) ($mutation['base_version'] ?? $record->version) !== (int) $record->version;
+        $reviewFields = (array) ($config['manual_review_fields'] ?? []);
+        $changedReviewFields = array_intersect(array_keys((array) ($mutation['fields'] ?? [])), $reviewFields);
+        $hasReviewConflict = $versionChanged && $changedReviewFields !== [] && $record !== null
+            && count(array_intersect($changedReviewFields, array_keys((array) ($record->fm ?? [])))) > 0;
         $strategy = app(match ($config['strategy'] ?? 'lww_fields') {
             'append_only' => AppendOnlyStrategy::class,
             'locked_after_approval' => LockedAfterApprovalStrategy::class,
@@ -101,7 +105,7 @@ final class SyncService
             'manual_review' => ManualReviewStrategy::class,
             default => LwwFieldsStrategy::class,
         });
-        $outcome = $strategy->outcome($record !== null, (bool) $versionChanged, (bool) $locked);
+        $outcome = $hasReviewConflict ? 'conflict' : $strategy->outcome($record !== null, (bool) $versionChanged, (bool) $locked);
         if ($outcome === 'rejected') {
             $reasonCode = $locked ? 'locked' : 'invalid';
             $reason = $locked ? 'This record is approved. Ask the Director of Studies to unlock it.' : 'This record can only be added once.';

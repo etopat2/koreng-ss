@@ -14,7 +14,7 @@ final class FindStudentDuplicates
     {
         $query = Student::query()->whereRaw('LOWER(first_name) = ?', [mb_strtolower(trim($firstName))])
             ->whereRaw('LOWER(last_name) = ?', [mb_strtolower(trim($lastName))]);
-        if ($dateOfBirth !== null) {
+        if ($dateOfBirth !== null && trim($dateOfBirth) !== '') {
             $query->whereDate('date_of_birth', $dateOfBirth);
         }
         if ($middleName !== null && trim($middleName) !== '') {

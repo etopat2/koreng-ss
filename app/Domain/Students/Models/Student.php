@@ -12,7 +12,7 @@ class Student extends SchoolOwnedModel
 {
     protected function casts(): array
     {
-        return parent::casts() + ['date_of_birth' => 'date', 'enrolled_on' => 'date', 'consent_flags' => 'array'];
+        return parent::casts() + ['date_of_birth' => 'date', 'enrolled_on' => 'date', 'consent_flags' => 'array', 'fm' => 'array'];
     }
 
     public function guardians(): BelongsToMany

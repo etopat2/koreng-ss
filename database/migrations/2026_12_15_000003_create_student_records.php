@@ -34,6 +34,7 @@ return new class extends Migration
             $table->string('schoolpay_code')->nullable();
             $table->date('enrolled_on')->nullable();
             $table->json('consent_flags')->nullable();
+            $table->json('fm')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->foreignUlid('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignUlid('updated_by')->nullable()->constrained('users')->nullOnDelete();
@@ -54,6 +55,7 @@ return new class extends Migration
             $table->string('whatsapp_phone', 40)->nullable();
             $table->string('email')->nullable();
             $table->string('occupation')->nullable();
+            $table->json('fm')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
             $table->softDeletes();
@@ -137,11 +139,25 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['school_id', 'year']);
         });
+
+        Schema::create('student_import_batches', function (Blueprint $table): void {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('school_id')->constrained()->cascadeOnDelete();
+            $table->foreignUlid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('status', 20)->default('queued');
+            $table->json('rows');
+            $table->json('report')->nullable();
+            $table->unsignedInteger('total_rows')->default(0);
+            $table->unsignedInteger('processed_rows')->default(0);
+            $table->timestamps();
+            $table->index(['school_id', 'status']);
+        });
     }
 
     public function down(): void
     {
         Schema::dropIfExists('admission_number_counters');
+        Schema::dropIfExists('student_import_batches');
         Schema::dropIfExists('student_status_history');
         Schema::dropIfExists('student_documents');
         Schema::dropIfExists('student_group_memberships');

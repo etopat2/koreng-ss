@@ -27,9 +27,28 @@ use App\Domain\Cms\Sync\NewsPostScope;
 use App\Domain\Cms\Sync\NewsPostSyncHandler;
 use App\Domain\Cms\Sync\NoticeScope;
 use App\Domain\Cms\Sync\NoticeSyncHandler;
+use App\Domain\Students\Models\Guardian;
+use App\Domain\Students\Models\Student;
+use App\Domain\Students\Sync\GuardianScope;
+use App\Domain\Students\Sync\GuardianSyncHandler;
+use App\Domain\Students\Sync\StudentScope;
+use App\Domain\Students\Sync\StudentSyncHandler;
 
 return [
     'collections' => [
+        'students' => [
+            'model' => Student::class, 'handler' => StudentSyncHandler::class, 'strategy' => 'lww_fields', 'manual_review_fields' => ['first_name', 'middle_name', 'last_name', 'date_of_birth', 'admission_no'],
+            'scope' => StudentScope::class, 'permissions' => ['read' => 'students.view', 'write' => 'students.manage'],
+            'sensitive' => false,
+            'fields' => ['admission_no' => 'string', 'provisional_ref' => 'string', 'first_name' => 'string', 'middle_name' => 'string', 'last_name' => 'string', 'sex' => 'string', 'date_of_birth' => 'string', 'photo_path' => 'string', 'village' => 'string', 'parish' => 'string', 'religion' => 'string', 'previous_school' => 'string', 'level_id' => 'string', 'school_class_id' => 'string', 'stream_name' => 'string', 'combination' => 'string', 'student_type' => 'string', 'status' => 'string', 'schoolpay_code' => 'string', 'enrolled_on' => 'string', 'consent_flags' => 'json'],
+            'indexes' => ['updated_at', 'admission_no', 'first_name', 'last_name', 'school_class_id', 'level_id', 'status'],
+        ],
+        'guardians' => [
+            'model' => Guardian::class, 'handler' => GuardianSyncHandler::class, 'strategy' => 'lww_fields', 'manual_review_fields' => ['phone'],
+            'scope' => GuardianScope::class, 'permissions' => ['read' => 'students.view', 'write' => 'students.manage'],
+            'sensitive' => true, 'fields' => ['first_name' => 'string', 'last_name' => 'string', 'phone' => 'string', 'whatsapp_phone' => 'string', 'email' => 'string', 'occupation' => 'string'],
+            'indexes' => ['updated_at'],
+        ],
         'news_posts' => [
             'model' => NewsPost::class, 'handler' => NewsPostSyncHandler::class, 'strategy' => 'lww_fields',
             'scope' => NewsPostScope::class, 'permissions' => ['read' => 'cms.view', 'write' => 'cms.edit'],
