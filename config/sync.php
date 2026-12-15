@@ -29,9 +29,12 @@ use App\Domain\Cms\Sync\NoticeScope;
 use App\Domain\Cms\Sync\NoticeSyncHandler;
 use App\Domain\Students\Models\Guardian;
 use App\Domain\Students\Models\Student;
+use App\Domain\Students\Models\StudentSensitiveRecord;
 use App\Domain\Students\Sync\GuardianScope;
 use App\Domain\Students\Sync\GuardianSyncHandler;
 use App\Domain\Students\Sync\StudentScope;
+use App\Domain\Students\Sync\StudentSensitiveScope;
+use App\Domain\Students\Sync\StudentSensitiveSyncHandler;
 use App\Domain\Students\Sync\StudentSyncHandler;
 
 return [
@@ -40,7 +43,7 @@ return [
             'model' => Student::class, 'handler' => StudentSyncHandler::class, 'strategy' => 'lww_fields', 'manual_review_fields' => ['first_name', 'middle_name', 'last_name', 'date_of_birth', 'admission_no'],
             'scope' => StudentScope::class, 'permissions' => ['read' => 'students.view', 'write' => 'students.manage'],
             'sensitive' => false,
-            'fields' => ['admission_no' => 'string', 'provisional_ref' => 'string', 'first_name' => 'string', 'middle_name' => 'string', 'last_name' => 'string', 'sex' => 'string', 'date_of_birth' => 'string', 'photo_path' => 'string', 'village' => 'string', 'parish' => 'string', 'religion' => 'string', 'previous_school' => 'string', 'level_id' => 'string', 'school_class_id' => 'string', 'stream_name' => 'string', 'combination' => 'string', 'student_type' => 'string', 'status' => 'string', 'schoolpay_code' => 'string', 'enrolled_on' => 'string', 'consent_flags' => 'json'],
+            'fields' => ['admission_no' => 'string', 'provisional_ref' => 'string', 'first_name' => 'string', 'middle_name' => 'string', 'last_name' => 'string', 'sex' => 'string', 'date_of_birth' => 'string', 'photo_path' => 'string', 'village' => 'string', 'parish' => 'string', 'religion' => 'string', 'previous_school' => 'string', 'level_id' => 'string', 'school_class_id' => 'string', 'class_colour' => 'string', 'stream_name' => 'string', 'combination' => 'string', 'student_type' => 'string', 'status' => 'string', 'schoolpay_code' => 'string', 'enrolled_on' => 'string', 'consent_flags' => 'json'],
             'indexes' => ['updated_at', 'admission_no', 'first_name', 'last_name', 'school_class_id', 'level_id', 'status'],
         ],
         'guardians' => [
@@ -48,6 +51,12 @@ return [
             'scope' => GuardianScope::class, 'permissions' => ['read' => 'students.view', 'write' => 'students.manage'],
             'sensitive' => true, 'fields' => ['first_name' => 'string', 'last_name' => 'string', 'phone' => 'string', 'whatsapp_phone' => 'string', 'email' => 'string', 'occupation' => 'string'],
             'indexes' => ['updated_at'],
+        ],
+        'student_sensitive' => [
+            'model' => StudentSensitiveRecord::class, 'handler' => StudentSensitiveSyncHandler::class, 'strategy' => 'lww_fields',
+            'scope' => StudentSensitiveScope::class, 'permissions' => ['read' => 'students.sensitive.view', 'write' => 'students.sensitive.view'],
+            'sensitive' => true, 'fields' => ['student_id' => 'string', 'special_needs' => 'text', 'health_alerts' => 'text', 'discipline_notes' => 'text'],
+            'indexes' => ['updated_at', 'student_id'],
         ],
         'news_posts' => [
             'model' => NewsPost::class, 'handler' => NewsPostSyncHandler::class, 'strategy' => 'lww_fields',
