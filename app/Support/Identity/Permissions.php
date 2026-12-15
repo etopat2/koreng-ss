@@ -12,7 +12,7 @@ final class Permissions
         return [
             'settings' => ['settings.view', 'settings.manage'], 'users' => ['users.view', 'users.manage', 'users.import'],
             'audit' => ['audit.view'], 'cms' => ['cms.view', 'cms.edit', 'cms.publish'],
-            'admissions' => ['admissions.view', 'admissions.manage'], 'recruitment' => ['recruitment.view', 'recruitment.manage'],
+            'admissions' => ['admissions.view', 'admissions.manage', 'admissions.review', 'admissions.approve'], 'recruitment' => ['recruitment.view', 'recruitment.manage'],
             'students' => ['students.view', 'students.manage', 'students.import', 'students.sensitive.view'], 'staff' => ['staff.view', 'staff.manage'],
             'academics' => ['academics.view', 'academics.manage'], 'assessment' => ['assessment.view', 'assessment.manage'],
             'marks' => ['marks.view', 'marks.enter', 'marks.approve', 'marks.unlock'],

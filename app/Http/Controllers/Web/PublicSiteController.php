@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Admissions\Models\AdmissionIntake;
 use App\Domain\Cms\Models\NewsPost;
 use App\Models\AcademicCalendarEvent;
 use App\Models\School;
@@ -62,6 +63,9 @@ class PublicSiteController
 
                     return is_array($levels) && array_intersect($levels, ['S1', 'S2', 'S3', 'S4']) !== [];
                 })->values();
+        }
+        if ($slug === 'admissions') {
+            $extra['admissionIntakes'] = AdmissionIntake::query()->withCount('applications')->where('school_id', $schoolId)->where('published', true)->where(fn ($q) => $q->whereNull('opens_on')->orWhere('opens_on', '<=', today()))->where(fn ($q) => $q->whereNull('closes_on')->orWhere('closes_on', '>=', today()))->orderBy('year')->get();
         }
         if ($slug === 'student-life') {
             $extra['houses'] = DB::table('houses')->where('school_id', School::currentId())->orderBy('name')->get();

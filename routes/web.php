@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\BrandMediaController;
+use App\Http\Controllers\Web\AdmissionsPublicController;
 use App\Http\Controllers\Web\PublicDownloadController;
 use App\Http\Controllers\Web\PublicFormsController;
 use App\Http\Controllers\Web\PublicMediaController;
@@ -32,6 +33,8 @@ Route::get('/', [PublicSiteController::class, 'home'])->name('public.home');
 Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('public.sitemap');
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('public.robots');
 Route::get('/contact', [PublicSiteController::class, 'contact'])->name('public.contact');
+Route::get('/apply', [AdmissionsPublicController::class, 'form'])->name('public.admissions.apply');
+Route::get('/admissions/track', [AdmissionsPublicController::class, 'track'])->name('public.admissions.track');
 Route::post('/contact', [PublicSiteController::class, 'submitEnquiry'])->middleware('throttle:contact-enquiry')->name('public.contact.submit');
 Route::post('/newsletter', [PublicFormsController::class, 'subscribe'])->middleware('throttle:contact-enquiry')->name('public.newsletter.subscribe');
 Route::get('/newsletter/confirm/{token}', [PublicFormsController::class, 'confirmNewsletter'])->middleware('signed')->name('public.newsletter.confirm');

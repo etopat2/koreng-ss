@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AcademicSettingsController;
+use App\Http\Controllers\Api\V1\AdmissionsController;
 use App\Http\Controllers\Api\V1\AdvancedSettingsController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -36,12 +37,26 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
     ]))->name('api.v1.health');
 
     Route::get('/settings/public', [SettingsController::class, 'public'])->name('api.v1.settings.public');
+    Route::get('/admissions/intakes/public', [AdmissionsController::class, 'publicIntakes'])->name('api.v1.admissions.public-intakes');
+    Route::post('/admissions/apply', [AdmissionsController::class, 'publicApply'])->middleware('throttle:admissions-public')->name('api.v1.admissions.public-apply');
+    Route::post('/admissions/track', [AdmissionsController::class, 'track'])->middleware('throttle:admissions-public')->name('api.v1.admissions.track');
     Route::post('/sms/delivery-report', [SmsController::class, 'deliveryReport'])->name('api.v1.sms.delivery-report');
     Route::get('/brand-media/{id}', [BrandMediaController::class, 'publicImage'])->whereUlid('id')->name('api.v1.brand-media.public');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('api.v1.auth.login');
     Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:login')->name('api.v1.auth.password.forgot');
     Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:login')->name('api.v1.auth.password.reset');
     Route::middleware(['auth:sanctum', 'device.active'])->group(function (): void {
+        Route::get('/admissions/intakes', [AdmissionsController::class, 'intakes'])->name('api.v1.admissions.intakes');
+        Route::post('/admissions/intakes', [AdmissionsController::class, 'saveIntake'])->name('api.v1.admissions.intakes.store');
+        Route::put('/admissions/intakes/{id}', [AdmissionsController::class, 'saveIntake'])->whereUlid('id')->name('api.v1.admissions.intakes.update');
+        Route::get('/admissions/applications', [AdmissionsController::class, 'index'])->name('api.v1.admissions.applications');
+        Route::post('/admissions/walk-in', [AdmissionsController::class, 'walkIn'])->name('api.v1.admissions.walk-in');
+        Route::patch('/admissions/applications/{id}', [AdmissionsController::class, 'transition'])->whereUlid('id')->name('api.v1.admissions.applications.transition');
+        Route::post('/admissions/applications/{id}/convert', [AdmissionsController::class, 'convert'])->whereUlid('id')->name('api.v1.admissions.applications.convert');
+        Route::get('/admissions/analytics', [AdmissionsController::class, 'analytics'])->name('api.v1.admissions.analytics');
+        Route::get('/admissions/merit-list.csv', [AdmissionsController::class, 'meritList'])->name('api.v1.admissions.merit-list');
+        Route::get('/admissions/analytics.csv', [AdmissionsController::class, 'analyticsExport'])->name('api.v1.admissions.analytics-export');
+        Route::get('/admissions/applications/{id}/letter', [AdmissionsController::class, 'letter'])->whereUlid('id')->name('api.v1.admissions.letter');
         Route::post('/settings/brand/media', [BrandMediaController::class, 'store'])->name('api.v1.settings.brand-media.store');
         Route::get('/settings/brand/media/{id}', [BrandMediaController::class, 'privateImage'])->whereUlid('id')->name('api.v1.settings.brand-media.private');
         Route::post('/uploads', [UploadController::class, 'store'])->name('api.v1.uploads.store');

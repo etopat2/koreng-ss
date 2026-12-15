@@ -56,5 +56,6 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('contact-enquiry', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$request->ip()));
+        RateLimiter::for('admissions-public', fn (Request $request) => Limit::perMinute(4)->by('admission:'.$request->ip()));
     }
 }

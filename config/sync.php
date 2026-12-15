@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Admissions\Models\AdmissionApplication;
+use App\Domain\Admissions\Sync\AdmissionApplicationScope;
+use App\Domain\Admissions\Sync\AdmissionApplicationSyncHandler;
 use App\Domain\Cms\Models\CmsAlbum;
 use App\Domain\Cms\Models\CmsAlbumPhoto;
 use App\Domain\Cms\Models\CmsDownload;
@@ -39,6 +42,12 @@ use App\Domain\Students\Sync\StudentSyncHandler;
 
 return [
     'collections' => [
+        'applications' => [
+            'model' => AdmissionApplication::class, 'handler' => AdmissionApplicationSyncHandler::class, 'strategy' => 'server_authoritative',
+            'scope' => AdmissionApplicationScope::class, 'permissions' => ['read' => 'admissions.view', 'write' => 'admissions.manage'],
+            'sensitive' => true, 'fields' => ['application_no' => 'string', 'status' => 'string', 'possible_duplicate' => 'boolean', 'intake_id' => 'string', 'first_name' => 'string', 'middle_name' => 'string', 'last_name' => 'string', 'sex' => 'string', 'date_of_birth' => 'string', 'religion' => 'string', 'previous_school' => 'string', 'previous_results' => 'string', 'parish' => 'string', 'source' => 'string', 'guardian_name' => 'string', 'guardian_phone' => 'string', 'guardian_email' => 'string', 'special_needs' => 'text', 'documents' => 'json', 'custom_data' => 'json'],
+            'indexes' => ['updated_at', 'intake_id', 'status'],
+        ],
         'students' => [
             'model' => Student::class, 'handler' => StudentSyncHandler::class, 'strategy' => 'lww_fields', 'manual_review_fields' => ['first_name', 'middle_name', 'last_name', 'date_of_birth', 'admission_no'],
             'scope' => StudentScope::class, 'permissions' => ['read' => 'students.view', 'write' => 'students.manage'],
