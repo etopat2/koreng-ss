@@ -8,12 +8,14 @@ use App\Domain\Cms\Models\NewsPost;
 use App\Domain\Cms\Models\Notice;
 use App\Domain\Settings\Models\Setting;
 use App\Models\User;
+use App\Observers\SyncableAuditObserver;
 use App\Policies\AuditEntryPolicy;
 use App\Policies\NewsPostPolicy;
 use App\Policies\NoticePolicy;
 use App\Policies\SettingPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -40,6 +42,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(NewsPost::class, NewsPostPolicy::class);
         Gate::policy(Notice::class, NoticePolicy::class);
+        foreach (config('sync.collections', []) as $definition) {
+            $model = $definition['model'] ?? null;
+            if (is_string($model) && is_subclass_of($model, Model::class)) {
+                $model::observe(SyncableAuditObserver::class);
+            }
+        }
         Gate::before(fn (User $user): ?bool => $user->hasRole('Platform Owner') ? true : null);
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('login', fn (Request $request) => [

@@ -35,17 +35,25 @@ class AuditController extends Controller
         $this->authorize('viewAny', Activity::class);
         $filters = $request->validate([
             'group' => ['sometimes', 'string', 'in:brand,school,calendar,academics,features,sms,fees,reports,security,sync,privacy,localisation'],
+            'collection' => ['sometimes', 'string', 'max:80'],
+            'event' => ['sometimes', 'string', 'max:120'],
             'user_id' => ['sometimes', 'string', 'max:64'],
             'from' => ['sometimes', 'date'],
             'to' => ['sometimes', 'date', 'after_or_equal:from'],
         ]);
         $schoolId = School::currentId();
-        $query = Activity::query()->where('log_name', 'settings')->where('properties->school_id', $schoolId);
+        $query = Activity::query()->whereIn('log_name', ['settings', 'sync', 'identity'])->where('properties->school_id', $schoolId);
         if (isset($filters['group'])) {
             $query->where('properties->group', $filters['group']);
         }
         if (isset($filters['user_id'])) {
             $query->where('causer_id', $filters['user_id']);
+        }
+        if (isset($filters['collection'])) {
+            $query->where('properties->collection', $filters['collection']);
+        }
+        if (isset($filters['event'])) {
+            $query->where('event', $filters['event']);
         }
         if (isset($filters['from'])) {
             $query->whereDate('created_at', '>=', $filters['from']);
