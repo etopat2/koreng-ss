@@ -1,0 +1,22 @@
+{
+  "returnCode": "0",
+  "returnMessage": "Success",
+  "transactions": [
+    {
+      "schoolpayReceiptNumber": "SP-TEST-001",
+      "studentPaymentCode": "1234567890",
+      "amount": 25000,
+      "paymentDateAndTime": "2026-12-12T10:30:00+03:00",
+      "transactionCompletionStatus": "Completed"
+    }
+  ],
+  "supplementaryFeePayments": [
+    {
+      "schoolpayReceiptNumber": "SP-TEST-002",
+      "studentRegistrationNumber": "TEST-02",
+      "amount": "150000.00",
+      "paymentDateAndTime": "2026-12-12 13:35:36",
+      "transactionCompletionStatus": "Completed"
+    }
+  ]
+}

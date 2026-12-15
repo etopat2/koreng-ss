@@ -10,10 +10,13 @@ use App\Http\Controllers\Api\V1\BrandMediaController;
 use App\Http\Controllers\Api\V1\CmsRevisionController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DocumentTemplateController;
+use App\Http\Controllers\Api\V1\IntegrationSettingsController;
+use App\Http\Controllers\Api\V1\ProviderTransactionController;
 use App\Http\Controllers\Api\V1\PublicInboxController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\SettingsDataController;
+use App\Http\Controllers\Api\V1\SmsController;
 use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -30,6 +33,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
     ]))->name('api.v1.health');
 
     Route::get('/settings/public', [SettingsController::class, 'public'])->name('api.v1.settings.public');
+    Route::post('/sms/delivery-report', [SmsController::class, 'deliveryReport'])->name('api.v1.sms.delivery-report');
     Route::get('/brand-media/{id}', [BrandMediaController::class, 'publicImage'])->whereUlid('id')->name('api.v1.brand-media.public');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('api.v1.auth.login');
     Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:login')->name('api.v1.auth.password.forgot');
@@ -50,6 +54,14 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
         Route::post('/auth/change-password', [AuthController::class, 'changePassword'])->name('api.v1.auth.change-password');
         Route::get('/me', [AuthController::class, 'me'])->name('api.v1.me');
         Route::get('/settings/{group}', [SettingsController::class, 'show'])->name('api.v1.settings.show');
+        Route::get('/integrations/{provider}', [IntegrationSettingsController::class, 'show'])->name('api.v1.integrations.show');
+        Route::post('/integrations/{provider}/test', [IntegrationSettingsController::class, 'test'])->name('api.v1.integrations.test');
+        Route::post('/integrations/{provider}/live', [IntegrationSettingsController::class, 'live'])->name('api.v1.integrations.live');
+        Route::get('/integrations/sms/balance', [IntegrationSettingsController::class, 'balance'])->name('api.v1.integrations.sms.balance');
+        Route::get('/sms/messages', [SmsController::class, 'index'])->name('api.v1.sms.index');
+        Route::post('/sms/messages', [SmsController::class, 'store'])->name('api.v1.sms.store');
+        Route::post('/sms/messages/{id}/retry', [SmsController::class, 'retry'])->whereUlid('id')->name('api.v1.sms.retry');
+        Route::get('/schoolpay/provider-transactions', [ProviderTransactionController::class, 'index'])->name('api.v1.schoolpay.provider-transactions');
         Route::post('/settings/{group}/reset', [SettingsController::class, 'reset'])->name('api.v1.settings.reset');
         Route::get('/settings-export', [SettingsDataController::class, 'export'])->name('api.v1.settings.export');
         Route::post('/settings-import', [SettingsDataController::class, 'import'])->name('api.v1.settings.import');

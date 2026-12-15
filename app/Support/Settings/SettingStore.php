@@ -61,7 +61,7 @@ class SettingStore
     /** @param array<string, mixed> $values
      * @return array<string, mixed>
      */
-    public function update(string $group, array $values): array
+    public function update(string $group, array $values, bool $guardedLiveSwitch = false): array
     {
         $rules = [];
         $definitions = [];
@@ -69,6 +69,12 @@ class SettingStore
         $validationValues = [];
         foreach ($values as $name => $value) {
             $key = $this->registry->canonicalKey($group.'.'.$name);
+            if (! $guardedLiveSwitch && in_array($key, ['features.sms.live_enabled', 'schoolpay.live_enabled'], true) && filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+                throw ValidationException::withMessages(['live_enabled' => 'Use the guarded integration approval flow to turn on live connections.']);
+            }
+            if (! $guardedLiveSwitch && in_array($key, ['sms.last_test_at', 'schoolpay.last_test_at'], true) && is_string($value) && trim($value) !== '') {
+                throw ValidationException::withMessages(['last_test_at' => 'Only a successful provider test can update this time.']);
+            }
             $definition = $this->registry->get($key);
             if ($definition === null) {
                 throw ValidationException::withMessages(['settings' => 'This setting is not recognised.']);

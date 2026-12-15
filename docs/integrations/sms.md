@@ -12,3 +12,5 @@
 
 ## Modes
 `sms.enabled` (module visible) and `sms.live_enabled` (real sending). Live OFF = simulation: messages are queued and shown in the outbox as "Not sent - live SMS is off". Going live requires credentials, a readiness check, a successful test SMS to the admin's own number and password re-entry. Details in prompt 2.06 and `prompts/later/L2-sms-go-live.md`.
+
+Prompt 1.17 records staff messages in the tenant-scoped outbox, encrypts offline SMS requests in the device database, applies the Uganda number/quiet-hours/opt-out/daily-cap checks, and records delivery updates only when the configured secret is presented. A Test SMS is an explicit, administrator-only provider request to the administrator's saved phone; regular messages never contact the provider while live sending is off. Africa's Talking's current setup guidance still requires an account, API key and registered sender ID; confirm callback authentication and sender registration with the provider before live use.

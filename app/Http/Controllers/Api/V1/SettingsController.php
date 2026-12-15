@@ -59,6 +59,12 @@ class SettingsController extends Controller
         $this->authorize('update', Setting::class);
         $values = $request->input('data');
         abort_unless(is_array($values), 422, 'Send the settings as a data object.');
+        foreach ($values as $key => $value) {
+            $canonical = app(SettingRegistry::class)->canonicalKey($group.'.'.$key);
+            if (in_array($canonical, ['features.sms.live_enabled', 'schoolpay.live_enabled'], true) && filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+                abort(422, 'Use the guarded integration approval flow to turn on live connections.');
+            }
+        }
 
         return response()->json(['data' => $settings->update($group, $values), 'meta' => []]);
     }
