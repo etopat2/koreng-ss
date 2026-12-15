@@ -17,6 +17,27 @@
             @default <p>{{ $block->body }}</p>
         @endswitch
     </section>@endforeach
+        @if ($page->slug === 'admissions')
+            <section class="public-card">
+                <h2>Open admission calls</h2>
+                @forelse (($admissionIntakes ?? collect()) as $intake)
+                    <article>
+                        <h3>{{ $intake->name }} · {{ $intake->level }} · {{ $intake->year }}</h3>
+                        <p>
+                            @if ($intake->seats !== null)
+                                {{ max(0, $intake->seats - $intake->applications_count) }} places available.
+                            @endif
+                            @if ($intake->closes_on)
+                                Apply by {{ $intake->closes_on->format('j F Y') }}.
+                            @endif
+                        </p>
+                        <a class="public-button" href="/apply">Apply for this intake</a>
+                    </article>
+                @empty
+                    <p>There are no open admission calls at the moment. Please contact the school office to ask about future places.</p>
+                @endforelse
+            </section>
+        @endif
         @isset($partners)<div class="partner-list">@foreach ($partners as $partner)<article class="public-card"><h2>{{ $partner->title }}</h2><p>{{ $partner->description }}</p></article>@endforeach</div>@endisset
         @isset($subjects)<section class="public-card"><h2>Subjects</h2>@if (count($subjects))<ul class="open-book-list">@foreach ($subjects as $subject)<li>{{ $subject->name }} <span>({{ ucfirst($subject->type) }})</span></li>@endforeach</ul>@else<p>The current subject list is being confirmed by the school.</p>@endif</section>@endisset
         @isset($houses)<section class="public-card"><h2>Houses</h2>@if (count($houses))<ul class="open-book-list">@foreach ($houses as $house)<li>{{ $house->name === 'House 1' ? 'House name to be confirmed' : $house->name }}@if ($house->motto) — {{ $house->motto }}@endif</li>@endforeach</ul>@else<p>House details are being confirmed by the school.</p>@endif</section>@endisset

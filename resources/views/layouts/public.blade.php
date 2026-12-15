@@ -36,7 +36,7 @@
         @vite(['resources/css/app.css'])
         <link rel="stylesheet" href="{{ route('theme.css') }}">
     </head>
-    <body @unless(request()->routeIs('public.contact', 'public.support.koreng')) class="has-mobile-apply" @endunless>
+    <body class="{{ request()->routeIs('public.admissions.apply', 'public.admissions.track') ? 'admissions-public-page' : (request()->routeIs('public.contact', 'public.support.koreng') ? '' : 'has-mobile-apply') }}">
         <a class="skip-link" href="#main-content">{{ __('public.skip') }}</a>
         @hasSection('header')
             @yield('header')

@@ -29,6 +29,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/students/new', component: () => import('../views/students/StudentsPage.vue'), meta: { requiresAuth: true, permission: 'students.manage' } },
   { path: '/students/:id/edit', component: () => import('../views/students/StudentsPage.vue'), meta: { requiresAuth: true, permission: 'students.manage' } },
   { path: '/students/:id', component: () => import('../views/students/StudentsPage.vue'), meta: { requiresAuth: true, permission: 'students.view' } },
+  { path: '/admissions', component: () => import('../views/admissions/AdmissionsPage.vue'), meta: { requiresAuth: true, permission: 'admissions.view' } },
   { path: '/403', component: PortalPage, meta: { authPage: '403' } },
   { path: '/error', component: PortalPage, meta: { authPage: 'error' } },
   { path: '/:pathMatch(.*)*', component: PortalPage, meta: { authPage: '404' } },

@@ -26,7 +26,7 @@ async function installPortalMocks(page: Page) {
             token: 'shots-local-token',
             user: { id: 'shots-admin', name: 'Demo Administrator' },
             roles: ['System Administrator'],
-            permissions: ['settings.view', 'settings.manage', 'users.view', 'users.manage', 'cms.view', 'cms.edit', 'sync.view', 'students.view', 'students.manage', 'students.import'],
+            permissions: ['settings.view', 'settings.manage', 'users.view', 'users.manage', 'cms.view', 'cms.edit', 'sync.view', 'students.view', 'students.manage', 'students.import', 'admissions.view', 'admissions.manage', 'admissions.review', 'admissions.approve'],
             settings: { features: {} },
           },
         },
@@ -66,6 +66,14 @@ async function installPortalMocks(page: Page) {
 
     if (url.pathname.endsWith('/users')) {
       await route.fulfill({ json: { data: [{ id: 'shots-user', name: 'Demo Administrator', username: 'demo.admin', phone: '+256700000000', status: 'active', roles: [{ id: 'admin-role', name: 'System Administrator' }] }], meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/admissions/intakes')) {
+      await route.fulfill({ json: { data: [{ id: '01JADMISSIONINTAKE0000000000', name: '2027 S.1 entry', year: 2027, level: 'S1', seats: 30, published: true, applications_count: 12 }], meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/admissions/applications')) {
+      await route.fulfill({ json: { data: { data: [{ id: '01JADMISSIONAPPLICATION00', application_no: 'KSS-27-ABCD1234', first_name: 'Amina', last_name: 'Akello', guardian_name: 'Mary Akello', guardian_phone: '+256772123456', parish: 'Koreng', status: 'received', intake: { name: '2027 S.1 entry' } }] }, meta: {} } })
       return
     }
     if (url.pathname.endsWith('/devices')) {
@@ -166,6 +174,7 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
     ['sync-centre', '/portal/sync', 'Sync Centre'],
     ['students', '/portal/students', 'Learners'],
     ['student-new', '/portal/students/new', 'Add learner'],
+    ['admissions', '/portal/admissions', 'Admission calls and applications'],
   ] as const
 
   const selectedRoutes = onlyShot === 'settings-sms'
@@ -191,6 +200,8 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
   await capture(page, 'public-home', viewport.name, theme)
 
   const publicPages = [
+    ['public-apply', '/apply', 'Apply for a place'],
+    ['public-admission-track', '/admissions/track', 'Check an application'],
     ['public-news', '/news', 'News'],
     ['public-vacancies', '/vacancies', 'Vacancies'],
     ['public-events', '/events', 'Events'],
