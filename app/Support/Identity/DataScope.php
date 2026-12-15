@@ -45,7 +45,9 @@ final class DataScope
                 ->merge(SubjectTeacher::query()->where('user_id', $user->getKey())->whereNotNull('class_id')->pluck('class_id'))
                 ->unique()->values();
 
-            return $query->whereIn($query->getModel()->qualifyColumn('school_class_id'), $classIds);
+            return $classIds->isEmpty()
+                ? $query
+                : $query->whereIn($query->getModel()->qualifyColumn('school_class_id'), $classIds);
         }
 
         return $query;
