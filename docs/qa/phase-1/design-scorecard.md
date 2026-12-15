@@ -79,3 +79,7 @@ Legacy SMS settings were captured before changes and the new SMS and SchoolPay s
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Integrations · SMS messaging | 3 | 3 | 4 | 4 | 2 | 3 | 3 | 3 | 4 | 4 | 3.3 | Split settings, readiness and outbox into short mobile sections; add an operator-facing retry queue; connect event templates and bulk audiences. |
 | Integrations · SchoolPay | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add provider-verified account setup and richer transaction filter/status states; finish the admin experience after ledger matching arrives in 2.05. |
+
+## Prompt 1.18 offline UI review (2026-12-15)
+
+The Sync Centre after matrix was refreshed for this prompt (360/768/1280, light/dark). The 360 px screen scores **3.6/5**: transfer budget status is legible (hierarchy 4, colour 4, typography 4, accessibility 4), while content density and panel overlap with the floating navigation score 2; shell logo rendering and lower-panel spacing score 3. Performance is 4. Fix the navigation overlap and logo before claiming the 4/5 bar. The revocation dialog is not represented by a screenshot in this matrix and has no visual score yet.

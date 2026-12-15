@@ -23,6 +23,20 @@ This checklist separates public copy already sourced from the project record fro
 - The school motto is “Unity Fosters Change”.
 - The community history names Koreng, Kamailuk and Kadacar, ACEM, Embrace Uganda and the Ojilong family. Confirm partner names and preferred descriptions before using their marks or logos.
 
+## Identity and role review
+
+Role permissions are generated from `App\Support\Identity\Permissions::registry()` and shown by module in Settings > Roles. School leadership must review the role-to-module matrix after each permission change:
+
+- [ ] Head teacher confirms leadership and approval access.
+- [ ] Director of Studies confirms class, subject and marks permissions.
+- [ ] Bursar confirms fees access and separation from marks approval.
+- [ ] Registrar confirms admissions, student and staff-record access.
+- [ ] Parent/Guardian access is limited to verified linked learners.
+- [ ] Boarding, library, health, inventory, transport, alumni and donations permissions match enabled school modules.
+- [ ] Custom roles have only the permissions needed for their duties.
+
+Do not treat this generated matrix as owner approval until these checks are signed off.
+
 ## Approval checklist
 
 - [ ] Head teacher or delegated school leader has reviewed all public page copy.
