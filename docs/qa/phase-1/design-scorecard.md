@@ -70,3 +70,12 @@ Reviewed after captures: 22 screens across 360/768/1280 px and light/dark prefer
 | Settings audit and hygiene | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 3 | 4 | 4 | 2.9 | Separate import/reset actions from audit history; add filters/pagination for restoreable changes; improve the small-screen layout. |
 
 The full after set is in [`shots/after/`](shots/after/). Settings class screenshot evidence shows the editor and print controls, but the shot mock has no seeded classes. Do not close Prompt 1.16 from this scorecard until all touched screens meet 4/5.
+
+## Prompt 1.17 integration screens (2026-12-14)
+
+Legacy SMS settings were captured before changes and the new SMS and SchoolPay settings routes after changes at 360/768/1280 px in light and dark (18 PNGs). Ratings are based on the narrow 360 px layout, which is the most constrained. The SMS page remains long because readiness controls must be reviewed together with connection settings, message composition and the outbox. It stays below the requested 4/5 bar.
+
+| Screen | H | S | C | T | D | M | L | K | A | P | Overall | Remaining work |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Integrations · SMS messaging | 3 | 3 | 4 | 4 | 2 | 3 | 3 | 3 | 4 | 4 | 3.3 | Split settings, readiness and outbox into short mobile sections; add an operator-facing retry queue; connect event templates and bulk audiences. |
+| Integrations · SchoolPay | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3.8 | Add provider-verified account setup and richer transaction filter/status states; finish the admin experience after ledger matching arrives in 2.05. |

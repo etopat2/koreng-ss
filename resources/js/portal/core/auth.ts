@@ -5,7 +5,7 @@ import { decryptVault, encryptVault } from './vault'
 import { disableSensitiveStorage, enableSensitiveStorage } from './sync/crypto'
 import { readAuthResponse } from './auth-response'
 
-export type PortalUser = { id: string; name: string; username?: string; roles: string[]; permissions: string[] }
+export type PortalUser = { id: string; name: string; username?: string; phone?: string; roles: string[]; permissions: string[] }
 export type AuthSession = { token: string; user: PortalUser; roles: string[]; permissions: string[]; settings?: Record<string, unknown> }
 const randomDeviceId = () => {
   const old = localStorage.getItem('kss-device-id')

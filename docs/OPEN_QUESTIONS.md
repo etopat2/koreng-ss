@@ -72,7 +72,7 @@
 - Grading schemes support copy-on-edit with versioned copied rows and band editing. Published-result usage tracking does not exist yet, so the UI preserves seeded and prior schemes by only editing copies. Confirm how a scheme copy should be assigned to a named academic year after published results are available.
 - Report formats are seeded and selectable by level and year, and the previews use sample learner data. Confirm the report layout choices and comments with the Director of Studies; learner-linked print output comes with the reporting module.
 - The setup wizard persists its current step and skipped optional steps in school settings. The fees step is an explicit placeholder until the fees console is built. Confirm when setup should be considered complete if fees remain skipped.
-- SMS test messages are kept in the local device metadata as simulation-only entries when live sending is off. No provider request is made from this settings screen; the readiness check, real test send and administrator password re-entry remain part of the later SMS go-live workflow.
+- SMS regular messages are stored in the outbox and do not contact the provider while live sending is off. An explicit administrator Test SMS is the exception: it sends only to the administrator's saved phone and is required before the guarded live switch can be enabled. Confirm the owner-approved phone number before testing with real credentials.
 
 ## Public website baseline (Prompt 1.11)
 
@@ -119,3 +119,11 @@
 - The assessment configuration is descriptive, versioned settings data; marks calculation and approved-mark protections remain in Phase 3.03.
 - Label dictionary values are stored for future use; the complete UI/public localisation runtime is not wired. Confirm whether Uganda English labels need translations in any additional languages.
 - Class-teacher assignment is represented as a nullable user link. Confirm role eligibility/assignment policy when the staff-class allocation workflow arrives in Phase 3.01.
+
+## Prompt 1.17 integrations assumptions
+
+- Confirm the school's Africa's Talking account, approved sender ID, provider username, API key, Uganda pricing and delivery-report authentication format before live SMS. The delivery-report endpoint currently expects the configured shared secret in `X-Delivery-Secret`; confirm that this can be configured on the provider callback.
+- Confirm which staff roles can enter approved recipient lists, quiet hours and opt-outs. Bulk audience selection and automatic event delivery remain follow-up work; SMS is not automatically sent from news/notices or later module events yet.
+- Confirm the administrator's saved phone number and permission for explicit test sends. Normal outbox traffic remains simulation-only until readiness, successful test and password-confirmed live activation.
+- Confirm the school's SchoolPay school code, API password, account access and supported production endpoint with SchoolPay. The integration currently stages provider records only; matching student payment codes and ledger reconciliation depend on prompt 2.05.
+- The readiness screen requires a recent local backup file before enabling either live connector. Confirm whether production should use a different backup-health check and off-site backup policy before go-live.

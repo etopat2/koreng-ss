@@ -53,6 +53,7 @@ export type QueuedUpload = {
   metered_override?: boolean
 }
 export type MetaEntry<T = unknown> = { id: string; value: T }
+export type SmsRequest = { id: string; encrypted_payload: CipherPayload; created_at: string; status: 'pending' | 'sending' }
 
 export class PortalDatabase extends Dexie {
   vault!: Table<{ id: 'auth'; payload: StoredVault; pinFailures: number; lockedOut: boolean }, string>
@@ -61,6 +62,7 @@ export class PortalDatabase extends Dexie {
   meta!: Table<MetaEntry, string>
   conflicts!: Table<SyncConflict, string>
   uploads!: Table<QueuedUpload, string>
+  smsRequests!: Table<SmsRequest, string>
 
   constructor() {
     super('koreng-portal')
@@ -70,6 +72,7 @@ export class PortalDatabase extends Dexie {
       vault: 'id', cache: 'id', meta: 'id', outbox: 'mid,collection,record_id,[collection+record_id],status,created_at,retry_at',
       conflicts: 'id,collection,record_id,created_at', uploads: 'id,status,created_at,record_id', ...collections,
     })
+    this.version(3).stores({ smsRequests: 'id,status,created_at' })
     this.on('versionchange', () => this.close())
   }
 

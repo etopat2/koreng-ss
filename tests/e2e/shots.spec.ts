@@ -9,6 +9,7 @@ const viewports = [
 ]
 const themes = ['light', 'dark'] as const
 const stage = process.env.SHOT_STAGE === 'after' ? 'after' : 'before'
+const onlyShot = process.env.SHOT_ONLY
 const outputDirectory = resolve('docs/qa/phase-1/shots', stage)
 
 async function installPortalMocks(page: Page) {
@@ -63,6 +64,27 @@ async function installPortalMocks(page: Page) {
       return
     }
 
+    if (url.pathname.endsWith('/integrations/sms')) {
+      await route.fulfill({ json: { data: { enabled: true, live_enabled: false, username: { configured: true }, api_key: { configured: true }, delivery_report_secret: { configured: false }, last_test_at: null, status: 'simulation' }, meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/integrations/schoolpay')) {
+      await route.fulfill({ json: { data: { live_enabled: false, api_password: { configured: false }, last_test_at: null, status: 'simulation' }, meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/settings/sms')) {
+      await route.fulfill({ json: { data: { enabled: true, live_enabled: false, provider: 'africas_talking', sender_id: 'KORENGSS', environment: 'sandbox', price_per_sms_ugx: 35, quiet_hours: { start: '20:00', end: '07:00' }, daily_cap: 100, callback_url: '', opt_out_numbers: [], templates: [{ event: 'general_notice', name: 'General school notice', text: '{{school.name}}: ', enabled: true }] }, meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/settings/schoolpay')) {
+      await route.fulfill({ json: { data: { live_enabled: false, school_code: '', base_url: 'https://schoolpay.co.ug', sync_interval_minutes: 15, look_back_days: 7 }, meta: {} } })
+      return
+    }
+    if (url.pathname.endsWith('/sms/messages') || url.pathname.endsWith('/schoolpay/provider-transactions')) {
+      await route.fulfill({ json: { data: [], meta: {} } })
+      return
+    }
+
     if (url.pathname.includes('/academics/')) {
       await route.fulfill({ json: { data: [], meta: {} } })
       return
@@ -73,6 +95,7 @@ async function installPortalMocks(page: Page) {
 }
 
 async function capture(page: Page, name: string, viewport: string, theme: string) {
+  if (onlyShot && name !== onlyShot) return
   const path = resolve(outputDirectory, `${name}-${viewport}-${theme}.png`)
   await page.waitForTimeout(250)
   await page.screenshot({ path, fullPage: true, animations: 'disabled' })
@@ -121,12 +144,18 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
     ['settings-assessment', '/portal/settings/assessment', 'Assessment setup'],
     ['settings-templates', '/portal/settings/templates', 'School documents'],
     ['settings-audit', '/portal/settings/audit', 'Settings audit'],
+    ['settings-integrations', '/portal/settings/integrations', 'Integrations'],
+    ['settings-integrations-sms', '/portal/settings/integrations/sms', 'SMS messaging'],
+    ['settings-integrations-schoolpay', '/portal/settings/integrations/schoolpay', 'SchoolPay'],
     ['news-editor', '/portal/news/new', 'News'],
     ['notice-editor', '/portal/notices/new', 'Notices'],
     ['sync-centre', '/portal/sync', 'Sync Centre'],
   ] as const
 
-  for (const [name, route, heading] of routes) {
+  const selectedRoutes = onlyShot === 'settings-sms'
+    ? [['settings-sms', '/portal/settings/sms', 'SMS settings']] as const
+    : routes.filter(([name]) => !onlyShot || name === onlyShot)
+  for (const [name, route, heading] of selectedRoutes) {
     await navigateSpa(page, route)
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
     if (name === 'settings-calendar') await expect(page.getByRole('alert')).toHaveCount(0)
@@ -153,7 +182,7 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
     ['public-contact', '/contact', 'Contact the school'],
     ['public-support', '/support-koreng', 'Support Koreng'],
   ] as const
-  for (const [name, path, heading] of publicPages) {
+  for (const [name, path, heading] of publicPages.filter(([name]) => !onlyShot || name === onlyShot)) {
     await page.goto(path)
     await expect(page.locator('h1').first()).toHaveText(heading)
     await capture(page, name, viewport.name, theme)

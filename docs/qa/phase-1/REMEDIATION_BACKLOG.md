@@ -11,8 +11,8 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [~] U-04 Design QA: before/after capture matrix and honest scorecard are present; several after screens remain below 4/5 and need fixes before closure (1.14 follow-up; recheck in 1.19)
 
 ## Addendum decisions
-- [ ] A-01 SchoolPay foundation: settings group, UI page, gateway interface + hash/fixtures, simulator, provider_transactions staging, guarded live switch (1.17); reconciliation/ledger -> 2.05
-- [ ] A-02 SMS complete: Africa's Talking adapter, simulation outbox, delivery webhook, test send, readiness, admin password re-entry, quiet hours, templates/triggers (1.17)
+- [~] A-01 SchoolPay foundation: settings group, UI page, gateway interface + hash/fixtures, simulator, provider_transactions staging, guarded live switch (1.17); reconciliation/ledger -> 2.05; school's assigned code/credentials and live pull access need owner/provider verification
+- [~] A-02 SMS complete: Africa's Talking adapter, simulation outbox, delivery webhook, test send, readiness, admin password re-entry, quiet hours, templates/triggers (1.17); recipient/audience builder, automatic event dispatch, retry worker and provider callback contract remain
 - [ ] A-03 Boarding: keep switch; domain `[D] -> 2.07`; verify server-side gating (1.16)
 - [~] A-04 Class T-shirt colours: create `school_classes` (level+stream+year), class colour assignment + duplicate warning + colour chart (1.16)
 - [ ] A-05 Domain/SEO validation settings and production checks (1.19)
@@ -26,7 +26,7 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [~] SET-06 Assessment types, weightings, competency scales, aggregation config data model + UI (engine `[D] -> 3.03`) (1.16)
 - [D] SET-07 Fees configuration `[D] -> 2.03`; wizard placeholder replaced by a real "set up in Phase 2" card (1.16)
 - [~] SET-08 Document templates: visual editor with placeholders, preview, versions (1.16)
-- [ ] SET-09 Message templates and per-event triggers (1.17)
+- [~] SET-09 Message templates and per-event triggers (1.17); editable templates/event switches are present, but later-module event dispatch and bulk audience builder remain
 - [ ] SET-10 Roles matrix covers all planned modules; owner confirmation checklist (1.18)
 - [~] SET-11 Workflow settings: approval chains, application form fields, interview rubrics (data + UI) (1.16)
 - [ ] SET-12 Feature toggles verified server-side (API 404/403 + menus hidden) with tests (1.16)
@@ -81,3 +81,5 @@ Status key: `[ ]` open · `[~]` partial · `[x]` done · `[D]` deferred with rea
 - [ ] N-08 Content verification checklist for school leadership (facts, policies, contacts, roles, grading defaults, privacy) (1.19)
 
 Prompt 1.16 implementation status on 2026-12-14: [~] SET-01..06, SET-08, SET-11, SET-13..15 and A-04 have implementation foundations but still need the remaining items and/or the 4/5 visual acceptance bar. SET-02 now has crop/zoom upload, processed WebP variants, and public/private asset routes; generated light/dark, favicon/PWA and social variants remain. SET-07 is deferred to Phase 2.03 as required. SET-12 module-wide server-side feature gating remains open. A mobile CMS E2E path covers local scheduled save and mocked revision restore; live publish/restore integration and the 4/5 UI bar remain open. See the Prompt 1.16 entry in REMEDIATION_LOG.md for evidence and limits.
+
+Prompt 1.17 implementation status on 2026-12-14: [~] A-01, A-02 and SET-09 have tested foundations. SMS configuration, guarded test/live endpoints, a simulation outbox, encrypted offline requests and delivery-report idempotency are implemented; bulk audience selection, automated later-module triggers, a background retry worker and provider callback contract verification remain. SchoolPay range pulls, fixture parsing, simulator staging and a read-only transaction list are implemented; live credentials/account access and fee-ledger reconciliation remain (reconciliation -> 2.05). Integration screens have before/after captures; see the Prompt 1.17 scorecard and log. Do not enable production sending or sync until the school has confirmed provider account settings and contact details.
