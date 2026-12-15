@@ -6,6 +6,14 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Console\Scheduling\Schedule;
+
+it('schedules the daily backup at the configured school time', function (): void {
+    $backup = collect(app(Schedule::class)->events())->first(fn ($event): bool => str_contains((string) $event->command, 'kss:backup'));
+
+    expect($backup)->not->toBeNull()
+        ->and($backup->expression)->toBe('30 2 * * *');
+});
 
 it('backs up and restores the database and local app files', function (): void {
     $database = tempnam(sys_get_temp_dir(), 'kss-db-');
