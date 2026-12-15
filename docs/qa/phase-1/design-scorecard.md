@@ -85,3 +85,15 @@ Legacy SMS settings were captured before changes and the new SMS and SchoolPay s
 The Sync Centre after matrix was refreshed for this prompt (360/768/1280, light/dark). The 360 px screen scores **3.6/5**: transfer budget status is legible (hierarchy 4, colour 4, typography 4, accessibility 4), while content density and panel overlap with the floating navigation score 2; shell logo rendering and lower-panel spacing score 3. Performance is 4. Fix the navigation overlap and logo before claiming the 4/5 bar. The revocation dialog is not represented by a screenshot in this matrix and has no visual score yet.
 
 The Users and devices screen now has before/after captures at all three widths and both themes. The 360 px light review scores **2.8/5** (H 3, S 3, C 3, T 3, D 2, M 2, L 2, K 3, A 4, P 4): the device recovery guidance is readable, but the legacy account creation/import form dominates the page and device telemetry is buried near the bottom. Split account management from device health and make the recovery state compact before claiming the 4/5 bar.
+
+## Prompt 2.01 student screens (2026-12-15)
+
+The student list and add-learner screen are new, so no before-screen existed. After captures cover 360, 768, and 1280 px in light and dark. Review at each size found clear hierarchy, readable fields, visible focus outlines, and a single-column mobile form. The shell's mobile bottom navigation is hidden while the form is open so it does not cover inputs. The empty list stays readable and the import panel is collapsed until requested.
+
+| Screen | H | S | C | T | D | M | L | K | A | P | Overall | After notes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Student list | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4.0 | Search, empty state, pending-number copy and primary add action read clearly at phone size; the list uses class-colour swatches when available. |
+| Add/edit learner | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4.0 | Inputs stack on phones and use the approved surfaces; offline-save guidance and the pending-number decision are visible before the form. |
+
+After evidence: [`students-360-light.png`](shots/after/students-360-light.png), [`students-1280-light.png`](shots/after/students-1280-light.png), [`student-new-360-dark.png`](shots/after/student-new-360-dark.png), and [`student-new-768-light.png`](shots/after/student-new-768-light.png). The full 12-image student set is in [`shots/after/`](shots/after/).
+

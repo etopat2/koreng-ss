@@ -11,6 +11,7 @@ export type StudentData = {
   date_of_birth?: string | null
   level_id?: string | null
   school_class_id?: string | null
+  class_colour?: string | null
   stream_name?: string | null
   student_type: 'day' | 'boarding'
   status: 'active' | 'suspended' | 'transferred' | 'completed' | 'withdrawn' | 'deceased'

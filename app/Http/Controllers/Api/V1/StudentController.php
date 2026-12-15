@@ -8,6 +8,7 @@ use App\Domain\Students\Actions\AssignAdmissionNumber;
 use App\Domain\Students\Models\Student;
 use App\Http\Controllers\Controller;
 use App\Support\Identity\DataScope;
+use Endroid\QrCode\Builder\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -32,7 +33,10 @@ class StudentController extends Controller
                 $query->where($filter, $request->query($filter));
             }
         }
-        $students = $query->orderBy('last_name')->orderBy('first_name')->paginate(min(100, max(1, (int) $request->query('per_page', 30))));
+        $students = $query->with('schoolClass')->orderBy('last_name')->orderBy('first_name')->paginate(min(100, max(1, (int) $request->query('per_page', 30))));
+        foreach ($students->items() as $student) {
+            $student->setAttribute('class_colour', $student->schoolClass?->colour);
+        }
 
         return response()->json(['data' => $students->items(), 'meta' => ['current_page' => $students->currentPage(), 'last_page' => $students->lastPage(), 'total' => $students->total()]]);
     }
@@ -59,6 +63,18 @@ class StudentController extends Controller
     {
         $this->authorize('view', $student);
 
-        return response()->json(['data' => $student->load(['guardians', 'groups', 'documents', 'statusHistory']), 'meta' => []]);
+        $student->load(['guardians', 'groups', 'documents', 'statusHistory', 'schoolClass']);
+        $student->setAttribute('class_colour', $student->schoolClass?->colour);
+
+        return response()->json(['data' => $student, 'meta' => []]);
+    }
+
+    public function idCard(Student $student): JsonResponse
+    {
+        $this->authorize('view', $student);
+        $student->load('schoolClass');
+        $qr = (new Builder(data: (string) $student->id, size: 220, margin: 8))->build();
+
+        return response()->json(['data' => ['student' => $student, 'qr_code' => 'data:image/png;base64,'.base64_encode($qr->getString()), 'class_colour' => $student->schoolClass?->colour], 'meta' => []]);
     }
 }

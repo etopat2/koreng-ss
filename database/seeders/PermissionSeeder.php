@@ -34,9 +34,9 @@ class PermissionSeeder extends Seeder
             'Teacher' => ['students.view', 'academics.view', 'marks.view', 'marks.enter', 'reports.view'],
             'Bursar/Accounts' => ['fees.view', 'fees.record', 'fees.manage', 'reports.view', 'reports.export'],
             'Registrar/Secretary' => ['users.view', 'students.view', 'students.manage', 'students.import', 'staff.view', 'staff.manage', 'cms.view'],
-            'Librarian' => ['students.view', 'library.manage'], 'Nurse/Matron' => ['students.view', 'health.manage'],
+            'Librarian' => ['students.view', 'library.manage'], 'Nurse/Matron' => ['students.view', 'health.manage', 'students.sensitive.view'],
             'Warden (boarding)' => ['students.view', 'boarding.manage'], 'BoG/PTA Viewer' => ['reports.view'],
-            'Student' => ['reports.view'], 'Parent/Guardian' => ['reports.view'],
+            'Student' => ['reports.view'], 'Parent/Guardian' => ['reports.view', 'students.view'],
         ];
         foreach ($rolePermissions as $name => $permissions) {
             $role = Role::query()->firstOrCreate(['name' => $name, 'guard_name' => 'web']);

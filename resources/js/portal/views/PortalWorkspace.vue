@@ -26,7 +26,7 @@ const paletteInput = ref<HTMLInputElement | null>(null)
 const records = ref<Array<{ label: string; detail: string; href: string }>>([])
 const haptics = ref(false)
 const navItems = computed(() => visibleNavigation(portalNavigation, auth.session?.permissions || [], (settings.values.features || {}) as Record<string, unknown>))
-const title = computed(() => route.path.startsWith('/news') ? 'News' : route.path.startsWith('/notices') ? 'Notices' : route.path.includes('/inbox') ? 'Website inbox' : route.path.startsWith('/website') ? 'Website' : 'Sync Centre')
+const title = computed(() => route.path === '/students/new' ? 'Add learner' : route.path.endsWith('/edit') && route.path.startsWith('/students/') ? 'Edit learner' : route.path.startsWith('/students') ? 'Learners' : route.path.startsWith('/news') ? 'News' : route.path.startsWith('/notices') ? 'Notices' : route.path.includes('/inbox') ? 'Website inbox' : route.path.startsWith('/website') ? 'Website' : 'Sync Centre')
 const crumbs = computed(() => [{ label: 'Home', href: '/' }, { label: title.value }])
 const actions = [
   { label: 'Write a news story', detail: 'Action · News', href: '/news/new', terms: 'news story write' },

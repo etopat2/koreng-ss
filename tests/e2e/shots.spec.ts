@@ -26,7 +26,7 @@ async function installPortalMocks(page: Page) {
             token: 'shots-local-token',
             user: { id: 'shots-admin', name: 'Demo Administrator' },
             roles: ['System Administrator'],
-            permissions: ['settings.view', 'settings.manage', 'users.view', 'users.manage', 'cms.view', 'cms.edit', 'sync.view'],
+            permissions: ['settings.view', 'settings.manage', 'users.view', 'users.manage', 'cms.view', 'cms.edit', 'sync.view', 'students.view', 'students.manage', 'students.import'],
             settings: { features: {} },
           },
         },
@@ -164,6 +164,8 @@ async function capturePortalSet(browser: Browser, viewport: (typeof viewports)[n
     ['news-editor', '/portal/news/new', 'News'],
     ['notice-editor', '/portal/notices/new', 'Notices'],
     ['sync-centre', '/portal/sync', 'Sync Centre'],
+    ['students', '/portal/students', 'Learners'],
+    ['student-new', '/portal/students/new', 'Add learner'],
   ] as const
 
   const selectedRoutes = onlyShot === 'settings-sms'

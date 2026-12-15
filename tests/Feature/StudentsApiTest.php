@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Domain\Identity\Models\GuardianLink;
 use App\Domain\Students\Actions\AssignAdmissionNumber;
 use App\Domain\Students\Jobs\CommitStudentImport;
 use App\Domain\Students\Models\Student;
+use App\Models\AcademicYear;
+use App\Models\Level;
+use App\Models\SchoolClass;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SchoolSeeder;
@@ -64,4 +68,45 @@ it('previews spreadsheet rows with validation errors and submits valid rows to t
     $response = $this->withToken($token)->postJson('/api/v1/students/import', ['file' => $validFile])->assertStatus(202)->assertJsonPath('data.status', 'queued');
     Bus::assertDispatched(CommitStudentImport::class);
     $this->withToken($token)->getJson('/api/v1/students/import/'.$response->json('data.id'))->assertOk()->assertJsonPath('data.total_rows', 1);
+});
+
+it('records status reasons and allows a promotion to be undone within its window', function (): void {
+    $user = User::factory()->create();
+    $user->assignRole('System Administrator');
+    $token = $this->postJson('/api/v1/auth/login', ['login' => $user->username, 'password' => 'password', 'device_id' => 'student-actions', 'device_name' => 'Registrar PC'])->assertOk()->json('data.token');
+    $year = AcademicYear::query()->create(['name' => '2027', 'active' => true]);
+    $level = Level::query()->create(['code' => 'S1', 'name' => 'Senior 1', 'stage' => 'O', 'active' => true]);
+    $from = SchoolClass::query()->create(['academic_year_id' => $year->id, 'level_id' => $level->id, 'name' => 'S1 North', 'colour' => '#123456']);
+    $to = SchoolClass::query()->create(['academic_year_id' => $year->id, 'level_id' => $level->id, 'name' => 'S1 South', 'colour' => '#654321']);
+    $student = Student::query()->create(['first_name' => 'Amina', 'last_name' => 'Akello', 'school_class_id' => $from->id]);
+
+    $this->withToken($token)->patchJson('/api/v1/students/'.$student->id.'/status', ['status' => 'suspended', 'reason' => 'Awaiting a meeting'])->assertOk()->assertJsonPath('data.status_history.0.reason', 'Awaiting a meeting');
+    $this->withToken($token)->postJson('/api/v1/students/promotions/preview', ['student_ids' => [$student->id], 'to_class_id' => $to->id])->assertOk()->assertJsonPath('data.count', 1);
+    $batch = $this->withToken($token)->postJson('/api/v1/students/promotions', ['student_ids' => [$student->id], 'to_class_id' => $to->id, 'reason' => 'Next school year'])->assertCreated()->json('data.batch_id');
+    expect($student->fresh()->school_class_id)->toBe($to->id);
+    $this->withToken($token)->postJson('/api/v1/students/promotions/'.$batch.'/undo')->assertOk()->assertJsonPath('data.undone', 1);
+    expect($student->fresh()->school_class_id)->toBe($from->id);
+});
+
+it('limits parent learner lists to verified links and protects sensitive records', function (): void {
+    $parent = User::factory()->create();
+    $parent->assignRole('Parent/Guardian');
+    $child = Student::query()->create(['first_name' => 'Amina', 'last_name' => 'Akello']);
+    $other = Student::query()->create(['first_name' => 'Peter', 'last_name' => 'Okello']);
+    GuardianLink::query()->create(['guardian_user_id' => $parent->id, 'student_id' => $child->id, 'verified' => true]);
+    GuardianLink::query()->create(['guardian_user_id' => $parent->id, 'student_id' => $other->id, 'verified' => false]);
+    $parentToken = $this->postJson('/api/v1/auth/login', ['login' => $parent->username, 'password' => 'password', 'device_id' => 'parent-app', 'device_name' => 'Parent phone'])->assertOk()->json('data.token');
+    $this->withToken($parentToken)->getJson('/api/v1/students')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $child->id);
+    $this->withToken($parentToken)->getJson('/api/v1/students/'.$child->id.'/sensitive')->assertForbidden();
+});
+
+it('lists student groups and assigns a learner to a coloured house roll', function (): void {
+    $admin = User::factory()->create();
+    $admin->assignRole('System Administrator');
+    $token = $this->postJson('/api/v1/auth/login', ['login' => $admin->username, 'password' => 'password', 'device_id' => 'group-admin', 'device_name' => 'Office'])->assertOk()->json('data.token');
+    $student = Student::query()->create(['first_name' => 'Amina', 'last_name' => 'Akello']);
+    $group = $this->withToken($token)->postJson('/api/v1/students/groups', ['kind' => 'house', 'name' => 'Red House', 'colour' => '#c8203f'])->assertCreated()->json('data');
+    $this->withToken($token)->postJson('/api/v1/students/'.$student->id.'/groups', ['group_id' => $group['id'], 'starts_on' => '2026-01-01'])->assertOk();
+    $this->withToken($token)->getJson('/api/v1/students/groups/'.$group['id'].'/roll')->assertOk()->assertJsonPath('data.students.0.id', $student->id)->assertJsonPath('data.group.colour', '#c8203f');
+    $this->withToken($token)->getJson('/api/v1/students/'.$student->id.'/id-card')->assertOk()->assertJsonPath('data.student.id', $student->id)->assertJsonPath('data.class_colour', null);
 });

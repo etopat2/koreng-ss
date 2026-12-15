@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Sync;
 
 use App\Domain\Identity\Models\Device;
+use App\Domain\Students\Models\Student;
 use App\Models\User;
 use App\Support\Sync\Strategies\AppendOnlyStrategy;
 use App\Support\Sync\Strategies\LockedAfterApprovalStrategy;
@@ -96,7 +97,7 @@ final class SyncService
         $versionChanged = $record && (int) ($mutation['base_version'] ?? $record->version) !== (int) $record->version;
         $reviewFields = (array) ($config['manual_review_fields'] ?? []);
         $changedReviewFields = array_intersect(array_keys((array) ($mutation['fields'] ?? [])), $reviewFields);
-        $hasReviewConflict = $versionChanged && $changedReviewFields !== [] && $record !== null
+        $hasReviewConflict = $versionChanged && $changedReviewFields !== []
             && count(array_intersect($changedReviewFields, array_keys((array) ($record->fm ?? [])))) > 0;
         $strategy = app(match ($config['strategy'] ?? 'lww_fields') {
             'append_only' => AppendOnlyStrategy::class,
@@ -169,6 +170,11 @@ final class SyncService
     {
         $config = (array) config("sync.collections.{$collection}", []);
         $data = $record->only(array_keys((array) ($config['fields'] ?? [])));
+        if ($collection === 'students') {
+            if ($record instanceof Student) {
+                $data['class_colour'] = $record->schoolClass?->colour;
+            }
+        }
 
         $updatedAt = $record->getAttribute('updated_at');
         $deletedAt = $record->getAttribute('deleted_at');

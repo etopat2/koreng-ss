@@ -53,8 +53,10 @@ class StudentSyncHandler extends SyncHandler
 
     public function apply(?Model $record, string $recordId, array $fields, array $hlc, int $skewMs, User $user): Model
     {
+        if ($record !== null && ! $record instanceof Student) {
+            throw new \LogicException('Student sync received an unexpected model.');
+        }
         $validated = $this->validate($fields);
-        /** @var Student $student */
         $student = $record ?? new Student;
         if (! $student->exists) {
             $student->setAttribute('id', $recordId);

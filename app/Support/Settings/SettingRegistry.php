@@ -76,6 +76,7 @@ final class SettingRegistry
             ['workflows.staff_application_form', 'workflows', 'array', [], 'Staff application form', 'Editable staff application fields and required documents.', 'array', false],
             ['workflows.interview_rubric', 'workflows', 'array', [], 'Interview rubric', 'Interview criteria used by the recruitment workflow.', 'array', false],
             ['students.admission_format', 'students', 'string', 'KSS/{YY}/{SEQ:4}', 'Admission number format', 'Format used for new official student numbers. Supported placeholders: {YY}, {SEQ}, {SEQ:4}, {SEQ:5}.', 'required|string|max:80', false],
+            ['students.promotion_undo_hours', 'students', 'integer', 24, 'Promotion undo window', 'Hours during which a promotion can be undone by authorised staff.', 'integer|between:1,72', false],
             ['localisation.labels', 'localisation', 'array', [], 'School label dictionary', 'Editable school terms used by the interface and public pages.', 'array', true],
             ['features.boarding.enabled', 'features', 'boolean', true, 'Boarding', 'Show boarding tools and fee items.', 'boolean', false],
             ['features.sms.enabled', 'features', 'boolean', false, 'SMS', 'Enable the SMS workspace.', 'boolean', false],

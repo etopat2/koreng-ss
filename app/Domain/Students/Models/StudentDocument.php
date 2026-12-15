@@ -14,6 +14,7 @@ class StudentDocument extends SchoolOwnedModel
         return parent::casts() + ['issued_on' => 'date', 'expires_on' => 'date'];
     }
 
+    /** @return BelongsTo<Student, $this> */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);

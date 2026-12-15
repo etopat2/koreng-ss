@@ -37,6 +37,9 @@ class GuardianSyncHandler extends SyncHandler
 
     public function apply(?Model $record, string $recordId, array $fields, array $hlc, int $skewMs, User $user): Model
     {
+        if ($record !== null && ! $record instanceof Guardian) {
+            throw new \LogicException('Guardian sync received an unexpected model.');
+        }
         $validated = $this->validate($fields);
         $guardian = $record ?? new Guardian;
         if (! $guardian->exists) {

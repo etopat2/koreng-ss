@@ -72,7 +72,7 @@ class StudentImportController extends Controller
             $preview[] = ['row' => $index + 2, 'data' => $data, 'errors' => $errors, 'warnings' => $warnings];
         }
 
-        return response()->json(['data' => $preview, 'meta' => ['valid_rows' => count(array_filter($preview, fn ($row) => $row['errors'] === [])), 'invalid_rows' => count(array_filter($preview, fn ($row) => $row['errors'] !== [])), 'dry_run' => true]]);
+        return response()->json(['data' => $preview, 'meta' => ['headers' => $headers, 'valid_rows' => count(array_filter($preview, fn ($row) => $row['errors'] === [])), 'invalid_rows' => count(array_filter($preview, fn ($row) => $row['errors'] !== [])), 'dry_run' => true]]);
     }
 
     public function commit(Request $request): JsonResponse
@@ -127,6 +127,7 @@ class StudentImportController extends Controller
         }, 'student-import-'.$id.'-report.csv', ['Content-Type' => 'text/csv']);
     }
 
+    /** @return array{0: list<string>, 1: list<array<int, mixed>>} */
     private function readFile(Request $request): array
     {
         $file = $request->validate(['file' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:10240']])['file'];
@@ -136,6 +137,10 @@ class StudentImportController extends Controller
         return [$headers, array_values(array_filter($sheet, static fn ($row) => array_filter($row, fn ($value) => $value !== null && $value !== '') !== []))];
     }
 
+    /** @param list<string> $headers
+     * @param  list<array<int, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
     private function mapRows(array $headers, array $rows, mixed $mapping): array
     {
         $headersByKey = array_combine(array_map(static fn ($value) => Str::snake($value), $headers), $headers) ?: [];

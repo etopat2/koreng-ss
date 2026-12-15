@@ -47,7 +47,8 @@ class CommitStudentImport implements ShouldQueue
                     $student->save();
                     if (! empty($row['guardian_name']) || ! empty($row['guardian_phone'])) {
                         $phone = empty($row['guardian_phone']) ? null : PhoneNumber::normalize((string) $row['guardian_phone']);
-                        $guardian = $phone ? Guardian::query()->firstOrCreate(['phone' => $phone], ['first_name' => $row['guardian_name'] ?: 'Guardian']) : Guardian::query()->create(['first_name' => $row['guardian_name'] ?: 'Guardian']);
+                        $guardianName = $row['guardian_name'] ?: 'Guardian';
+                        $guardian = Guardian::query()->firstOrCreate(['phone' => $phone, 'first_name' => $guardianName]);
                         DB::table('student_guardians')->updateOrInsert(['school_id' => $batch->school_id, 'student_id' => $student->id, 'guardian_id' => $guardian->id], ['relationship' => $row['guardian_relationship'] ?? null, 'primary_contact' => true, 'sponsor' => false, 'emergency_contact' => true, 'version' => 1, 'created_at' => now(), 'updated_at' => now()]);
                     }
                     if ($student->admission_no === null) {
@@ -62,6 +63,6 @@ class CommitStudentImport implements ShouldQueue
             $processed++;
             DB::table('student_import_batches')->where('id', $this->batchId)->update(['processed_rows' => $processed, 'report' => json_encode($report, JSON_THROW_ON_ERROR), 'updated_at' => now()]);
         }
-        DB::table('student_import_batches')->where('id', $this->batchId)->update(['status' => 'completed', 'updated_at' => now()]);
+        DB::table('student_import_batches')->where('id', $this->batchId)->update(['status' => 'completed', 'rows' => '[]', 'updated_at' => now()]);
     }
 }

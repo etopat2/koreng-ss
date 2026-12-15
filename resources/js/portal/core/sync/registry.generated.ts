@@ -16,6 +16,7 @@ export const syncRegistry = {
             "previous_school",
             "level_id",
             "school_class_id",
+            "class_colour",
             "stream_name",
             "combination",
             "student_type",
@@ -55,6 +56,23 @@ export const syncRegistry = {
         "permissions": {
             "read": "students.view",
             "write": "students.manage"
+        }
+    },
+    "student_sensitive": {
+        "fields": [
+            "student_id",
+            "special_needs",
+            "health_alerts",
+            "discipline_notes"
+        ],
+        "indexes": [
+            "updated_at",
+            "student_id"
+        ],
+        "sensitive": true,
+        "permissions": {
+            "read": "students.sensitive.view",
+            "write": "students.sensitive.view"
         }
     },
     "news_posts": {
