@@ -11,4 +11,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('media:clean-orphans')->dailyAt('03:30')->withoutOverlapping();
+Schedule::command('kss:backup')->dailyAt('02:30')->withoutOverlapping();
 Schedule::command('schoolpay:sync')->everyFifteenMinutes()->withoutOverlapping();

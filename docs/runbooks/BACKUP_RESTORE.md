@@ -27,3 +27,19 @@ php artisan optimize:clear
 ```
 
 The restore command deliberately does not clear active sessions or caches automatically; do that after the restored state is verified.
+# Daily backup and witnessed restore
+
+Laravel schedules `kss:backup` daily at 02:30 in `APP_TIMEZONE` (set this to `Africa/Kampala` for the school). Keep the scheduler running continuously (`php artisan schedule:work` for a local check; configure the host scheduler in production). Backups are written to `storage/app/backups`; the default local retention is 30 days. Monitor free disk space and copy archives to a separately controlled off-site destination using the host's approved S3-compatible backup job or `rclone`. Keep destination credentials out of the app and repository.
+
+## Witnessed MySQL restore before go-live
+
+1. Choose the latest archive and record its filename, size, timestamp and SHA-256 (`Get-FileHash <archive> -Algorithm SHA256` on Windows, `sha256sum <archive>` on Linux).
+2. On the proposed production host, create a temporary empty MySQL database and a temporary account with rights only to that database. Do not point the restore at the live application database.
+3. Restore into that temporary database using the host's standard MySQL restore procedure and a copy of the archive. The application `kss:restore` command targets the configured database, so it must not be used for this isolated rehearsal unless the app is configured against the temporary database.
+4. Compare table counts and selected school, user, CMS and settings records with the source backup. Extract `storage.zip` into an isolated directory and compare file counts and SHA-256 hashes. Record operator, witness, host, duration, counts, checksums and any differences below.
+5. Verify the restored site and portal using test accounts, then remove the temporary database, account and extracted files. Keep the signed rehearsal record with the backup log.
+
+### Restore rehearsal record
+
+Pending owner/operator witnessed restore on a separate MySQL database. Fill this section during the rehearsal: date/time (Kampala), operator, witness, archive + SHA-256, host, elapsed time, table counts, storage file count/checksum result, discrepancies and cleanup confirmation.
+
